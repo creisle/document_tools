@@ -269,7 +269,9 @@ def test_get_trials_needing_refresh_missing_lookup_and_stale_rows():
 
 def test_check_trial_documents_exist_returns_only_fresh_trials():
     conn = RefreshConnection(stored=("NCT05919264", "NCT05267626"), lookups=("NCT05919264",))
-    assert ct.check_trial_documents_exist(conn, ["nct05919264", "nct05267626"]) == {"NCT05919264"}
+    assert ct.check_trial_documents_exist(conn, ["nct05919264", "nct05267626"], expiry_days=7) == {
+        "NCT05919264"
+    }
 
 
 class ExecuteRecorder:

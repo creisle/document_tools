@@ -19,6 +19,8 @@ TRIAL_TABLE_NAME = "trial_document"
 TRIAL_BIOMARKER_TABLE_NAME = "trial_biomarker"
 TRIAL_LOOKUP_TABLE_NAME = "trial_lookup"
 TRIAL_ALIAS_TABLE_NAME = "trial_alias"
+TRIAL_SYNC_TABLE_NAME = "trial_sync_state"
+TRIAL_SYNC_SOURCE = "clinicaltrials.gov"
 ONE_WEEK = 60 * 60 * 24 * 7
 CACHE_FILE = str(HTTP_CACHE_FILE)
 DEFAULT_NCT_SESSION = setup_cached_session(
@@ -247,9 +249,7 @@ def get_all_cancer_trial_ids(session: requests.Session = DEFAULT_NCT_SESSION) ->
 def get_trials_updated_since(
     updated_after_date: str, session: requests.Session = DEFAULT_NCT_SESSION
 ) -> list[str]:
-    """
-    Get cancer related trials that are are retcruiting or will be recruiting
-    """
+    """Return trial IDs with a LastUpdatePostDate on or after the requested date."""
     assert updated_after_date
     assert re.match(r"^\d{4}-\d\d-\d\d$", updated_after_date)
     result = []
@@ -430,6 +430,11 @@ def create_db_table(conn: DbConnection):
     conn.execute(
         f"CREATE INDEX IF NOT EXISTS idx_{TRIAL_ALIAS_TABLE_NAME}_canonical ON {TRIAL_ALIAS_TABLE_NAME}(canonical_nct_id)"
     )
+    conn.execute(f"""CREATE TABLE IF NOT EXISTS {TRIAL_SYNC_TABLE_NAME} (
+        source TEXT PRIMARY KEY,
+        last_synced_through DATE NOT NULL,
+        last_updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )""")
 
 
 def connect(read_only: bool = False, **kwargs) -> DbConnection:
@@ -437,6 +442,47 @@ def connect(read_only: bool = False, **kwargs) -> DbConnection:
     if not read_only:
         create_db_table(db_conn)
     return db_conn
+
+
+def get_trial_sync_date(db_conn: DbConnection) -> str | None:
+    """Return the global ClinicalTrials.gov sync watermark, if initialized."""
+    row = db_conn.execute(
+        f"SELECT last_synced_through FROM {TRIAL_SYNC_TABLE_NAME} WHERE source = %s",
+        [TRIAL_SYNC_SOURCE],
+    ).fetchone()
+    return None if row is None else str(row["last_synced_through"])
+
+
+def set_trial_sync_date(db_conn: DbConnection, sync_date: str) -> None:
+    """Set the global ClinicalTrials.gov sync watermark."""
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", sync_date):
+        raise ValueError("sync_date must use YYYY-MM-DD")
+    db_conn.execute(
+        f"""
+        INSERT INTO {TRIAL_SYNC_TABLE_NAME} (source, last_synced_through)
+        VALUES (%s, %s)
+        ON CONFLICT (source) DO UPDATE SET
+            last_synced_through = EXCLUDED.last_synced_through,
+            last_updated_at = CURRENT_TIMESTAMP
+        """,
+        [TRIAL_SYNC_SOURCE, sync_date],
+    )
+
+
+def _get_stored_trial_ids(db_conn: DbConnection) -> list[str]:
+    """Return canonical NCT IDs already present in trial storage."""
+    return [
+        row["nct_id"]
+        for row in db_conn.execute(
+            f"SELECT DISTINCT nct_id FROM {TRIAL_TABLE_NAME} ORDER BY nct_id"
+        ).fetchall()
+    ]
+
+
+def _current_db_date(db_conn: DbConnection) -> str:
+    row = db_conn.execute("SELECT CURRENT_DATE AS current_date").fetchone()
+    assert row is not None
+    return str(row["current_date"])
 
 
 def _resolve_trial_ids(db_conn: DbConnection, trial_ids: list[str]) -> dict[str, str]:
@@ -538,16 +584,16 @@ def _get_trials_needing_refresh(
             trial_ids,
         ).fetchall()
     }
-    lookups = {
-        r["nct_id"]: r["last_checked_at"]
-        for r in db_conn.execute(
-            f"SELECT nct_id, last_checked_at FROM {TRIAL_LOOKUP_TABLE_NAME} WHERE nct_id IN ({param_list})",  # pyright: ignore[reportArgumentType]
-            trial_ids,
-        ).fetchall()
-    }
     refresh = set(trial_ids) - stored
-    refresh |= {n for n in trial_ids if n not in lookups}
     if expiry_days is not None:
+        lookups = {
+            r["nct_id"]: r["last_checked_at"]
+            for r in db_conn.execute(
+                f"SELECT nct_id, last_checked_at FROM {TRIAL_LOOKUP_TABLE_NAME} WHERE nct_id IN ({param_list})",  # pyright: ignore[reportArgumentType]
+                trial_ids,
+            ).fetchall()
+        }
+        refresh |= {n for n in trial_ids if n not in lookups}
         stale = {
             r["nct_id"]
             for r in db_conn.execute(
@@ -613,7 +659,7 @@ def get_trial_documents_from_db(
     chunk_size: int = 1000,
 ) -> pd.DataFrame:
     """Return the latest stored version of each trial, masking canonical IDs behind requested aliases."""
-    if cutoff_date is not None and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", cutoff_date):
+    if cutoff_date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", cutoff_date):
         raise ValueError("cutoff_date must use YYYY-MM-DD")
 
     def fetch(chunk: list[str] | None) -> list[dict]:
@@ -623,7 +669,7 @@ def get_trial_documents_from_db(
             param_list = ", ".join(["%s"] * len(chunk))
             filters.append(f"nct_id IN ({param_list})")
             params.extend(chunk)
-        if cutoff_date is not None:
+        if cutoff_date:
             filters.append("trial_version <= %s")
             params.append(cutoff_date)
         where = f"WHERE {' AND '.join(filters)}" if filters else ""
@@ -782,6 +828,74 @@ def load_trials_to_db(
         logging.warning(f"some trial IDs were not found after refresh: {set(nct_ids) - found}")
 
 
+def update_all_trials_in_db(
+    db_conn: DbConnection | None = None, chunk_size: int = 100, strict: bool = True
+) -> int:
+    """Refresh every trial already stored and initialize the global sync watermark."""
+    conn = connect() if db_conn is None else db_conn
+    try:
+        trial_ids = _get_stored_trial_ids(conn)
+        sync_date = _current_db_date(conn)
+        if trial_ids:
+            load_trials_to_db(
+                conn,
+                trial_ids,
+                chunk_size=chunk_size,
+                only_missing=False,
+                force_refresh=True,
+                strict=strict,
+            )
+        if strict:
+            set_trial_sync_date(conn, sync_date)
+        else:
+            logging.warning("not advancing the clinical-trial sync watermark because strict=False")
+        return len(trial_ids)
+    finally:
+        if db_conn is None:
+            conn.close()
+
+
+def update_changed_trials_in_db(
+    db_conn: DbConnection | None = None, chunk_size: int = 100, strict: bool = True
+) -> int:
+    """Refresh stored trials changed since the global ClinicalTrials.gov sync watermark."""
+    conn = connect() if db_conn is None else db_conn
+    try:
+        last_sync = get_trial_sync_date(conn)
+        if last_sync is None:
+            raise RuntimeError(
+                "clinical-trial sync watermark is not initialized; run update_all_trials_in_db() "
+                "or import historical data first"
+            )
+        sync_date = _current_db_date(conn)
+        stored = set(_get_stored_trial_ids(conn))
+        changed = set(get_trials_updated_since(last_sync))
+        refresh_ids = sorted(stored & changed)
+        ignored_new = changed - stored
+        if ignored_new:
+            logging.info(
+                "ignoring %d changed/new ClinicalTrials.gov trials not already in the database",
+                len(ignored_new),
+            )
+        if refresh_ids:
+            load_trials_to_db(
+                conn,
+                refresh_ids,
+                chunk_size=chunk_size,
+                only_missing=False,
+                force_refresh=True,
+                strict=strict,
+            )
+        if strict:
+            set_trial_sync_date(conn, sync_date)
+        else:
+            logging.warning("not advancing the clinical-trial sync watermark because strict=False")
+        return len(refresh_ids)
+    finally:
+        if db_conn is None:
+            conn.close()
+
+
 def get_trials(
     nct_ids: list[str],
     db_conn: DbConnection | None = None,
@@ -790,22 +904,22 @@ def get_trials(
     strict: bool = True,
 ) -> pd.DataFrame:
     """Return one version per trial.
-    With ``cutoff_date=None`` the newest stored version is returned after
-    refreshing trials that have never been checked live or whose lookup is
-    older than ``expiry_days``. Historical reads never call the live API and
+    With a falsy ``cutoff_date`` the newest stored version is returned. Missing
+    trials are fetched live; existing trials are refreshed for staleness only
+    when ``expiry_days`` is explicitly supplied. Historical reads never call the live API and
     return the newest version on or before ``cutoff_date``.
     """
     nct_ids = [n.upper() for n in nct_ids]
     conn = connect() if db_conn is None else db_conn
     try:
-        if cutoff_date is None:
+        if not cutoff_date:
             load_trials_to_db(
                 conn, nct_ids, only_missing=True, expiry_days=expiry_days, strict=strict
             )
         df = get_trial_documents_from_db(conn, nct_ids, cutoff_date=cutoff_date)
         found = set(df.nct_id.unique()) if not df.empty else set()
         missing = set(nct_ids) - found
-        if missing and cutoff_date is not None:
+        if missing and cutoff_date:
             resolved = _resolve_trial_ids(conn, list(missing))
             canonical_ids = list(dict.fromkeys(resolved.values()))
             param_list = ", ".join(["%s"] * len(canonical_ids))
@@ -823,7 +937,7 @@ def get_trials(
             }
             if not_yet_registered:
                 logging.warning(
-                    f"({len(not_yet_registered)} trials were not yet registered as of {cutoff_date}: {not_yet_registered}"
+                    f"{len(not_yet_registered)} trials were not yet registered as of {cutoff_date}: {not_yet_registered}"
                 )
             missing -= not_yet_registered
         if missing:

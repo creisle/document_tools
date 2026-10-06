@@ -11,7 +11,7 @@ dependencies = [
   "requests-ratelimiter (>=0.10.0,<0.11.0)",
   "scikit-learn (>=1.9.0,<2.0.0)",
   "boto3 (>=1.43.108,<2.0.0)",
-  "biomed-article-converter @ file:///projects/creisle_prj/git/pmcxml_to_html",
+  "biomed-article-converter @ file:///projects/creisle_prj/git/pmcxml_to_html?config[develop]=true",
   "lxml (>=6.1.3,<7.0.0)",
 ]
 description = ""
@@ -31,6 +31,15 @@ dev = [
   "pytest (>=9.1.0,<10.0.0)",
   "ruff (>=0.16.10,<0.17.0)",
   "pytest-cov (>=7.1.0,<8.0.0)",
+  "pip (>=26.2.1,<27.0.0)",
+  "setuptools (>=84.0.0,<85.0.0)",
+  "wheel (>=0.48.0,<0.49.0)",
+  "ipykernel (>=7.4.0,<8.0.0)",
+]
+history= [
+  "duckdb (>=1.5.6,<2.0.0)",
+  "huggingface-hub (>=2.1.1,<3.0.0)",
+  "markdownify (>=1.2.3,<2.0.0)",
 ]
 
 
@@ -104,7 +113,9 @@ exclude = [
     "**/node_modules",
     "**/.*"
 ]
-
+ignoredPackages = [
+    "pandas"
+]
 venvPath = "."
 venv = ".venv"
 # Optional: Match Pylance by ignoring unused imports/variables

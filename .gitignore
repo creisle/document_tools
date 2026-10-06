@@ -12,3 +12,4 @@ tarball_pkg.sh
 download_test_data.sh
 nohup.out
 /*.sh
+explore_data.ipynb
