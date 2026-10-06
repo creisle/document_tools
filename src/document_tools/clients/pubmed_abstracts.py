@@ -138,7 +138,9 @@ def _populate_formats(conn: DbConnection, documents: list[PubMedAbstract]) -> li
     return documents
 
 
-def get_abstracts(ids: list[str], conn: DbConnection | None = None, strict=False) -> pd.DataFrame:
+def get_abstracts(
+    ids: list[str], conn: DbConnection | None = None, strict: bool = False
+) -> pd.DataFrame:
     """
     Returns a dataframe with the following columns
         - md: optional Markdown representation of the document
