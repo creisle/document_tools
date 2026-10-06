@@ -1,0 +1,13 @@
+BEGIN;
+
+ALTER TABLE pubmed_abstracts
+    ADD COLUMN IF NOT EXISTS bioc TEXT;
+ALTER TABLE pmc_files
+    ADD COLUMN IF NOT EXISTS bioc TEXT;
+
+ALTER TABLE pubmed_abstracts
+    DROP COLUMN IF EXISTS md;
+ALTER TABLE pmc_files
+    DROP COLUMN IF EXISTS md;
+
+COMMIT;

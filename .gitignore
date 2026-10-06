@@ -3,3 +3,12 @@ __pycache__
 *.pyc
 /*.tar.gz
 .vscode
+.ruff_cache
+.pytest_cache
+inspection.txt
+tarball_pkg.sh
+.config
+.coverage
+download_test_data.sh
+nohup.out
+/*.sh

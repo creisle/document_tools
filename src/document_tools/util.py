@@ -1,44 +1,29 @@
 import json
 import logging
 import os
-import sqlite3
 import subprocess
 import uuid
-from io import StringIO
+from collections.abc import Iterable
+from typing import TypeVar
 from uuid import UUID
 
-import bioc
 import numpy as np
 import pandas as pd
-import tqdm
 
-from .config import CACHE_DIR
-from bioconverters.pmcxml import pmcxml2bioc
-from bioconverters.pubmedxml import pubmedxml2bioc
+from .config import HTTP_CACHE_FILE
 
-INVALID_PUBMED_IDS = {
-    "27577079": "28947956",
-    "27556863": "28978004",
-    "22713161": "25998099",
-}
+INVALID_PUBMED_IDS = {"27577079": "28947956", "27556863": "28978004", "22713161": "25998099"}
 
-CACHE_FILE = str(CACHE_DIR / "requests_cache.sqlite")
+CACHE_FILE = str(HTTP_CACHE_FILE)
 MAX_iNSERT_ROWS = 500
 
 
-def append_df_to_sql(
-    df, tablename: str, conn: sqlite3.Connection, no_progress_bar: bool | None = None
-) -> int:
-    if no_progress_bar is None:
-        # set reasonable default for displaying progress bar
-        no_progress_bar = len(df) < 5 * MAX_iNSERT_ROWS
-    chunks = [df[i : i + MAX_iNSERT_ROWS] for i in range(0, len(df), MAX_iNSERT_ROWS)]
-    rows_inserted = 0
-    for chunk_df in tqdm.tqdm(chunks, disable=no_progress_bar):
-        rows_inserted += chunk_df.to_sql(
-            tablename, conn, index=False, if_exists="append"
-        )
-    return rows_inserted
+T = TypeVar("T")
+
+
+def dedup_list(values: Iterable[T]) -> list[T]:
+    """Return values with duplicates removed while preserving first-seen order."""
+    return list(dict.fromkeys(values))
 
 
 def compute_overlap(range1, range2):
@@ -103,9 +88,7 @@ def dump_jsonl(df, filename):
             try:
                 rows.append(dump_json_to_str(record))
             except TypeError as err:
-                logging.error(
-                    f"failed to JSON serialize the following record: {record}"
-                )
+                logging.error(f"failed to JSON serialize the following record: {record}")
                 raise err
         fh.write("\n".join(rows) + "\n")
     if filename.endswith(".gz"):
@@ -127,15 +110,11 @@ def read_jsonl(
     for filename in filenames:
         logging.info(f"reading: {filename}")
         try:
-            df = pd.read_json(
-                filename, lines=lines, dtype=dtype, **pandas_read_json_options
-            )
+            df = pd.read_json(filename, lines=lines, dtype=dtype, **pandas_read_json_options)
         except UnicodeDecodeError as err:
             rows = []
-            with open(filename, "r") as fh:
-                logging.error(
-                    f"reading line by line to find source of decoding error: {err}"
-                )
+            with open(filename) as fh:
+                logging.error(f"reading line by line to find source of decoding error: {err}")
                 for i, line in enumerate(fh.readlines()):
                     try:
                         rows.append(json.loads(line))
@@ -162,10 +141,7 @@ def chunk_text(text: str, chunk_size=1000, chunk_overlap=100):
     chunk_start = 0
     chunks = []
     while chunk_start < len(text):
-        chunk = {
-            "start": chunk_start,
-            "text": text[chunk_start : chunk_start + chunk_size],
-        }
+        chunk = {"start": chunk_start, "text": text[chunk_start : chunk_start + chunk_size]}
         chunk["end"] = chunk["start"] + len(chunk["text"])
         chunks.append(chunk)
         chunk_start += chunk_size - chunk_overlap
@@ -173,57 +149,6 @@ def chunk_text(text: str, chunk_size=1000, chunk_overlap=100):
     return chunks
 
 
-def convert_bioc_to_plaintext(bioc_xml):
-    doc = bioc.loads(bioc_xml).documents
-
-    if doc is None or len(doc) < 1:
-        return None
-    doc = doc[0]
-    return "".join([p.text for p in doc.passages])
-
-
-def get_plaintext_abstract_from_bioc(bioc_xml, source="pubmed"):
-    doc = bioc.loads(bioc_xml).documents
-
-    if doc is None or len(doc) < 1:
-        return None
-    doc = doc[0]
-    section_names = {p.infons["section"] for p in doc.passages}
-    if source != "pubmed":
-        assert "abstract" in section_names, (
-            f'failed to find "abstract" in section names: {section_names}'
-        )
-        abstract_passage_index = max(
-            [i for i, p in enumerate(doc.passages) if p.infons["section"] == "abstract"]
-        )
-
-        text = "".join([p.text for p in doc.passages[: abstract_passage_index + 1]])
-    else:
-        text = "".join([p.text for p in doc.passages])
-    return text
-
-
 def get_unique_id(content: str) -> str:
     # Generates the exact same ID every time for identical content
     return str(uuid.uuid5(uuid.NAMESPACE_DNS, content))
-
-
-def convert_xml_to_bioc(xml, xml_source):
-    col = bioc.BioCCollection()
-    if xml_source.startswith("pmc"):
-        for doc in pmcxml2bioc(
-            StringIO(xml),
-            all_xml_path_infon=False,
-            mark_citations=False,
-            trim_sentences=False,
-            normalize_tables=False,
-        ):
-            col.add_document(doc)
-    elif xml_source == "pubmed":
-        for doc in pubmedxml2bioc(StringIO(xml), trim_sentences=False):
-            col.add_document(doc)
-    else:
-        raise NotImplementedError(
-            f"unable to convert to bioc for source type ({xml_source})"
-        )
-    return bioc.dumps(col)

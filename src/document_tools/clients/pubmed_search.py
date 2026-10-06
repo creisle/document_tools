@@ -5,8 +5,8 @@ from typing import Literal
 import requests
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
-from .metadata import ESEARCH_URL
-from .ncbi_util import DEFAULT_SESSION
+from .ncbi import DEFAULT_SESSION
+from .pubmed_metadata import ESEARCH_URL
 
 SEARCH_EXPIRY = 60 * 60 * 24 * 7
 STOP_WORDS = set(ENGLISH_STOP_WORDS)
@@ -34,9 +34,7 @@ def esearch_req(
     try:
         data = resp.json()
         if set(data["esearchresult"]) == {"ERROR"}:
-            logging.warning(
-                f"server size response error:  {data['esearchresult']['ERROR']}"
-            )
+            logging.warning(f"server size response error:  {data['esearchresult']['ERROR']}")
             error = True
     except requests.exceptions.JSONDecodeError as err:
         logging.warning(f"{err}: {resp.text!r}")
@@ -51,7 +49,7 @@ def esearch_req(
 
 
 def pubmed_keyword_search(
-    keyword,
+    keyword: str,
     max_citations: int | None = 1000,
     year_filter: Literal[1, 5, 10] | None = None,
     is_search: bool = False,
@@ -67,9 +65,7 @@ def pubmed_keyword_search(
     """
     if cutoff_date:
         m = re.match(r"^\d{4}-\d\d?-\d\d?$", cutoff_date)
-        assert m, (
-            f"cutoff_date must follow tine YYYY-MM-DD pattern. Found: {cutoff_date}"
-        )
+        assert m, f"cutoff_date must follow tine YYYY-MM-DD pattern. Found: {cutoff_date}"
     if not keyword or not isinstance(keyword, str):
         raise ValueError(f"invalid keyword: {keyword!r}")
     results = []
@@ -100,8 +96,7 @@ def pubmed_keyword_search(
     logging.debug(f"querying pubmed: term={query_terms}")
 
     while total_records is None or (
-        (max_citations is None or len(results) < max_citations)
-        and len(results) < total_records
+        (max_citations is None or len(results) < max_citations) and len(results) < total_records
     ):
         search_params = {
             "db": "pubmed",

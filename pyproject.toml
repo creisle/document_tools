@@ -5,19 +5,21 @@ authors = [
 dependencies = [
   "requests (>=2.34.2,<3.0.0)",
   "requests-cache (>=1.3.2,<2.0.0)",
-  "psycopg2-binary (>=2.9.12,<3.0.0)",
-  "bioc (>=2.1,<3.0)",
+  "psycopg[binary] (>=3.3.6,<4.0.0)",
   "backoff (>=2.2.1,<3.0.0)",
   "pandas (>=3.0.3,<4.0.0)",
   "requests-ratelimiter (>=0.10.0,<0.11.0)",
-  "pysqlite3-binary (>=0.5.4.post2,<0.6.0)",
   "scikit-learn (>=1.9.0,<2.0.0)",
+  "boto3 (>=1.43.108,<2.0.0)",
+  "biomed-article-converter @ file:///projects/creisle_prj/git/pmcxml_to_html",
+  "lxml (>=6.1.3,<7.0.0)",
+  "beautifulsoup4 (>=4.15.0,<5.0.0)",
+  "pysbd (>=0.3.4,<0.4.0)",
 ]
 description = ""
-name = "document-manager"
+name = "document-tools"
 packages = [
-  {include = "document_manager", from = "src"},
-  {include = "article_converter", from = "../git/pmcxml_to_html/src"},
+  {include = "document_tools", from = "src"},
 ]
 requires-python = ">=3.11,<3.15"
 version = "0.1.0"
@@ -29,19 +31,67 @@ requires = ["poetry-core>=2.0.0,<3.0.0"]
 [dependency-groups]
 dev = [
   "pytest (>=9.1.0,<10.0.0)",
+  "ruff (>=0.16.10,<0.17.0)",
+  "pytest-cov (>=7.1.0,<8.0.0)",
 ]
 
 
 [project.optional-dependencies]
-# for doing the initial document loading
-init = [
-  "snakemake (<8)",
-  "pulp (==2.7.0)"
+redis = [
+  "redis (>=5,<7)",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+extend-select = [
+    "E",   # pycodestyle errors (replaces flake8)
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes (replaces flake8)
+    "I",   # isort (replaces isort)
+    "ANN001",
+    "ANN201",
+    "S",
+    "B",
+    "UP",
+    "RUF",
+    "FURB",
+    "N",
+]
+ignore = [
+    "E501", # line length of 79 characters
+    "E203", # whitespace before : rule https://github.com/psf/black/issues/315
+    "DTZ",
+    "TRY002", # can enable in future
+    "S702", # prone to false positives
+    "S603", # prone to false positives
+    "S607", # we don't want to specify full path as we run on different servers
+    "LOG015",
 ]
 
 
-[tool.ruff.lint]
-ignore = ["LOG015"]
+[tool.ruff.format]
+quote-style = "double"
+skip-magic-trailing-comma = true
+
+[tool.ruff.lint.isort]
+known-first-party = ["document_tools", "tests"]
+split-on-trailing-comma=false
+
+[tool.ruff.lint.flake8-comprehensions]
+allow-dict-calls-with-keyword-arguments = true
+
+[tool.ruff.lint.per-file-ignores]
+"test_*.py" = ["ANN", "S101"]
+"tests/**/*.py" = ["ANN", "S101"]
+
+[tool.ruff.lint.flake8-annotations]
+suppress-none-returning = true
+
+[[tool.ty.overrides]]
+include = ["tests/**"]
 
 
 [tool.pyright]
@@ -56,3 +106,18 @@ exclude = [
     "**/node_modules",
     "**/.*"
 ]
+
+[[tool.pyright.executionEnvironments]]
+root = "tests"
+reportArgumentType = "none"
+reportAttributeAccessIssue = "none"
+
+# 2. Default environment for everything else
+[[tool.pyright.executionEnvironments]]
+root = "."
+
+[tool.pytest.ini_options]
+filterwarnings = [
+    "ignore::DeprecationWarning:pysbd.*",
+]
+addopts = "--cov=document_tools --cov-report=term-missing --cov-branch"

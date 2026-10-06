@@ -1,0 +1,8 @@
+{
+  "fileSchema": "Bucket, Key, LastModifiedDate, ETag",
+  "files": [
+    {
+      "key": "inventory-reports/pmc-oa-opendata/metadata/data/sample.csv.gz"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "pmcid": "PMC8279135",
+  "version": 1,
+  "pmid": 34307865,
+  "doi": "10.7717/peerj-cs.623",
+  "mid": null,
+  "title": "The coefficient of determination R-squared is more informative than SMAPE, MAE, MAPE, MSE and RMSE in regression analysis evaluation",
+  "is_pmc_openaccess": true,
+  "is_manuscript": false,
+  "is_historical_ocr": false,
+  "is_retracted": false,
+  "license_code": "CC BY",
+  "xml_url": "s3://pmc-oa-opendata/PMC8279135.1/PMC8279135.1.xml"
+}

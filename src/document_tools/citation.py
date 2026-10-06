@@ -22,7 +22,9 @@ class CitationRow(TypedDict):
     citation_id: str  # the document ID used in the citation
     cited_text: str  # text with the citations removed
     sentence: str  # original text
-    preceding_context: str  # any text preciding the sentence without citations and not separated by newlines
+    preceding_context: (
+        str  # any text preciding the sentence without citations and not separated by newlines
+    )
 
 
 @lru_cache(maxsize=4096)
@@ -69,16 +71,13 @@ def extract_citation_pairs(text: str) -> list[CitationRow]:
         cited_text = ""
         last_end = 0
         for match in compile_pattern(
-            r"\s*\((?P<cite>[^()]*(PMC|PMID|NCT\d+|http)[^()]*)\)",
-            flags=re.IGNORECASE,
+            r"\s*\((?P<cite>[^()]*(PMC|PMID|NCT\d+|http)[^()]*)\)", flags=re.IGNORECASE
         ).finditer(sentence):
             cited_text += sentence[last_end : match.start()]
             last_end = match.end()
             for citation in compile_pattern(r"[;,]").split(match.group("cite")):
                 citation = citation.strip()
-                if citation.startswith("IPR-") or citation.lower().startswith(
-                    "evidence level"
-                ):
+                if citation.startswith("IPR-") or citation.lower().startswith("evidence level"):
                     # evidence levels often get put in with the citation
                     continue
                 m = compile_pattern(
@@ -87,36 +86,26 @@ def extract_citation_pairs(text: str) -> list[CitationRow]:
                 if m:
                     curr_citations.append(("pubmed", m.group("pmid")))
                     continue
-                m = compile_pattern(
-                    r"pmids?:?\s*[cv]?(?P<pmid>\d+)", flags=re.IGNORECASE
-                ).search(citation)
+                m = compile_pattern(r"pmids?:?\s*[cv]?(?P<pmid>\d+)", flags=re.IGNORECASE).search(
+                    citation
+                )
                 if m:
                     curr_citations.append(("pubmed", m.group("pmid")))
                     continue
-                m = compile_pattern(r"\b(nct\d+)\b", flags=re.IGNORECASE).search(
-                    citation
-                )
+                m = compile_pattern(r"\b(nct\d+)\b", flags=re.IGNORECASE).search(citation)
                 if m:
                     curr_citations.append(("nct", m.group(1)))
                     continue
-                m = compile_pattern(r"\b(pmc\d+)\b", flags=re.IGNORECASE).search(
-                    citation
-                )
+                m = compile_pattern(r"\b(pmc\d+)\b", flags=re.IGNORECASE).search(citation)
                 if m:
                     curr_citations.append(("pmc", m.group(1)))
                     continue
-                m = compile_pattern(
-                    r"^https://doi.org\S+$", flags=re.IGNORECASE
-                ).search(citation)
+                m = compile_pattern(r"^https://doi.org\S+$", flags=re.IGNORECASE).search(citation)
                 if m:
                     curr_citations.append(("doi", citation))
                     continue
 
-                if (
-                    "recruiting" in citation
-                    or "active" in citation
-                    or "USA" in citation
-                ):
+                if "recruiting" in citation or "active" in citation or "USA" in citation:
                     continue
                 curr_citations.append(("other", citation))
 
@@ -136,20 +125,14 @@ def extract_citation_pairs(text: str) -> list[CitationRow]:
     def get_preceding_context(sid):
         context = []
         curr_sid = sid - 1
-        while (
-            curr_sid >= 0
-            and "\n" not in sentences[curr_sid]
-            and curr_sid not in cited_sentences
-        ):
+        while curr_sid >= 0 and "\n" not in sentences[curr_sid] and curr_sid not in cited_sentences:
             context.append(sentences[curr_sid])
             curr_sid -= 1
         return "".join(context[::-1])
 
     for citation in citations:
         citation["sentence"] = sentences[citation["sentence_index"]]
-        citation["preceding_context"] = get_preceding_context(
-            citation["sentence_index"]
-        )
+        citation["preceding_context"] = get_preceding_context(citation["sentence_index"])
 
     return citations
 

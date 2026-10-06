@@ -1,12 +1,14 @@
 from urllib.parse import quote
 
-from .ncbi_util import DEFAULT_SESSION, LITVAR_URL
+import requests
+
+from .ncbi import DEFAULT_SESSION, LITVAR_URL
 
 BASE_URL = f"{LITVAR_URL}/variant"
 
 
 def get_publications_related_to_variant(
-    variant, session=DEFAULT_SESSION
+    variant: str, session: requests.Session = DEFAULT_SESSION
 ) -> list[str] | None:
 
     resp = session.get(f"{BASE_URL}/autocomplete", params={"query": variant})
