@@ -43,19 +43,19 @@ def test_build_trial_document_rejects_missing_title(caplog):
     identification = trial["protocolSection"]["identificationModule"]
     identification.pop("officialTitle", None)
     identification.pop("briefTitle", None)
-
     assert ct.build_trial_document(trial) is None
     assert "no title" in caplog.text
 
 
-def test_build_trial_document_rejects_missing_description_and_eligibility(caplog):
+def test_build_trial_document_allows_missing_description_and_eligibility():
     trial = _trial()
     protocol = trial["protocolSection"]
     protocol["descriptionModule"] = {}
     protocol["eligibilityModule"].pop("eligibilityCriteria", None)
-
-    assert ct.build_trial_document(trial) is None
-    assert "no description or eligibility criteria" in caplog.text
+    text = ct.build_trial_document(trial)
+    assert text is not None
+    assert text.startswith("# ")
+    assert "## Eligibility Criteria" in text
 
 
 def test_build_trial_document_skips_unlabelled_interventions_and_arms():
@@ -73,9 +73,7 @@ def test_build_trial_document_skips_unlabelled_interventions_and_arms():
             "interventionNames": ["Recorded-style drug"],
         },
     ]
-
     text = ct.build_trial_document(trial)
-
     assert text is not None
     assert "* Recorded-style drug (arms: Dose escalation)" in text
     assert "### Dose escalation" in text
@@ -92,21 +90,19 @@ def test_get_trials_from_api_keeps_successes_and_logs_failures(monkeypatch, capl
         raise RuntimeError("recorded failure")
 
     monkeypatch.setattr(ct, "get_trial", fake_get_trial)
-
-    result = ct.get_trials_from_api(["NCT05919264", "NCT00000000"], progress_bar=False)
-
+    result = ct.get_trials_from_api(
+        ["NCT05919264", "NCT00000000"], progress_bar=False, strict=False
+    )
     assert [r["protocolSection"]["identificationModule"]["nctId"] for r in result] == [
         "NCT05919264"
     ]
-    assert "failed to retrieve trial: NCT00000000" in caplog.text
+    assert "failed to retrieve trial NCT00000000 after 4 attempts" in caplog.text
 
 
 def test_get_trial_pmids_from_real_recorded_trial(monkeypatch):
     trial = _trial()
     monkeypatch.setattr(ct, "get_trials_from_api", lambda ids: [trial])
-
     result = ct.get_trial_pmids(["NCT05919264"])
-
     assert result.to_dict("records") == [{"pmid": "39956770", "nct_id": "NCT05919264"}]
 
 
@@ -118,7 +114,6 @@ def test_parse_intervention_types_filters_blacklisted_types():
         {"name": "Radiation", "type": "RADIATION"},
         {"name": "Other", "type": "OTHER"},
     ]
-
     assert ct.parse_intervention_types(trial) == "DRUG RADIATION"
 
 
@@ -150,7 +145,6 @@ def test_parse_trial_age_pediatric_branch_from_real_trial():
     eligibility = trial["protocolSection"]["eligibilityModule"]
     eligibility["minimumAge"] = "1 Year"
     eligibility["maximumAge"] = "17 Years"
-
     assert ct.parse_trial_age(trial) == "PEDIATRIC"
 
 
@@ -160,7 +154,6 @@ def test_parse_trial_age_pediatric_branch_from_real_trial():
 def test_parse_trial_sex_branches(sex, expected):
     trial = _trial()
     trial["protocolSection"]["eligibilityModule"]["sex"] = sex
-
     assert ct.parse_trial_sex(trial) == expected
 
 
@@ -175,20 +168,17 @@ def test_get_trial_intervention_type_falls_back_when_cache_lookup_fails(monkeypa
         return trial
 
     monkeypatch.setattr(ct, "get_trial", fake_get_trial)
-
     assert ct.get_trial_intervention_type("NCT05919264") == "DRUG"
     assert calls == [{"only_if_cached": True, "max_stale": None}, {}]
 
 
 def test_simplify_trial_locations_returns_unchanged_without_location_section():
     text = "# Trial\n\n## Eligibility Criteria\n\nAdults only"
-
     assert ct.simplify_trial_locations(text) == text
 
 
 def test_simplify_trial_locations_returns_unchanged_when_under_limit():
     text = "# Trial\n\n## Locations\n\n* Vancouver, Canada\n* Seattle, United States\n\n## Conditions\n\n* Cancer\n"
-
     assert ct.simplify_trial_locations(text, max_locations=5) == text
 
 
@@ -201,7 +191,6 @@ def test_get_trial_version_supports_legacy_last_update_post_date():
     status = trial["protocolSection"]["statusModule"]
     status.pop("lastUpdatePostDateStruct", None)
     status["lastUpdatePostDate"] = "2026-08-17"
-
     assert ct._get_trial_version(trial) == "2026-08-17"
 
 
@@ -211,7 +200,6 @@ def test_get_trial_version_rejects_invalid_dates(value):
     status = trial["protocolSection"]["statusModule"]
     status.pop("lastUpdatePostDateStruct", None)
     status["lastUpdatePostDate"] = value
-
     with pytest.raises(ValueError, match="valid last update post date"):
         ct._get_trial_version(trial)
 
@@ -226,7 +214,6 @@ def test_connect_initializes_tables_only_for_writable_connection(monkeypatch):
 
     monkeypatch.setattr(ct, "db_connect", fake_connect)
     monkeypatch.setattr(ct, "create_db_table", lambda conn: calls.append(conn))
-
     assert ct.connect() is writable
     assert ct.connect(read_only=True) is readonly
     assert calls == [writable]
@@ -234,7 +221,6 @@ def test_connect_initializes_tables_only_for_writable_connection(monkeypatch):
 
 def test_get_trials_needing_refresh_empty_and_negative_expiry():
     conn = object()
-
     assert ct._get_trials_needing_refresh(conn, []) == set()
     with pytest.raises(AssertionError, match="cannot be negative"):
         ct._get_trials_needing_refresh(conn, ["NCT05919264"], expiry_days=-1)
@@ -257,6 +243,8 @@ class RefreshConnection:
 
     def execute(self, sql, params=None):
         self.calls.append((sql, params))
+        if f"FROM {ct.TRIAL_ALIAS_TABLE_NAME}" in sql and "SELECT alias_nct_id" in sql:
+            return QueryResult([])
         if "SELECT DISTINCT nct_id" in sql:
             return QueryResult([{"nct_id": value} for value in self.stored])
         if "last_checked_at <" in sql:
@@ -274,7 +262,6 @@ def test_get_trials_needing_refresh_missing_lookup_and_stale_rows():
         lookups=("NCT05919264", "NCT05267626"),
         stale=("NCT05267626",),
     )
-
     assert ct._get_trials_needing_refresh(
         conn, ["nct05919264", "nct05267626", "nct00000000"], expiry_days=7
     ) == {"NCT05267626", "NCT00000000"}
@@ -282,7 +269,6 @@ def test_get_trials_needing_refresh_missing_lookup_and_stale_rows():
 
 def test_check_trial_documents_exist_returns_only_fresh_trials():
     conn = RefreshConnection(stored=("NCT05919264", "NCT05267626"), lookups=("NCT05919264",))
-
     assert ct.check_trial_documents_exist(conn, ["nct05919264", "nct05267626"]) == {"NCT05919264"}
 
 
@@ -297,17 +283,13 @@ class ExecuteRecorder:
 
 def test_clear_nonlatest_trial_json_noop_for_empty_ids():
     conn = ExecuteRecorder()
-
     ct.clear_nonlatest_trial_json(conn, [])
-
     assert conn.calls == []
 
 
 def test_clear_nonlatest_trial_json_uppercases_and_deduplicates_ids():
     conn = ExecuteRecorder()
-
     ct.clear_nonlatest_trial_json(conn, ["nct05919264", "NCT05919264", "nct05267626"])
-
     assert len(conn.calls) == 1
     sql, params = conn.calls[0]
     assert "SET json_data = NULL" in sql
@@ -338,17 +320,13 @@ class CursorConnection:
 
 def test_mark_trials_checked_noop_for_empty_ids():
     conn = CursorConnection()
-
     ct._mark_trials_checked(conn, [])
-
     assert conn.cursor_obj.calls == []
 
 
 def test_mark_trials_checked_uppercases_ids():
     conn = CursorConnection()
-
     ct._mark_trials_checked(conn, ["nct05919264", "NCT05267626"])
-
     assert len(conn.cursor_obj.calls) == 1
     _, rows = conn.cursor_obj.calls[0]
     assert rows == [("NCT05919264",), ("NCT05267626",)]
@@ -376,7 +354,6 @@ def test_batch_upsert_trial_documents_requires_all_columns():
 def test_batch_upsert_trial_documents_rejects_duplicate_versions():
     row = _trial_row(_trial())
     df = pd.DataFrame([row, row])
-
     with pytest.raises(AssertionError, match="should be unique"):
         ct.batch_upsert_trial_documents(object(), df)
 
@@ -392,9 +369,7 @@ def test_batch_upsert_trial_documents_prepares_real_trial_for_db(monkeypatch):
         captured["kwargs"] = kwargs
 
     monkeypatch.setattr(ct, "append_df_to_sql", fake_append)
-
     ct.batch_upsert_trial_documents(object(), pd.DataFrame([row]), no_progress_bar=True)
-
     inserted = captured["df"]
     assert inserted.iloc[0]["nct_id"] == "NCT05919264"
     assert inserted.iloc[0]["json_data"].obj == _trial()
@@ -406,7 +381,6 @@ def test_batch_upsert_trial_documents_prepares_real_trial_for_db(monkeypatch):
 def test_load_trials_to_db_uses_real_trial_and_updates_versioned_storage(monkeypatch):
     trial = _trial()
     calls = SimpleNamespace(upserts=[], clears=[], checked=[])
-
     monkeypatch.setattr(
         ct, "_get_trials_needing_refresh", lambda conn, ids, expiry_days=None: {"NCT05919264"}
     )
@@ -427,9 +401,7 @@ def test_load_trials_to_db_uses_real_trial_and_updates_versioned_storage(monkeyp
         "get_trial_documents_from_db",
         lambda conn, ids: pd.DataFrame({"nct_id": ["NCT05919264"]}),
     )
-
     ct.load_trials_to_db(object(), ["nct05919264"], expiry_days=7)
-
     assert len(calls.upserts) == 1
     row = calls.upserts[0].iloc[0]
     assert row["nct_id"] == "NCT05919264"
@@ -450,5 +422,33 @@ def test_load_trials_to_db_returns_without_api_call_when_nothing_needs_refresh(m
         raise AssertionError("API should not be called")
 
     monkeypatch.setattr(ct, "get_trials_from_api", fail)
-
     ct.load_trials_to_db(object(), ["NCT05919264"])
+
+
+class HistoricalCutoffConnection:
+    def execute(self, sql, params=None):
+        if "MIN(trial_version) AS first_version" in sql:
+            return QueryResult([{"nct_id": "NCT07512726", "first_version": "2025-08-14"}])
+        raise AssertionError(sql)
+
+
+def test_get_trials_warns_for_trial_registered_after_cutoff(monkeypatch, caplog):
+    conn = HistoricalCutoffConnection()
+    monkeypatch.setattr(
+        ct, "get_trial_documents_from_db", lambda conn, ids, cutoff_date=None: pd.DataFrame()
+    )
+    monkeypatch.setattr(ct, "_resolve_trial_ids", lambda conn, ids: {"NCT07512726": "NCT07512726"})
+    result = ct.get_trials(["NCT07512726"], db_conn=conn, cutoff_date="2025-04-11", strict=True)
+    assert result.empty
+    assert "trials were not yet registered as of 2025-04-11" in caplog.text
+
+
+def test_get_trials_still_raises_for_missing_historical_data(monkeypatch):
+    conn = HistoricalCutoffConnection()
+    monkeypatch.setattr(
+        ct, "get_trial_documents_from_db", lambda conn, ids, cutoff_date=None: pd.DataFrame()
+    )
+    monkeypatch.setattr(ct, "_resolve_trial_ids", lambda conn, ids: {"NCT01234567": "NCT01234567"})
+    conn.execute = lambda sql, params=None: QueryResult([])
+    with pytest.raises(KeyError, match="NCT01234567"):
+        ct.get_trials(["NCT01234567"], db_conn=conn, cutoff_date="2025-04-11", strict=True)

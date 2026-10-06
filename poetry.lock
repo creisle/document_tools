@@ -1211,17 +1211,6 @@ postgres = ["psycopg[pool] (>=3.2.9)"]
 redis = ["redis (>=6.2.0)"]
 
 [[package]]
-name = "pysbd"
-version = "0.3.4"
-description = "pysbd (Python Sentence Boundary Disambiguation) is a rule-based sentence boundary detection that works out-of-the-box across many languages."
-optional = false
-python-versions = ">=3"
-groups = ["main"]
-files = [
-    {file = "pysbd-0.3.4-py3-none-any.whl", hash = "sha256:cd838939b7b0b185fcf86b0baf6636667dfb6e474743beeff878e9f42e022953"},
-]
-
-[[package]]
 name = "pytest"
 version = "9.1.1"
 description = "pytest: simple powerful testing with Python"
@@ -1734,4 +1723,4 @@ redis = ["redis"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<3.15"
-content-hash = "8f9ff00699c721653e0e5bafaab0d81616ec27c5d22b20f1918b82cbfaa652ab"
+content-hash = "2eae0513a75015b19565dc6184562cdc14175e105b4f6d335d245cecc2141680"

@@ -1,5 +1,6 @@
 import logging
 import re
+import time
 from typing import Literal
 
 import pandas as pd
@@ -17,6 +18,7 @@ BASE_URL = "https://clinicaltrials.gov/api/v2"
 TRIAL_TABLE_NAME = "trial_document"
 TRIAL_BIOMARKER_TABLE_NAME = "trial_biomarker"
 TRIAL_LOOKUP_TABLE_NAME = "trial_lookup"
+TRIAL_ALIAS_TABLE_NAME = "trial_alias"
 ONE_WEEK = 60 * 60 * 24 * 7
 CACHE_FILE = str(HTTP_CACHE_FILE)
 DEFAULT_NCT_SESSION = setup_cached_session(
@@ -37,22 +39,14 @@ def build_trial_document(trial: dict) -> str | None:
     contacts = protocol.get("contactsLocationsModule", {})
     conditions_module = protocol.get("conditionsModule", {})
     arms_module = protocol.get("armsInterventionsModule", {})
-
     nct_id = identification.get("nctId", "unknown")
     title = identification.get("officialTitle") or identification.get("briefTitle")
     brief_summary = description.get("briefSummary")
     detailed_description = description.get("detailedDescription")
     eligibility_criteria = eligibility.get("eligibilityCriteria")
-
     if not title:
         logging.warning(f"trial data has no title. skipping document: {nct_id}")
         return None
-    if not brief_summary and not detailed_description and not eligibility_criteria:
-        logging.warning(
-            f"trial data has no description or eligibility criteria. skipping document: {nct_id}"
-        )
-        return None
-
     doc = [
         f"# {title}",
         "",
@@ -64,7 +58,6 @@ def build_trial_document(trial: dict) -> str | None:
         eligibility_criteria or "",
         "",
     ]
-
     locations = []
     for location in contacts.get("locations", []) or []:
         text = ", ".join(
@@ -76,11 +69,9 @@ def build_trial_document(trial: dict) -> str | None:
             locations.append(f"* {text}")
     if locations:
         doc.extend(["## Locations", "", *locations, ""])
-
     conditions = conditions_module.get("conditions", []) or []
     if conditions:
         doc.extend(["## Conditions", "", *[f"* {c}" for c in conditions], ""])
-
     intervention_text = []
     for intervention in arms_module.get("interventions", []) or []:
         name = intervention.get("name")
@@ -92,7 +83,6 @@ def build_trial_document(trial: dict) -> str | None:
         intervention_text.append(f"* {name}")
     if intervention_text:
         doc.extend(["## Interventions", "", *intervention_text, ""])
-
     arms = []
     for arm in arms_module.get("armGroups", []) or []:
         label = arm.get("label")
@@ -107,40 +97,77 @@ def build_trial_document(trial: dict) -> str | None:
         arms.append(arm_text)
     if arms:
         doc.extend(["## Arms", "", "\n\n".join(arms), ""])
-
     return "\n".join(str(part) for part in doc if part is not None and not pd.isnull(part))
 
 
 def get_trial(
-    nct_id: str, session: requests.Session = DEFAULT_NCT_SESSION, **sesion_get_kwargs
+    nct_id: str, session: requests.Session = DEFAULT_NCT_SESSION, **session_get_kwargs
 ) -> dict:
-    """
-    Fetch Data for a particular Trial ID from NCT (clinicaltrials.gov)
-    """
-    resp = session.get(BASE_URL + "/studies/" + nct_id, **sesion_get_kwargs)
-    resp.raise_for_status()
-    resp = resp.json()
-    if resp["protocolSection"]["identificationModule"]["nctId"] != nct_id:
-        assert nct_id.upper() in resp["protocolSection"]["identificationModule"]["nctIdAliases"]
-        main_id = resp["protocolSection"]["identificationModule"]["nctId"]
-        resp["protocolSection"]["identificationModule"]["nctIdAliases"] = [main_id] + [
-            i
-            for i in resp["protocolSection"]["identificationModule"]["nctIdAliases"]
-            if i != main_id
+    """Fetch data for a particular ClinicalTrials.gov trial."""
+    nct_id = nct_id.upper()
+    resp = session.get(BASE_URL + "/studies/" + nct_id, **session_get_kwargs)
+    try:
+        resp.raise_for_status()
+    except requests.HTTPError as err:
+        raise requests.HTTPError(
+            f"failed to retrieve {nct_id}: HTTP {resp.status_code}: {resp.text[:500]}"
+        ) from err
+    data = resp.json()
+    identification = data["protocolSection"]["identificationModule"]
+    if identification["nctId"] != nct_id:
+        assert nct_id in identification.get("nctIdAliases", [])
+        main_id = identification["nctId"]
+        identification["nctIdAliases"] = [main_id] + [
+            i for i in identification["nctIdAliases"] if i != main_id
         ]
-        resp["protocolSection"]["identificationModule"]["nctId"] = nct_id.upper()
-    return resp
+        identification["nctId"] = nct_id
+    return data
 
 
-def get_trials_from_api(nct_ids: list[str], progress_bar: bool = True) -> list[dict]:
+def get_trials_from_api(
+    nct_ids: list[str],
+    progress_bar: bool = True,
+    force_refresh: bool = False,
+    retries: int = 3,
+    strict: bool = True,
+) -> list[dict]:
+    """Fetch ClinicalTrials.gov records for the requested trial IDs."""
     trials = []
     failures = []
-    for i in tqdm.tqdm(nct_ids, desc="fetching clinical trial data", disable=(not progress_bar)):
-        try:
-            trials.append(get_trial(i))
-        except Exception as err:
-            logging.warning(f"failed to retrieve trial: {i}: {err}")
-            failures.append(i)
+    for nct_id in tqdm.tqdm(
+        nct_ids, desc="fetching clinical trial data", disable=(not progress_bar)
+    ):
+        for attempt in range(retries + 1):
+            try:
+                trial = (
+                    get_trial(nct_id, force_refresh=True) if force_refresh else get_trial(nct_id)
+                )
+                trials.append(trial)
+                break
+            except Exception as err:
+                if attempt < retries:
+                    logging.warning(
+                        "failed to retrieve trial %s (%s: %s); retrying %d/%d",
+                        nct_id,
+                        type(err).__name__,
+                        err,
+                        attempt + 1,
+                        retries,
+                    )
+                    time.sleep(2**attempt)
+                    continue
+                logging.warning(
+                    "failed to retrieve trial %s after %d attempts: %s: %s",
+                    nct_id,
+                    retries + 1,
+                    type(err).__name__,
+                    err,
+                )
+                failures.append(nct_id)
+    if strict and failures:
+        raise RuntimeError(
+            f"failed to retrieve {len(failures)} clinical trials after retries: {failures}"
+        )
     assert len(set(nct_ids)) == len(trials) + len(failures)
     missing_ids = set(nct_ids) - {
         t["protocolSection"]["identificationModule"]["nctId"] for t in trials
@@ -303,7 +330,9 @@ def get_trial_intervention_type(trial_id: str) -> str | None:
 def simplify_trial_locations(trial_text: str, max_locations: int = 5) -> str:
     """Reduce long trial location listings while preserving Canadian locations."""
     m = re.search(
-        r"^(?:#{1,6}\s*)?Locations\n\n(^[\\*-] [^\n]+\n)+", trial_text, re.IGNORECASE | re.MULTILINE
+        r"^(?:#{1,6}\s*)?Locations\n\n(^[\\\\*-] [^\n]+\n)+",
+        trial_text,
+        re.IGNORECASE | re.MULTILINE,
     )
     if not m:
         logging.debug(
@@ -394,6 +423,13 @@ def create_db_table(conn: DbConnection):
         nct_id TEXT PRIMARY KEY,
         last_checked_at TIMESTAMPTZ NOT NULL
     )""")
+    conn.execute(f"""CREATE TABLE IF NOT EXISTS {TRIAL_ALIAS_TABLE_NAME} (
+        alias_nct_id TEXT PRIMARY KEY,
+        canonical_nct_id TEXT NOT NULL
+    )""")
+    conn.execute(
+        f"CREATE INDEX IF NOT EXISTS idx_{TRIAL_ALIAS_TABLE_NAME}_canonical ON {TRIAL_ALIAS_TABLE_NAME}(canonical_nct_id)"
+    )
 
 
 def connect(read_only: bool = False, **kwargs) -> DbConnection:
@@ -403,19 +439,97 @@ def connect(read_only: bool = False, **kwargs) -> DbConnection:
     return db_conn
 
 
+def _resolve_trial_ids(db_conn: DbConnection, trial_ids: list[str]) -> dict[str, str]:
+    """Return requested NCT IDs mapped to canonical storage IDs."""
+    requested = [n.upper() for n in trial_ids]
+    if not requested:
+        return {}
+    param_list = ", ".join(["%s"] * len(requested))
+    aliases = {
+        row["alias_nct_id"]: row["canonical_nct_id"]
+        for row in db_conn.execute(
+            f"SELECT alias_nct_id, canonical_nct_id FROM {TRIAL_ALIAS_TABLE_NAME} WHERE alias_nct_id IN ({param_list})",  # pyright: ignore[reportArgumentType]
+            requested,
+        ).fetchall()
+    }
+    return {nct_id: aliases.get(nct_id, nct_id) for nct_id in requested}
+
+
+def upsert_trial_aliases(db_conn: DbConnection, aliases: dict[str, str]) -> None:
+    """Persist alias mappings and migrate any legacy alias-keyed rows to canonical IDs."""
+    aliases = {
+        alias.upper(): canonical.upper()
+        for alias, canonical in aliases.items()
+        if alias and canonical and alias.upper() != canonical.upper()
+    }
+    if not aliases:
+        return
+    alias_ids = list(aliases)
+    canonical_ids = [aliases[alias] for alias in alias_ids]
+    db_conn.execute(
+        f"INSERT INTO {TRIAL_ALIAS_TABLE_NAME} (alias_nct_id, canonical_nct_id) SELECT * FROM UNNEST(%s::text[], %s::text[]) ON CONFLICT (alias_nct_id) DO UPDATE SET canonical_nct_id = EXCLUDED.canonical_nct_id",
+        [alias_ids, canonical_ids],
+    )
+    db_conn.execute(
+        f"""
+        INSERT INTO {TRIAL_TABLE_NAME} (text, nct_id, trial_version, overall_status, intervention_type, age, sex, json_data, last_updated_at)
+        SELECT trial.text, alias.canonical_nct_id, trial.trial_version, trial.overall_status, trial.intervention_type, trial.age, trial.sex, trial.json_data, trial.last_updated_at
+        FROM {TRIAL_TABLE_NAME} AS trial
+        JOIN {TRIAL_ALIAS_TABLE_NAME} AS alias ON alias.alias_nct_id = trial.nct_id
+        WHERE alias.alias_nct_id = ANY(%s::text[])
+        ON CONFLICT (nct_id, trial_version) DO NOTHING
+    """,
+        [alias_ids],
+    )
+    db_conn.execute(
+        f"UPDATE {TRIAL_TABLE_NAME} AS trial SET json_data = jsonb_set(trial.json_data, '{{protocolSection,identificationModule,nctId}}', to_jsonb(alias.canonical_nct_id::text), true) FROM {TRIAL_ALIAS_TABLE_NAME} AS alias WHERE alias.alias_nct_id = ANY(%s::text[]) AND trial.nct_id = alias.canonical_nct_id AND trial.json_data IS NOT NULL AND trial.json_data #>> '{{protocolSection,identificationModule,nctId}}' = alias.alias_nct_id",
+        [alias_ids],
+    )
+    db_conn.execute(
+        f"DELETE FROM {TRIAL_TABLE_NAME} AS trial USING {TRIAL_ALIAS_TABLE_NAME} AS alias WHERE alias.alias_nct_id = ANY(%s::text[]) AND trial.nct_id = alias.alias_nct_id",
+        [alias_ids],
+    )
+    db_conn.execute(
+        f"""
+        INSERT INTO {TRIAL_LOOKUP_TABLE_NAME} (nct_id, last_checked_at)
+        SELECT alias.canonical_nct_id, MAX(lookup.last_checked_at)
+        FROM {TRIAL_LOOKUP_TABLE_NAME} AS lookup
+        JOIN {TRIAL_ALIAS_TABLE_NAME} AS alias ON alias.alias_nct_id = lookup.nct_id
+        WHERE alias.alias_nct_id = ANY(%s::text[])
+        GROUP BY alias.canonical_nct_id
+        ON CONFLICT (nct_id) DO UPDATE SET last_checked_at = GREATEST({TRIAL_LOOKUP_TABLE_NAME}.last_checked_at, EXCLUDED.last_checked_at)
+    """,
+        [alias_ids],
+    )
+    db_conn.execute(
+        f"DELETE FROM {TRIAL_LOOKUP_TABLE_NAME} AS lookup USING {TRIAL_ALIAS_TABLE_NAME} AS alias WHERE alias.alias_nct_id = ANY(%s::text[]) AND lookup.nct_id = alias.alias_nct_id",
+        [alias_ids],
+    )
+
+
+def _canonical_trial_id(trial: dict) -> tuple[str | None, str | None]:
+    """Return the caller-visible and canonical IDs from a fetched trial record."""
+    identification = trial.get("protocolSection", {}).get("identificationModule", {})
+    requested = identification.get("nctId")
+    aliases = identification.get("nctIdAliases", []) or []
+    canonical = (
+        aliases[0]
+        if requested and aliases and requested in aliases and aliases[0] != requested
+        else requested
+    )
+    return requested, canonical
+
+
 def _get_trials_needing_refresh(
     db_conn: DbConnection, trial_ids: list[str], expiry_days: int | None = None
 ) -> set[str]:
-    """Return trials missing from storage or whose live lookup is stale.
-    Historical preload rows intentionally do not populate ``trial_lookup``. A
-    trial with historical versions but no lookup row is therefore refreshed
-    once from the live API on the first current-data request.
-    """
+    """Return canonical trial IDs missing from storage or whose live lookup is stale."""
     if not trial_ids:
         return set()
     if expiry_days is not None and expiry_days < 0:
         raise AssertionError("expiry_days cannot be negative")
-    trial_ids = [n.upper() for n in trial_ids]
+    resolved = _resolve_trial_ids(db_conn, trial_ids)
+    trial_ids = list(dict.fromkeys(resolved.values()))
     param_list = ", ".join(["%s"] * len(trial_ids))
     stored = {
         r["nct_id"]
@@ -424,14 +538,10 @@ def _get_trials_needing_refresh(
             trial_ids,
         ).fetchall()
     }
-    lookup_sql = (
-        f"SELECT nct_id, last_checked_at FROM {TRIAL_LOOKUP_TABLE_NAME} "
-        f"WHERE nct_id IN ({param_list})"
-    )
     lookups = {
         r["nct_id"]: r["last_checked_at"]
         for r in db_conn.execute(
-            lookup_sql,  # pyright: ignore[reportArgumentType]
+            f"SELECT nct_id, last_checked_at FROM {TRIAL_LOOKUP_TABLE_NAME} WHERE nct_id IN ({param_list})",  # pyright: ignore[reportArgumentType]
             trial_ids,
         ).fetchall()
     }
@@ -441,9 +551,7 @@ def _get_trials_needing_refresh(
         stale = {
             r["nct_id"]
             for r in db_conn.execute(
-                f"SELECT nct_id FROM {TRIAL_LOOKUP_TABLE_NAME} "
-                f"WHERE nct_id IN ({param_list}) "
-                "AND last_checked_at < CURRENT_TIMESTAMP - (%s * INTERVAL '1 day')",  # pyright: ignore[reportArgumentType]
+                f"SELECT nct_id FROM {TRIAL_LOOKUP_TABLE_NAME} WHERE nct_id IN ({param_list}) AND last_checked_at < CURRENT_TIMESTAMP - (%s * INTERVAL '1 day')",  # pyright: ignore[reportArgumentType]
                 [*trial_ids, int(expiry_days)],
             ).fetchall()
         }
@@ -454,9 +562,10 @@ def _get_trials_needing_refresh(
 def check_trial_documents_exist(
     db_conn: DbConnection, trial_ids: list[str], expiry_days: int | None = None
 ) -> set[str]:
-    """Return trial IDs that do not currently need a live API refresh."""
-    requested = {n.upper() for n in trial_ids}
-    return requested - _get_trials_needing_refresh(db_conn, list(requested), expiry_days)
+    """Return requested trial IDs that do not currently need a live API refresh."""
+    resolved = _resolve_trial_ids(db_conn, trial_ids)
+    refresh = _get_trials_needing_refresh(db_conn, trial_ids, expiry_days)
+    return {requested for requested, canonical in resolved.items() if canonical not in refresh}
 
 
 def clear_nonlatest_trial_json(db_conn: DbConnection, trial_ids: list[str]) -> None:
@@ -503,7 +612,7 @@ def get_trial_documents_from_db(
     cutoff_date: str | None = None,
     chunk_size: int = 1000,
 ) -> pd.DataFrame:
-    """Return the latest stored version of each trial, optionally as of a date."""
+    """Return the latest stored version of each trial, masking canonical IDs behind requested aliases."""
     if cutoff_date is not None and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", cutoff_date):
         raise ValueError("cutoff_date must use YYYY-MM-DD")
 
@@ -519,25 +628,43 @@ def get_trial_documents_from_db(
             params.append(cutoff_date)
         where = f"WHERE {' AND '.join(filters)}" if filters else ""
         rows = db_conn.execute(
-            f"""
-            SELECT DISTINCT ON (nct_id) *
-            FROM {TRIAL_TABLE_NAME}
-            {where}
-            ORDER BY nct_id, trial_version DESC NULLS LAST, last_updated_at DESC
-            """,  # pyright: ignore[reportArgumentType]
+            f"SELECT DISTINCT ON (nct_id) * FROM {TRIAL_TABLE_NAME} {where} ORDER BY nct_id, trial_version DESC NULLS LAST, last_updated_at DESC",
             params,
-        ).fetchall()
+        ).fetchall()  # pyright: ignore[reportArgumentType]
         return [dict(r) for r in rows]
 
     if nct_ids is None:
         return pd.DataFrame.from_records(fetch(None))
     nct_ids = [n.upper() for n in nct_ids]
+    resolved = _resolve_trial_ids(db_conn, nct_ids)
     result: list[dict] = []
     for chunk_start in tqdm.tqdm(
         list(range(0, len(nct_ids), chunk_size)),
         desc=f"loading {len(nct_ids)} clinical trials in chunks of {chunk_size}",
     ):
-        result.extend(fetch(nct_ids[chunk_start : chunk_start + chunk_size]))
+        requested_chunk = nct_ids[chunk_start : chunk_start + chunk_size]
+        canonical_chunk = list(dict.fromkeys(resolved[nct_id] for nct_id in requested_chunk))
+        rows = {row["nct_id"]: row for row in fetch(canonical_chunk)}
+        for requested in requested_chunk:
+            canonical = resolved[requested]
+            if canonical not in rows:
+                continue
+            row = dict(rows[canonical])
+            row["nct_id"] = requested
+            if isinstance(row.get("json_data"), dict):
+                json_data = row["json_data"].copy()
+                protocol = json_data.get("protocolSection", {}).copy()
+                identification = protocol.get("identificationModule", {}).copy()
+                identification["nctId"] = requested
+                if requested != canonical:
+                    aliases = identification.get("nctIdAliases", []) or []
+                    identification["nctIdAliases"] = [canonical] + [
+                        alias for alias in aliases if alias != canonical
+                    ]
+                protocol["identificationModule"] = identification
+                json_data["protocolSection"] = protocol
+                row["json_data"] = json_data
+            result.append(row)
     return pd.DataFrame.from_records(result)
 
 
@@ -580,6 +707,8 @@ def load_trials_to_db(
     chunk_size: int = 100,
     only_missing: bool = True,
     expiry_days: int | None = None,
+    force_refresh: bool = False,
+    strict: bool = True,
 ):
     """Refresh current trial records and store them as immutable dated versions."""
     nct_ids = [n.upper() for n in nct_ids]
@@ -590,20 +719,39 @@ def load_trials_to_db(
         return
     refresh_ids = sorted(refresh_ids)
     logging.info(f"fetching current data for {len(refresh_ids)} missing or stale trials")
-    successfully_checked: list[str] = []
     for chunk_start in tqdm.tqdm(
         list(range(0, len(refresh_ids), chunk_size)), desc="refreshing clinical trials in chunks"
     ):
         chunk_nct_ids = refresh_ids[chunk_start : chunk_start + chunk_size]
-        trials = get_trials_from_api(chunk_nct_ids, progress_bar=False)
+        if force_refresh:
+            trials = get_trials_from_api(
+                chunk_nct_ids, progress_bar=False, force_refresh=True, strict=strict
+            )
+        elif strict:
+            trials = get_trials_from_api(chunk_nct_ids, progress_bar=False)
+        else:
+            trials = get_trials_from_api(chunk_nct_ids, progress_bar=False, strict=False)
         if not trials:
             continue
         rows = []
         for trial in trials:
             protocol = trial.get("protocolSection", {})
-            nct_id = protocol.get("identificationModule", {}).get("nctId")
+            requested_nct_id, nct_id = _canonical_trial_id(trial)
+            if requested_nct_id and nct_id and requested_nct_id != nct_id:
+                upsert_trial_aliases(db_conn, {requested_nct_id: nct_id})
+                identification = protocol.get("identificationModule", {})
+                identification["nctId"] = nct_id
+                protocol["identificationModule"] = identification
             text = build_trial_document(trial)
-            if not nct_id or text is None:
+            if not nct_id:
+                if strict:
+                    raise ValueError("trial data is missing an NCT ID")
+                logging.warning("trial data is missing an NCT ID")
+                continue
+            if text is None:
+                if strict:
+                    raise ValueError(f"failed to build trial document for {nct_id}")
+                logging.warning(f"failed to build trial document for {nct_id}")
                 continue
             rows.append(
                 {
@@ -617,12 +765,18 @@ def load_trials_to_db(
                     "age": parse_trial_age(trial),
                 }
             )
-            successfully_checked.append(nct_id)
         if rows:
             batch_upsert_trial_documents(db_conn, pd.DataFrame.from_records(rows))
             clear_nonlatest_trial_json(db_conn, [row["nct_id"] for row in rows])
-        _mark_trials_checked(db_conn, successfully_checked)
-        successfully_checked.clear()
+            expected = {row["nct_id"] for row in rows}
+            stored = set(get_trial_documents_from_db(db_conn, list(expected)).get("nct_id", []))
+            missing = expected - stored
+            if missing:
+                message = f"trial documents were fetched but not stored successfully: {missing}"
+                if strict:
+                    raise RuntimeError(message)
+                logging.warning(message)
+            _mark_trials_checked(db_conn, list(expected - missing))
     found = set(get_trial_documents_from_db(db_conn, nct_ids).get("nct_id", []))
     if found != set(nct_ids):
         logging.warning(f"some trial IDs were not found after refresh: {set(nct_ids) - found}")
@@ -633,6 +787,7 @@ def get_trials(
     db_conn: DbConnection | None = None,
     expiry_days: int | None = None,
     cutoff_date: str | None = None,
+    strict: bool = True,
 ) -> pd.DataFrame:
     """Return one version per trial.
     With ``cutoff_date=None`` the newest stored version is returned after
@@ -644,12 +799,41 @@ def get_trials(
     conn = connect() if db_conn is None else db_conn
     try:
         if cutoff_date is None:
-            load_trials_to_db(conn, nct_ids, only_missing=True, expiry_days=expiry_days)
+            load_trials_to_db(
+                conn, nct_ids, only_missing=True, expiry_days=expiry_days, strict=strict
+            )
         df = get_trial_documents_from_db(conn, nct_ids, cutoff_date=cutoff_date)
         found = set(df.nct_id.unique()) if not df.empty else set()
         missing = set(nct_ids) - found
+        if missing and cutoff_date is not None:
+            resolved = _resolve_trial_ids(conn, list(missing))
+            canonical_ids = list(dict.fromkeys(resolved.values()))
+            param_list = ", ".join(["%s"] * len(canonical_ids))
+            earliest = {
+                row["nct_id"]: row["first_version"]
+                for row in conn.execute(
+                    f"SELECT nct_id, MIN(trial_version) AS first_version FROM {TRIAL_TABLE_NAME} WHERE nct_id IN ({param_list}) GROUP BY nct_id",  # pyright: ignore[reportArgumentType]
+                    canonical_ids,
+                ).fetchall()
+            }
+            not_yet_registered = {
+                requested
+                for requested, canonical in resolved.items()
+                if canonical in earliest and str(earliest[canonical]) > cutoff_date
+            }
+            if not_yet_registered:
+                logging.warning(
+                    f"({len(not_yet_registered)} trials were not yet registered as of {cutoff_date}: {not_yet_registered}"
+                )
+            missing -= not_yet_registered
         if missing:
-            logging.warning(f"failed to load/retrieve the following trials: {missing}")
+            if strict:
+                raise KeyError(
+                    f"failed to load/retrieve the following {len(missing)} trials: {missing}"
+                )
+            logging.warning(
+                f"failed to load/retrieve the following {len(missing)} trials: {missing}"
+            )
         return df
     finally:
         if db_conn is None:

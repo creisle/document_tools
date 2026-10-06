@@ -3,7 +3,6 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-
 APP_NAME = "document_tools"
 CACHE_DIR_ENV = "DOCUMENT_TOOLS_CACHE_DIR"
 CACHE_DATA_DIR_ENV = "DOCUMENT_TOOLS_CACHE_DATA_DIR"
@@ -100,16 +99,18 @@ def _mask_url(url: str | None) -> str | None:
 
 def get_config() -> dict[str, str | None]:
     """Return the resolved configuration currently in use."""
-    backend = "redis" if CACHE_CONFIG.redis_url else "sqlite"
-    return {
+    config: dict[str, str | None] = {
         "cache_dir": str(CACHE_DIR),
         "cache_data_dir": str(CACHE_DATA_DIR),
-        "http_cache_backend": backend,
-        "http_cache_file": str(HTTP_CACHE_FILE),
-        "redis_url": _mask_url(CACHE_CONFIG.redis_url),
-        "redis_namespace": CACHE_CONFIG.redis_namespace,
+        "http_cache_backend": "redis" if CACHE_CONFIG.redis_url else "sqlite",
         "database_url": _mask_url(DATABASE_CONFIG.url),
     }
+    if CACHE_CONFIG.redis_url:
+        config["redis_url"] = _mask_url(CACHE_CONFIG.redis_url)
+        config["redis_namespace"] = CACHE_CONFIG.redis_namespace
+    else:
+        config["http_cache_file"] = str(HTTP_CACHE_FILE)
+    return config
 
 
 def print_config() -> None:

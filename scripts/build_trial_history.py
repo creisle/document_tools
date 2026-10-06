@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Preload historical ClinicalTrials.gov versions into PostgreSQL.
 This is an offline/setup utility, not a runtime dependency of document_tools.
 It downloads only the Anamnesis tables needed by build_trial_document(),
@@ -14,6 +13,7 @@ Authenticate first with:
     hf auth login
 """
 
+# ruff: noqa: S608
 from __future__ import annotations
 
 import argparse
@@ -26,6 +26,7 @@ import tqdm
 from huggingface_hub import snapshot_download
 
 from document_tools.clients.clinical_trials import (
+    TRIAL_TABLE_NAME,
     batch_upsert_trial_documents,
     build_trial_document,
     clear_nonlatest_trial_json,
@@ -34,8 +35,10 @@ from document_tools.clients.clinical_trials import (
     parse_intervention_types,
     parse_trial_age,
     parse_trial_sex,
+    upsert_trial_aliases,
 )
 from document_tools.config import CACHE_DATA_DIR
+from document_tools.types import DbConnection
 
 REPO_ID = "anamnesis-data/clinical_trials_history"
 TABLES = (
@@ -45,6 +48,7 @@ TABLES = (
     "interventions",
     "arm_groups",
     "intervention_arm_links",
+    "id_aliases",
 )
 
 
@@ -102,14 +106,42 @@ def _load_cancer_trial_ids(cache_file: Path, refresh: bool = False) -> list[str]
         return [
             line.strip().upper() for line in cache_file.read_text().splitlines() if line.strip()
         ]
-
     trial_ids = sorted({trial_id.upper() for trial_id in get_all_cancer_trial_ids()})
     cache_file.parent.mkdir(parents=True, exist_ok=True)
     cache_file.write_text("\n".join(trial_ids) + "\n")
     return trial_ids
 
 
-def _build_query(conn: duckdb.DuckDBPyConnection, root: Path, max_date: str | None) -> str:
+def _register_existing_trial_versions(
+    duck: duckdb.DuckDBPyConnection, db_conn: DbConnection, batch_size: int = 100000
+) -> int:
+    """Register existing PostgreSQL trial-version keys in DuckDB for incremental imports."""
+    duck.execute("CREATE TEMP TABLE existing_trial_versions (nct_id VARCHAR, trial_version DATE)")
+    cursor = db_conn.execute(f"SELECT nct_id, trial_version FROM {TRIAL_TABLE_NAME}")
+    total = 0
+    while rows := cursor.fetchmany(batch_size):
+        batch = pd.DataFrame.from_records(rows)
+        duck.register("existing_trial_versions_batch", batch)
+        try:
+            duck.execute(
+                "INSERT INTO existing_trial_versions SELECT UPPER(nct_id), CAST(trial_version AS DATE) FROM existing_trial_versions_batch"
+            )
+        finally:
+            duck.unregister("existing_trial_versions_batch")
+        total += len(rows)
+    duck.execute(
+        "CREATE INDEX idx_existing_trial_versions ON existing_trial_versions(nct_id, trial_version)"
+    )
+    return total
+
+
+def _build_query(
+    conn: duckdb.DuckDBPyConnection,
+    root: Path,
+    max_date: str | None,
+    all_trials: bool = False,
+    skip_existing: bool = False,
+) -> str:
     paths = {table: _parquet_glob(root, table) for table in TABLES}
     cols = {table: _columns(conn, path) for table, path in paths.items()}
     core = cols["core"]
@@ -151,6 +183,11 @@ def _build_query(conn: duckdb.DuckDBPyConnection, root: Path, max_date: str | No
     obsolete_filter = ""
     if c_obsolete:
         obsolete_filter = f"AND NOT COALESCE(c.{_qident(c_obsolete)}, FALSE)"
+    trial_filter_join = (
+        ""
+        if all_trials
+        else f"INNER JOIN cancer_trial_ids cancer ON UPPER(c.{_qident(c_nct)}) = cancer.nct_id"
+    )
     core_select = ",\n            ".join(
         [
             f"c.{_qident(c_nct)} AS nct_id",
@@ -188,13 +225,12 @@ def _build_query(conn: duckdb.DuckDBPyConnection, root: Path, max_date: str | No
                              c.{_qident(c_ver)} DESC
                 ) AS same_date_rank
             FROM {src("core")} c
-            INNER JOIN cancer_trial_ids cancer
-              ON UPPER(c.{_qident(c_nct)}) = cancer.nct_id
+            {trial_filter_join}
             WHERE c.{_qident(c_date)} IS NOT NULL
                 {obsolete_filter}
                 {max_date_filter}
         ),
-        core_filtered AS (
+        core_versions AS (
             SELECT * EXCLUDE (same_date_rank),
                    ROW_NUMBER() OVER (
                        PARTITION BY UPPER(nct_id)
@@ -204,6 +240,11 @@ def _build_query(conn: duckdb.DuckDBPyConnection, root: Path, max_date: str | No
                    ) = 1 AS is_latest
             FROM core_ranked
             WHERE same_date_rank = 1
+        ),
+        core_filtered AS (
+            SELECT *
+            FROM core_versions c
+            WHERE {"NOT EXISTS (SELECT 1 FROM existing_trial_versions e WHERE e.nct_id = UPPER(c.nct_id) AND e.trial_version = CAST(c.version_date AS DATE))" if skip_existing else "TRUE"}
         ),
         conditions_agg AS (
             SELECT nct_id, nct_version,
@@ -279,6 +320,49 @@ def _build_query(conn: duckdb.DuckDBPyConnection, root: Path, max_date: str | No
     """
 
 
+def _load_trial_aliases(
+    conn: duckdb.DuckDBPyConnection, root: Path, all_trials: bool
+) -> dict[str, str]:
+    path = _parquet_glob(root, "id_aliases")
+    columns = _columns(conn, path)
+    nct_col = _pick(columns, "nct_id")
+    alias_col = _pick(columns, "id_alias", "nct_id_alias", "alias", "nct_alias", required=False)
+    if alias_col is None:
+        ignored = {"nct_id", "nct_version", "ord", "is_obsolete", "obsolete_by"}
+        candidates = sorted(columns - ignored)
+        if len(candidates) != 1:
+            raise RuntimeError(
+                f"unable to identify NCT alias column in id_aliases; available columns: {sorted(columns)}"
+            )
+        alias_col = candidates[0]
+    trial_filter_join = (
+        ""
+        if all_trials
+        else f"INNER JOIN cancer_trial_ids cancer ON UPPER(a.{_qident(nct_col)}) = cancer.nct_id"
+    )
+    rows = conn.execute(
+        f"SELECT DISTINCT UPPER(a.{_qident(alias_col)}) AS alias_nct_id, UPPER(a.{_qident(nct_col)}) AS canonical_nct_id FROM read_parquet({_sql_string(path)}) a {trial_filter_join} WHERE a.{_qident(alias_col)} IS NOT NULL AND regexp_matches(UPPER(a.{_qident(alias_col)}), '^NCT[0-9]{{8}}$') AND UPPER(a.{_qident(alias_col)}) <> UPPER(a.{_qident(nct_col)})"
+    ).fetchall()
+    aliases = {alias: canonical for alias, canonical in rows}
+    core_path = _parquet_glob(root, "core")
+    core_columns = _columns(conn, core_path)
+    obsolete_by = _pick(core_columns, "obsolete_by", required=False)
+    is_obsolete = _pick(core_columns, "is_obsolete", required=False)
+    if obsolete_by and is_obsolete:
+        trial_filter_join = (
+            ""
+            if all_trials
+            else "INNER JOIN cancer_trial_ids cancer ON UPPER(c.nct_id) = cancer.nct_id"
+        )
+        obsolete_rows = conn.execute(
+            f"SELECT DISTINCT UPPER(c.nct_id) AS alias_nct_id, UPPER(c.{_qident(obsolete_by)}) AS canonical_nct_id FROM read_parquet({_sql_string(core_path)}) c {trial_filter_join} WHERE COALESCE(c.{_qident(is_obsolete)}, FALSE) AND c.{_qident(obsolete_by)} IS NOT NULL AND regexp_matches(UPPER(c.{_qident(obsolete_by)}), '^NCT[0-9]{{8}}$')"
+        ).fetchall()
+        aliases.update(
+            {alias: canonical for alias, canonical in obsolete_rows if alias != canonical}
+        )
+    return aliases
+
+
 def _nested_trial(row: dict) -> dict:
     identification = {"nctId": row["nct_id"], "briefTitle": row.get("brief_title")}
     if row.get("official_title"):
@@ -319,19 +403,32 @@ def build_history(
     batch_size: int,
     cancer_trial_ids_cache: Path,
     refresh_cancer_trial_ids: bool = False,
+    all_trials: bool = False,
 ) -> None:
-    """Upsert historical versions for all interventional cancer trials."""
-    cancer_trial_ids = _load_cancer_trial_ids(
-        cancer_trial_ids_cache, refresh=refresh_cancer_trial_ids
-    )
-    logging.info("loading history for %s interventional cancer trials", len(cancer_trial_ids))
-
+    """Upsert historical versions for interventional cancer trials or all trials."""
     duck = duckdb.connect()
-    duck.register("cancer_trial_ids", pd.DataFrame({"nct_id": cancer_trial_ids}))
-    query = _build_query(duck, source_root, max_date)
+    if all_trials:
+        logging.info("loading history for all trials")
+    else:
+        cancer_trial_ids = _load_cancer_trial_ids(
+            cancer_trial_ids_cache, refresh=refresh_cancer_trial_ids
+        )
+        logging.info("loading history for %s interventional cancer trials", len(cancer_trial_ids))
+        duck.register("cancer_trial_ids", pd.DataFrame({"nct_id": cancer_trial_ids}))
+    aliases = _load_trial_aliases(duck, source_root, all_trials)
+    logging.info("loading %s NCT ID aliases", len(aliases))
+    db_conn = connect()
+    logging.info("migrating NCT ID aliases in PostgreSQL")
+    upsert_trial_aliases(db_conn, aliases)
+    logging.info("finished migrating NCT ID aliases")
+    if all_trials:
+        existing_count = _register_existing_trial_versions(duck, db_conn)
+        logging.info("skipping %s trial versions already present in PostgreSQL", existing_count)
+    query = _build_query(
+        duck, source_root, max_date, all_trials=all_trials, skip_existing=all_trials
+    )
     cursor = duck.execute(query)
     columns = [desc[0] for desc in cursor.description]
-    db_conn = connect()
     progress = None
     try:
         while True:
@@ -347,7 +444,7 @@ def build_history(
                 )
             inserts = []
             for values in raw_rows:
-                row = dict(zip(columns, values))
+                row = dict(zip(columns, values, strict=True))
                 trial = _nested_trial(row)
                 text = build_trial_document(trial)
                 if text is None:
@@ -400,6 +497,11 @@ def main() -> None:
         action="store_true",
         help="Refresh the cached cancer trial ID list from ClinicalTrials.gov",
     )
+    parser.add_argument(
+        "--all-trials",
+        action="store_true",
+        help="Load historical versions for all trials instead of only interventional cancer trials",
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     source_root = _prepare_source(args.local_dir, args.revision)
@@ -409,6 +511,7 @@ def main() -> None:
         args.batch_size,
         args.cancer_trial_ids_cache,
         args.refresh_cancer_trial_ids,
+        args.all_trials,
     )
 
 
