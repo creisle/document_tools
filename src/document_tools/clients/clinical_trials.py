@@ -49,17 +49,17 @@ def build_trial_document(trial: dict) -> str | None:
     if not title:
         logging.warning(f"trial data has no title. skipping document: {nct_id}")
         return None
-    doc = [
-        f"# {title}",
-        "",
-        brief_summary or "",
-        detailed_description or "",
-        "",
-        "## Eligibility Criteria",
-        "",
-        eligibility_criteria or "",
-        "",
+    if not brief_summary and not detailed_description and not eligibility_criteria:
+        logging.warning(
+            f"trial data has no brief_summary, detailed_description, or eligibility_criteria. skipping document: {nct_id}"
+        )
+        return None
+
+    sections = [
+        "\n".join([f"# {title}", "", brief_summary or "", detailed_description or ""]),
+        "\n".join(["## Eligibility Criteria", "", eligibility_criteria or ""]),
     ]
+
     locations = []
     for location in contacts.get("locations", []) or []:
         text = ", ".join(
@@ -70,10 +70,12 @@ def build_trial_document(trial: dict) -> str | None:
         if text:
             locations.append(f"* {text}")
     if locations:
-        doc.extend(["## Locations", "", *locations, ""])
+        sections.append("\n".join(["## Locations", "", *locations]))
+
     conditions = conditions_module.get("conditions", []) or []
     if conditions:
-        doc.extend(["## Conditions", "", *[f"* {c}" for c in conditions], ""])
+        sections.append("\n".join(["## Conditions", "", *[f"* {c}" for c in conditions]]))
+
     intervention_text = []
     for intervention in arms_module.get("interventions", []) or []:
         name = intervention.get("name")
@@ -84,7 +86,8 @@ def build_trial_document(trial: dict) -> str | None:
             name += f" (arms: {arms})"
         intervention_text.append(f"* {name}")
     if intervention_text:
-        doc.extend(["## Interventions", "", *intervention_text, ""])
+        sections.append("\n".join(["## Interventions", "", *intervention_text]))
+
     arms = []
     for arm in arms_module.get("armGroups", []) or []:
         label = arm.get("label")
@@ -98,8 +101,9 @@ def build_trial_document(trial: dict) -> str | None:
             arm_text += "\n\n" + "\n".join(f"* {name}" for name in intervention_names)
         arms.append(arm_text)
     if arms:
-        doc.extend(["## Arms", "", "\n\n".join(arms), ""])
-    return "\n".join(str(part) for part in doc if part is not None and not pd.isnull(part))
+        sections.append("## Arms\n\n" + "\n\n".join(arms))
+
+    return "\n\n".join(section.strip() for section in sections if section.strip()) + "\n"
 
 
 def get_trial(

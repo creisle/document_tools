@@ -47,15 +47,50 @@ def test_build_trial_document_rejects_missing_title(caplog):
     assert "no title" in caplog.text
 
 
-def test_build_trial_document_allows_missing_description_and_eligibility():
+def test_build_trial_document_rejects_missing_description_summary_and_eligibility(caplog):
     trial = _trial()
     protocol = trial["protocolSection"]
     protocol["descriptionModule"] = {}
     protocol["eligibilityModule"].pop("eligibilityCriteria", None)
+    assert ct.build_trial_document(trial) is None
+    assert "eligibility" in caplog.text.lower()
+
+
+def test_build_trial_document_normalizes_only_top_level_section_whitespace():
+    trial = {
+        "protocolSection": {
+            "identificationModule": {"nctId": "NCT00000001", "briefTitle": "Trial"},
+            "descriptionModule": {"briefSummary": "Summary line 1.\n\n\nSummary line 2.\n"},
+            "eligibilityModule": {"eligibilityCriteria": "\nInclusion\n\n\nExclusion\n"},
+            "contactsLocationsModule": {
+                "locations": [{"facility": "Hospital", "city": "Vancouver", "country": "Canada"}]
+            },
+            "conditionsModule": {"conditions": ["Cancer"]},
+            "armsInterventionsModule": {
+                "interventions": [{"name": "Drug A", "armGroupLabels": ["Arm A"]}],
+                "armGroups": [
+                    {
+                        "label": "Arm A",
+                        "description": "Arm paragraph 1.\n\n\nArm paragraph 2.",
+                        "interventionNames": ["Drug A"],
+                    }
+                ],
+            },
+        }
+    }
+
     text = ct.build_trial_document(trial)
+
     assert text is not None
-    assert text.startswith("# ")
-    assert "## Eligibility Criteria" in text
+    assert "Summary line 1.\n\n\nSummary line 2." in text
+    assert "Inclusion\n\n\nExclusion" in text
+    assert "Arm paragraph 1.\n\n\nArm paragraph 2." in text
+    assert "Summary line 2.\n\n## Eligibility Criteria" in text
+    assert "Exclusion\n\n## Locations" in text
+    assert "* Hospital, Vancouver, Canada\n\n## Conditions" in text
+    assert "* Cancer\n\n## Interventions" in text
+    assert "* Drug A (arms: Arm A)\n\n## Arms" in text
+    assert text.endswith("\n")
 
 
 def test_build_trial_document_skips_unlabelled_interventions_and_arms():

@@ -1,15 +1,22 @@
 """Preload historical ClinicalTrials.gov versions into PostgreSQL.
+
 This is an offline/setup utility, not a runtime dependency of document_tools.
 It downloads only the Anamnesis tables needed by build_trial_document(),
 reconstructs nested ClinicalTrials.gov-style records for every historical
 version, renders the Markdown document, and upserts every version into the
 normal versioned trial_document table. It seeds the global ClinicalTrials.gov
 sync watermark from the newest historical date covered by the imported snapshot.
+
 Install historical-import dependencies with:
+
     poetry install --with history
+
 Hugging Face access must already be granted for:
+
     anamnesis-data/clinical_trials_history
+
 Authenticate first with:
+
     hf auth login
 """
 
@@ -17,9 +24,14 @@ Authenticate first with:
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import logging
+import multiprocessing as mp
 import os
+import re
+import tempfile
+from collections.abc import Iterable
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -44,6 +56,10 @@ from document_tools.clients.clinical_trials import (
 from document_tools.types import DbConnection
 
 REPO_ID = "anamnesis-data/clinical_trials_history"
+DEFAULT_DUCKDB_MEMORY_LIMIT = "128GB"
+DEFAULT_DUCKDB_THREADS = 4
+DEFAULT_MAX_WORKERS = 4
+
 TABLES = (
     "core",
     "conditions",
@@ -55,11 +71,20 @@ TABLES = (
 )
 
 
-def _historical_text_to_markdown(value: object) -> object:
-    """Normalize legacy HTML stored in Anamnesis text fields."""
-    if not isinstance(value, str) or "<" not in value or ">" not in value:
+def _normalize_historical_value(value: object) -> object:
+    """Normalize every string in a reconstructed Anamnesis trial record."""
+    if isinstance(value, str):
+        value = html.unescape(value)
+        if re.search(r"</?[A-Za-z][^>]*>", value):
+            return markdownify(value, bullets="*").strip()
         return value
-    return markdownify(value, bullets="*").strip()
+    if isinstance(value, list):
+        return [_normalize_historical_value(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_normalize_historical_value(item) for item in value)
+    if isinstance(value, dict):
+        return {key: _normalize_historical_value(item) for key, item in value.items()}
+    return value
 
 
 def _qident(name: str) -> str:
@@ -375,29 +400,26 @@ def _nested_trial(row: dict) -> dict:
         identification["officialTitle"] = row["official_title"]
     description = {}
     if row.get("brief_summary"):
-        description["briefSummary"] = _historical_text_to_markdown(row["brief_summary"])
+        description["briefSummary"] = row["brief_summary"]
     if row.get("detailed_description"):
-        description["detailedDescription"] = _historical_text_to_markdown(
-            row["detailed_description"]
-        )
+        detailed_description = row["detailed_description"]
+        if (
+            isinstance(detailed_description, str)
+            and not re.search(r"</?[A-Za-z][^>]*>", detailed_description)
+            and not detailed_description.endswith("\n")
+        ):
+            detailed_description += "\n"
+        description["detailedDescription"] = detailed_description
     eligibility = {}
     if row.get("eligibility_criteria"):
-        eligibility["eligibilityCriteria"] = _historical_text_to_markdown(
-            row["eligibility_criteria"]
-        )
+        eligibility["eligibilityCriteria"] = row["eligibility_criteria"]
     if row.get("minimum_age"):
         eligibility["minimumAge"] = row["minimum_age"]
     if row.get("maximum_age"):
         eligibility["maximumAge"] = row["maximum_age"]
     if row.get("sex"):
         eligibility["sex"] = row["sex"]
-    arm_groups = []
-    for arm in row.get("arm_groups") or []:
-        arm = dict(arm)
-        if arm.get("description"):
-            arm["description"] = _historical_text_to_markdown(arm["description"])
-        arm_groups.append(arm)
-    return {
+    trial = {
         "protocolSection": {
             "identificationModule": identification,
             "statusModule": {"overallStatus": row.get("overall_status")},
@@ -407,10 +429,13 @@ def _nested_trial(row: dict) -> dict:
             "conditionsModule": {"conditions": row.get("conditions") or []},
             "armsInterventionsModule": {
                 "interventions": row.get("interventions") or [],
-                "armGroups": arm_groups,
+                "armGroups": row.get("arm_groups") or [],
             },
         }
     }
+    normalized = _normalize_historical_value(trial)
+    assert isinstance(normalized, dict)
+    return normalized
 
 
 _WORKER_COLUMNS: list[str] = []
@@ -439,7 +464,7 @@ def _render_historical_row(values: tuple) -> tuple | None:
     )
 
 
-def _copy_rebuilt_rows(db_conn: DbConnection, rows: list[tuple | None]) -> int:
+def _copy_rebuilt_rows(db_conn: DbConnection, rows: Iterable[tuple | None]) -> int:
     copied = 0
     with db_conn.cursor() as cur:
         with cur.copy(
@@ -458,6 +483,25 @@ def build_history(
 ) -> None:
     """Import all historical ClinicalTrials.gov versions from the source snapshot."""
     duck = duckdb.connect()
+    duckdb_memory_limit = os.environ.get("DUCKDB_MEMORY_LIMIT", DEFAULT_DUCKDB_MEMORY_LIMIT)
+    duckdb_threads = int(os.environ.get("DUCKDB_THREADS", DEFAULT_DUCKDB_THREADS))
+    duckdb_temp_dir = Path(
+        os.environ.get(
+            "DUCKDB_TEMP_DIRECTORY",
+            str(Path(tempfile.gettempdir()) / "document_tools_duckdb_history"),
+        )
+    )
+    duckdb_temp_dir.mkdir(parents=True, exist_ok=True)
+    duck.execute(f"SET memory_limit = '{duckdb_memory_limit}'")
+    duck.execute(f"SET threads = {max(1, duckdb_threads)}")
+    duck.execute("SET preserve_insertion_order = false")
+    duck.execute(f"SET temp_directory = '{_sql_string(str(duckdb_temp_dir))[1:-1]}'")
+    logging.info(
+        "DuckDB memory limit=%s, threads=%s, temp directory=%s",
+        duckdb_memory_limit,
+        max(1, duckdb_threads),
+        duckdb_temp_dir,
+    )
     source_max_date = _source_max_date(duck, source_root)
     aliases = _load_trial_aliases(duck, source_root)
     logging.info("loading %s NCT ID aliases", len(aliases))
@@ -482,10 +526,13 @@ def build_history(
     cursor = duck.execute(query)
     columns = [desc[0] for desc in cursor.description]
     progress = None
-    worker_count = workers or max(1, os.cpu_count() or 1)
+    worker_count = workers or min(DEFAULT_MAX_WORKERS, max(1, os.cpu_count() or 1))
     pool = (
         ProcessPoolExecutor(
-            max_workers=worker_count, initializer=_init_render_worker, initargs=(columns,)
+            max_workers=worker_count,
+            mp_context=mp.get_context("spawn"),
+            initializer=_init_render_worker,
+            initargs=(columns,),
         )
         if rebuild_existing
         else None
@@ -506,7 +553,7 @@ def build_history(
                 )
             if rebuild_existing:
                 assert pool is not None
-                rendered = list(pool.map(_render_historical_row, raw_rows, chunksize=100))
+                rendered = pool.map(_render_historical_row, raw_rows, chunksize=10)
                 copied = _copy_rebuilt_rows(db_conn, rendered)
                 db_conn.commit()
                 logging.debug("copied %s rebuilt trial versions", copied)
@@ -560,12 +607,12 @@ def main() -> None:
         help="Existing clinical_trials_history snapshot; otherwise download from Hugging Face",
     )
     parser.add_argument("--revision", help="Optional Hugging Face revision/tag/commit")
-    parser.add_argument("--batch-size", type=int, default=5000)
+    parser.add_argument("--batch-size", type=int, default=500)
     parser.add_argument(
         "--workers",
         type=int,
         default=None,
-        help="Rendering workers for --rebuild-existing; defaults to available CPUs",
+        help="Rendering workers for --rebuild-existing; defaults to at most 4",
     )
     parser.add_argument(
         "--rebuild-existing",

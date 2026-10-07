@@ -1,5 +1,10 @@
+import copy
+import html
 import importlib.util
+import json
 from pathlib import Path
+
+import pytest
 
 SCRIPT = Path(__file__).parents[1] / "scripts" / "build_trial_history.py"
 spec = importlib.util.spec_from_file_location("build_trial_history", SCRIPT)
@@ -149,7 +154,7 @@ def test_historical_nct03571204_html_is_converted_to_markdown():
         "official_title": None,
         "brief_summary": "<p>Background:</p><p>Human immunodeficiency virus (HIV) affects the immune system.</p><ul><li>on ART and willing to stop treatment for at least 28 weeks</li><li>OR not taking ART with low levels of HIV in the blood</li></ul>",
         "detailed_description": "<p>Recent advances in antibody cloning technologies have led to the discovery of highly potent antibodies.</p>",
-        "eligibility_criteria": "<ul><li>INCLUSION CRITERIA:</li></ul><p>General Inclusion Criteria for both Groups:</p><ol><li>Age 18-65 years old.</li><li><p>Laboratory values within pre-defined limits at screening:</p><ol><li>Absolute neutrophil count &gt;1,000/mm(3).</li><li>Hemoglobin levels &gt;10.0 g&#x2F;dL for men.</li></ol></li></ol>",
+        "eligibility_criteria": "<ul><li>INCLUSION CRITERIA:</li></ul><p>General Inclusion Criteria for both Groups:</p><ol><li>Age 18-65 years old.</li><li><p>Laboratory values within pre-defined limits at screening:</p><ol><li>Absolute neutrophil count >1,000/mm(3).</li><li>Hemoglobin levels >10.0 g/dL for men.</li></ol></li></ol>",
         "minimum_age": "18 Years",
         "maximum_age": "65 Years",
         "sex": "ALL",
@@ -169,15 +174,13 @@ def test_historical_nct03571204_html_is_converted_to_markdown():
         "arm_groups": [
             {
                 "label": "Group 1",
-                "description": "<p>Both antibodies were administered at 30 mg&#x2F;kg.</p>",
+                "description": "<p>Both antibodies were administered at 30 mg/kg.</p>",
                 "interventionNames": ["3BNC117 and 10-1074"],
             }
         ],
     }
-
     trial = bth._nested_trial(row)
     document = bth.build_trial_document(trial)
-
     assert document is not None
     assert document.startswith(
         "# An Exploratory Study of Combination Therapy With 3BNC117 and 10-1074 in HIV-Infected Individuals"
@@ -197,6 +200,48 @@ def test_historical_nct03571204_html_is_converted_to_markdown():
     assert "<ol>" not in document
     assert "<li>" not in document
     assert "&#x2F;" not in document
+    assert "&gt;" not in document
+
+
+def test_historical_nct05245500_entities_are_decoded_in_all_trial_fields():
+    row = {
+        "nct_id": "NCT05245500",
+        "brief_title": "A Phase 1/2 Multiple Expansion Cohort Trial",
+        "official_title": None,
+        "brief_summary": "Summary with A & B",
+        "detailed_description": None,
+        "eligibility_criteria": "CD4 > 200 cells/mm3",
+        "minimum_age": "18 Years",
+        "maximum_age": None,
+        "sex": "ALL",
+        "overall_status": "RECRUITING",
+        "locations": [
+            {
+                "facility": "Hospital A & B",
+                "city": "City/Town",
+                "state": None,
+                "country": "United States",
+            }
+        ],
+        "conditions": ["Condition A & B"],
+        "interventions": [{"name": "Drug A/B", "type": "DRUG", "armGroupLabels": ["Dose A & B"]}],
+        "arm_groups": [
+            {"label": "Dose A & B", "description": "Dose 1/2", "interventionNames": ["Drug A/B"]}
+        ],
+    }
+    trial = bth._nested_trial(row)
+    document = bth.build_trial_document(trial)
+    assert document is not None
+    assert document.startswith("# A Phase 1/2 Multiple Expansion Cohort Trial")
+    assert "Summary with A & B" in document
+    assert "CD4 > 200 cells/mm3" in document
+    assert "Hospital A & B, City/Town, United States" in document
+    assert "* Condition A & B" in document
+    assert "* Drug A/B (arms: Dose A & B)" in document
+    assert "### Dose A & B" in document
+    assert "Dose 1/2" in document
+    assert "&#x2F;" not in document
+    assert "&amp;" not in document
     assert "&gt;" not in document
 
 
@@ -295,3 +340,228 @@ def test_render_historical_row_builds_markdown_document():
     assert rendered[1] == "NCT03571204"
     assert rendered[2] == "2025-01-01"
     assert "<p>" not in rendered[7]
+
+
+API_VERSION_FIXTURES = [
+    "NCT05673148",
+    "NCT07140679",
+    "NCT07844018",
+    "NCT07854262",
+    "NCT07854405",
+    "NCT07854522",
+    "NCT07854639",
+    "NCT07855107",
+    "NCT07855484",
+]
+
+
+def _api_trial_subset(trial: dict) -> dict:
+    protocol = trial["protocolSection"]
+    identification = protocol["identificationModule"]
+    description = protocol.get("descriptionModule", {})
+    eligibility = protocol.get("eligibilityModule", {})
+    contacts = protocol.get("contactsLocationsModule", {})
+    conditions = protocol.get("conditionsModule", {})
+    arms = protocol.get("armsInterventionsModule", {})
+    subset_identification = {
+        "nctId": identification["nctId"],
+        "briefTitle": identification.get("briefTitle"),
+    }
+    if identification.get("officialTitle"):
+        subset_identification["officialTitle"] = identification["officialTitle"]
+    subset_description = {}
+    if description.get("briefSummary"):
+        subset_description["briefSummary"] = description["briefSummary"]
+    if description.get("detailedDescription"):
+        subset_description["detailedDescription"] = description["detailedDescription"]
+    subset_eligibility = {}
+    for source, target in [
+        ("eligibilityCriteria", "eligibilityCriteria"),
+        ("minimumAge", "minimumAge"),
+        ("maximumAge", "maximumAge"),
+        ("sex", "sex"),
+    ]:
+        if eligibility.get(source):
+            subset_eligibility[target] = eligibility[source]
+    return {
+        "protocolSection": {
+            "identificationModule": subset_identification,
+            "statusModule": {
+                "overallStatus": protocol.get("statusModule", {}).get("overallStatus")
+            },
+            "descriptionModule": subset_description,
+            "eligibilityModule": subset_eligibility,
+            "contactsLocationsModule": {
+                "locations": [
+                    {
+                        key: location.get(key)
+                        for key in ["facility", "city", "state", "country"]
+                        if location.get(key) is not None
+                    }
+                    for location in contacts.get("locations", []) or []
+                ]
+            },
+            "conditionsModule": {"conditions": conditions.get("conditions", []) or []},
+            "armsInterventionsModule": {
+                "interventions": [
+                    {
+                        "name": intervention.get("name"),
+                        "type": intervention.get("type"),
+                        "armGroupLabels": intervention.get("armGroupLabels", []) or [],
+                    }
+                    for intervention in arms.get("interventions", []) or []
+                ],
+                "armGroups": [
+                    {
+                        "label": arm.get("label"),
+                        "description": arm.get("description"),
+                        "interventionNames": arm.get("interventionNames", []) or [],
+                    }
+                    for arm in arms.get("armGroups", []) or []
+                ],
+            },
+        }
+    }
+
+
+def _escape_historical_value(value):
+    if isinstance(value, str):
+        return html.escape(value, quote=False)
+    if isinstance(value, list):
+        return [_escape_historical_value(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _escape_historical_value(item) for key, item in value.items()}
+    return value
+
+
+def _historical_row_from_api(trial: dict) -> dict:
+    subset = _api_trial_subset(trial)["protocolSection"]
+    identification = subset["identificationModule"]
+    description = subset["descriptionModule"]
+    eligibility = subset["eligibilityModule"]
+    arms = subset["armsInterventionsModule"]
+    row = {
+        "nct_id": identification["nctId"],
+        "brief_title": identification.get("briefTitle"),
+        "official_title": identification.get("officialTitle"),
+        "brief_summary": description.get("briefSummary"),
+        "detailed_description": description.get("detailedDescription"),
+        "eligibility_criteria": eligibility.get("eligibilityCriteria"),
+        "minimum_age": eligibility.get("minimumAge"),
+        "maximum_age": eligibility.get("maximumAge"),
+        "sex": eligibility.get("sex"),
+        "overall_status": subset["statusModule"].get("overallStatus"),
+        "locations": subset["contactsLocationsModule"].get("locations", []),
+        "conditions": subset["conditionsModule"].get("conditions", []),
+        "interventions": arms.get("interventions", []),
+        "arm_groups": arms.get("armGroups", []),
+    }
+    return _escape_historical_value(row)
+
+
+@pytest.mark.parametrize("nct_id", API_VERSION_FIXTURES)
+def test_historical_2026_10_02_versions_match_api_response(nct_id):
+    api_path = Path(__file__).parent / "data" / "api" / f"clinicaltrials_{nct_id}.json"
+    api_trial = json.loads(api_path.read_text())
+    assert (
+        api_trial["protocolSection"]["statusModule"]["lastUpdatePostDateStruct"]["date"]
+        == "2026-10-02"
+    )
+    expected = _api_trial_subset(api_trial)
+    reconstructed = bth._nested_trial(_historical_row_from_api(api_trial))
+    assert bth.build_trial_document(reconstructed) == bth.build_trial_document(expected)
+    assert bth.parse_intervention_types(reconstructed) == bth.parse_intervention_types(expected)
+    assert bth.parse_trial_age(reconstructed) == bth.parse_trial_age(expected)
+    assert bth.parse_trial_sex(reconstructed) == bth.parse_trial_sex(expected)
+
+
+def _load_api_fixture(nct_id: str) -> dict:
+    api_path = Path(__file__).parent / "data" / "api" / f"clinicaltrials_{nct_id}.json"
+    return json.loads(api_path.read_text())
+
+
+def _fetchone_dict(conn, sql: str, params: list[str]) -> dict | None:
+    cursor = conn.execute(sql, params)
+    row = cursor.fetchone()
+    if row is None:
+        return None
+    if isinstance(row, dict):
+        return row
+    columns = [getattr(description, "name", description[0]) for description in cursor.description]
+    return dict(zip(columns, row, strict=True))
+
+
+@pytest.fixture(scope="session")
+def live_db():
+    try:
+        conn = bth.connect()
+        conn.execute("SELECT 1")
+    except Exception as exc:
+        pytest.skip(f"live database unavailable: {exc}")
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
+@pytest.mark.parametrize("nct_id", API_VERSION_FIXTURES)
+def test_live_historical_versions_match_api_response(nct_id, live_db):
+    api_trial = _load_api_fixture(nct_id)
+    version_date = api_trial["protocolSection"]["statusModule"]["lastUpdatePostDateStruct"]["date"]
+    row = _fetchone_dict(
+        live_db,
+        f"""
+        SELECT
+            text,
+            overall_status,
+            intervention_type,
+            age,
+            sex,
+            json_data
+        FROM {bth.TRIAL_TABLE_NAME}
+        WHERE nct_id = %s
+          AND trial_version = %s
+        """,
+        [nct_id, version_date],
+    )
+    if row is None:
+        pytest.skip(f"{nct_id} {version_date} is not present in live database")
+    actual_json = row["json_data"]
+    if actual_json is not None:
+        if isinstance(actual_json, str):
+            actual_json = json.loads(actual_json)
+
+        # versionHolder identifies the ClinicalTrials.gov dataset snapshot, not
+        # the trial version, so it may differ between otherwise identical API
+        # responses fetched on different days. Ignore only that volatile field.
+        def without_version_holder(trial):
+            trial = copy.deepcopy(trial)
+            trial.get("derivedSection", {}).get("miscInfoModule", {}).pop("versionHolder", None)
+            return trial
+
+        assert without_version_holder(actual_json) == without_version_holder(api_trial)
+    else:
+        # Historical rows intentionally drop json_data once a newer version
+        # exists. Their rendered/derived fields came from the Anamnesis subset.
+        newer = _fetchone_dict(
+            live_db,
+            f"""
+            SELECT trial_version
+            FROM {bth.TRIAL_TABLE_NAME}
+            WHERE nct_id = %s
+              AND trial_version > %s
+            ORDER BY trial_version
+            LIMIT 1
+            """,
+            [nct_id, version_date],
+        )
+        assert newer is not None, (
+            f"{nct_id} {version_date} has no json_data but no newer stored version exists"
+        )
+    # The historical import must render exactly the same document and derived
+    # metadata as the corresponding full ClinicalTrials.gov API response.
+    assert row["text"] == bth.build_trial_document(api_trial)
+    assert row["overall_status"] == (api_trial["protocolSection"]["statusModule"]["overallStatus"])
+    assert row["intervention_type"] == bth.parse_intervention_types(api_trial)
+    assert row["age"] == bth.parse_trial_age(api_trial)
+    assert row["sex"] == bth.parse_trial_sex(api_trial)
