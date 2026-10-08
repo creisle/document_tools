@@ -128,31 +128,52 @@ def test_load_trials_to_db_stores_alias_response_under_canonical_id(monkeypatch)
     trial = _trial()
     canonical_id = trial["protocolSection"]["identificationModule"]["nctId"]
     alias = "NCT99999999"
+
+    # Simulate get_trial() returning a canonical record under the requested alias.
     trial["protocolSection"]["identificationModule"]["nctIdAliases"] = [canonical_id, alias]
     trial["protocolSection"]["identificationModule"]["nctId"] = alias
+
     calls = SimpleNamespace(aliases=[], upserts=[], checked=[])
+
+    # Require a refresh for the alias without querying the database.
     monkeypatch.setattr(
         ct, "_get_trials_needing_refresh", lambda conn, ids, expiry_days=None: {alias}
     )
+
+    # Return the simulated alias response without making an HTTP request.
+    # Copy it because the loader modifies the fetched record.
     monkeypatch.setattr(
-        ct, "get_trials_from_api", lambda ids, progress_bar=False: [copy.deepcopy(trial)]
+        ct, "get_trials_from_api", lambda ids, progress_bar=True: [copy.deepcopy(trial)]
     )
+
+    # Capture the alias-to-canonical mapping instead of writing it to the database.
     monkeypatch.setattr(
         ct, "upsert_trial_aliases", lambda conn, aliases: calls.aliases.append(dict(aliases))
     )
+
+    # Capture the document rows to verify they are stored under the canonical ID.
     monkeypatch.setattr(
         ct, "batch_upsert_trial_documents", lambda conn, df: calls.upserts.append(df.copy())
     )
+
+    # Skip historical JSON cleanup; this test focuses on alias handling.
     monkeypatch.setattr(ct, "clear_nonlatest_trial_json", lambda conn, ids: None)
+
+    # Capture which IDs are marked checked to verify canonical IDs are used.
     monkeypatch.setattr(
         ct, "_mark_trials_checked", lambda conn, ids: calls.checked.append(list(ids))
     )
+
+    # Simulate successful storage by returning every requested ID.
+    # Accept progress_bar because the loader passes it during verification.
     monkeypatch.setattr(
         ct,
         "get_trial_documents_from_db",
-        lambda conn, ids, cutoff_date=None: pd.DataFrame({"nct_id": list(ids)}),
+        lambda conn, ids, cutoff_date=None, progress_bar=True: pd.DataFrame({"nct_id": list(ids)}),
     )
+
     ct.load_trials_to_db(object(), [alias])
+
     assert calls.aliases == [{alias: canonical_id}]
     assert calls.upserts[0].iloc[0]["nct_id"] == canonical_id
     assert calls.checked == [[canonical_id]]

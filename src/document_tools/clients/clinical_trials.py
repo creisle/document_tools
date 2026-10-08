@@ -661,6 +661,7 @@ def get_trial_documents_from_db(
     nct_ids: list[str] | None = None,
     cutoff_date: str | None = None,
     chunk_size: int = 1000,
+    progress_bar: bool = True,
 ) -> pd.DataFrame:
     """Return the latest stored version of each trial, masking canonical IDs behind requested aliases."""
     if cutoff_date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", cutoff_date):
@@ -691,6 +692,7 @@ def get_trial_documents_from_db(
     for chunk_start in tqdm.tqdm(
         list(range(0, len(nct_ids), chunk_size)),
         desc=f"loading {len(nct_ids)} clinical trials in chunks of {chunk_size}",
+        disable=not progress_bar,
     ):
         requested_chunk = nct_ids[chunk_start : chunk_start + chunk_size]
         canonical_chunk = list(dict.fromkeys(resolved[nct_id] for nct_id in requested_chunk))
@@ -819,7 +821,11 @@ def load_trials_to_db(
             batch_upsert_trial_documents(db_conn, pd.DataFrame.from_records(rows))
             clear_nonlatest_trial_json(db_conn, [row["nct_id"] for row in rows])
             expected = {row["nct_id"] for row in rows}
-            stored = set(get_trial_documents_from_db(db_conn, list(expected)).get("nct_id", []))
+            stored = set(
+                get_trial_documents_from_db(db_conn, list(expected), progress_bar=False).get(
+                    "nct_id", []
+                )
+            )
             missing = expected - stored
             if missing:
                 message = f"trial documents were fetched but not stored successfully: {missing}"
@@ -907,51 +913,102 @@ def get_trials(
     cutoff_date: str | None = None,
     strict: bool = True,
 ) -> pd.DataFrame:
-    """Return one version per trial.
-    With a falsy ``cutoff_date`` the newest stored version is returned. Missing
-    trials are fetched live; existing trials are refreshed for staleness only
-    when ``expiry_days`` is explicitly supplied. Historical reads never call the live API and
-    return the newest version on or before ``cutoff_date``.
+    """Return the latest stored version on or before the optional cutoff.
+
+    Fetch entirely missing trials first. For historical reads, omit trials
+    first publicly posted after the cutoff. Report missing historical versions
+    separately from unavailable records or first-posted metadata.
+
+    Live metadata is never substituted for historical trial text.
     """
-    nct_ids = [n.upper() for n in nct_ids]
+    if cutoff_date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", cutoff_date):
+        raise ValueError("cutoff_date must use YYYY-MM-DD")
+
+    nct_ids = list(dict.fromkeys(n.strip().upper() for n in nct_ids))
     conn = connect() if db_conn is None else db_conn
+
+    def first_posted_date(data: dict) -> str | None:
+        status = data.get("protocolSection", {}).get("statusModule", {})
+        posted = status.get("studyFirstPostDateStruct") or {}
+        value = posted.get("date")
+        if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            return value
+        return None
+
     try:
-        if not cutoff_date:
-            load_trials_to_db(
-                conn, nct_ids, only_missing=True, expiry_days=expiry_days, strict=strict
-            )
+        load_trials_to_db(
+            conn,
+            nct_ids,
+            only_missing=True,
+            expiry_days=None if cutoff_date else expiry_days,
+            force_refresh=bool(cutoff_date),
+            strict=strict,
+        )
+
         df = get_trial_documents_from_db(conn, nct_ids, cutoff_date=cutoff_date)
-        found = set(df.nct_id.unique()) if not df.empty else set()
+        found = set(df["nct_id"]) if not df.empty else set()
         missing = set(nct_ids) - found
+
         if missing and cutoff_date:
-            resolved = _resolve_trial_ids(conn, list(missing))
-            canonical_ids = list(dict.fromkeys(resolved.values()))
-            param_list = ", ".join(["%s"] * len(canonical_ids))
-            earliest = {
-                row["nct_id"]: row["first_version"]
-                for row in conn.execute(
-                    f"SELECT nct_id, MIN(trial_version) AS first_version FROM {TRIAL_TABLE_NAME} WHERE nct_id IN ({param_list}) GROUP BY nct_id",  # pyright: ignore[reportArgumentType]
-                    canonical_ids,
-                ).fetchall()
+            latest = get_trial_documents_from_db(conn, sorted(missing), progress_bar=False)
+            first_posted: dict[str, str] = {}
+
+            for row in latest.to_dict("records"):
+                data = row.get("json_data")
+                if isinstance(data, dict):
+                    value = first_posted_date(data)
+                    if value:
+                        first_posted[row["nct_id"]] = value
+
+            # Existing document rows may lack JSON or first-posted dates.
+            # only_missing=True does not refresh those rows.
+            metadata_needed = sorted(missing - set(first_posted))
+            if metadata_needed:
+                logging.info("fetching first-posted metadata for %d trials", len(metadata_needed))
+                trials = get_trials_from_api(metadata_needed, force_refresh=True, strict=strict)
+                for trial in trials:
+                    identification = trial.get("protocolSection", {}).get(
+                        "identificationModule", {}
+                    )
+                    nct_id = identification.get("nctId")
+                    value = first_posted_date(trial)
+                    if nct_id in missing and value:
+                        first_posted[nct_id] = value
+
+            not_yet_public = {
+                nct_id for nct_id, posted_date in first_posted.items() if posted_date > cutoff_date
             }
-            not_yet_registered = {
-                requested
-                for requested, canonical in resolved.items()
-                if canonical in earliest and str(earliest[canonical]) > cutoff_date
-            }
-            if not_yet_registered:
-                logging.warning(
-                    f"{len(not_yet_registered)} trials were not yet registered as of {cutoff_date}: {not_yet_registered}"
+            if not_yet_public:
+                logging.info(
+                    "omitting %d trials first publicly posted after %s: %s",
+                    len(not_yet_public),
+                    cutoff_date,
+                    {nct_id: first_posted[nct_id] for nct_id in sorted(not_yet_public)},
                 )
-            missing -= not_yet_registered
-        if missing:
-            if strict:
-                raise KeyError(
-                    f"failed to load/retrieve the following {len(missing)} trials: {missing}"
+
+            missing -= not_yet_public
+            if missing:
+                historical_gaps = missing & set(first_posted)
+                unresolved = missing - historical_gaps
+                message = (
+                    f"failed to load trial versions on or before {cutoff_date}; "
+                    f"trials public by cutoff but missing historical versions: "
+                    f"{sorted(historical_gaps)}; "
+                    f"trials with unavailable records or first-posted dates: "
+                    f"{sorted(unresolved)}"
                 )
-            logging.warning(
-                f"failed to load/retrieve the following {len(missing)} trials: {missing}"
+                if strict:
+                    raise KeyError(message)
+                logging.warning(message)
+
+        elif missing:
+            message = (
+                f"failed to load/retrieve the following {len(missing)} trials: {sorted(missing)}"
             )
+            if strict:
+                raise KeyError(message)
+            logging.warning(message)
+
         return df
     finally:
         if db_conn is None:
