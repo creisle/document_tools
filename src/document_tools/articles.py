@@ -14,9 +14,9 @@ from .clients.pmc import get_documents
 from .clients.pubmed_metadata import create_db_table as create_metadata_table
 from .clients.pubmed_metadata import get_metadata
 from .db import connect
-from .identifiers import doi_to_pmids as _doi_to_pmids
+from .identifiers import dois_to_pmids as _dois_to_pmids
 from .identifiers import normalize_doi as _normalize_doi
-from .identifiers import pmid_to_doi as _pmid_to_doi
+from .identifiers import pmids_to_dois as _pmids_to_dois
 from .types import DbConnection
 
 if TYPE_CHECKING:
@@ -130,6 +130,8 @@ def get_abstracts(
     crossref_session: "requests_cache.CachedSession | None" = None,
     mailto: str | None = None,
     api_token: str | None = None,
+    pubmed_miss_expiry_days: int = 7,
+    refresh_pubmed_misses: bool = False,
 ) -> pd.DataFrame:
     """Retrieve PMID/PMCID/DOI abstracts, preferring PubMed then Crossref.
 
@@ -139,7 +141,9 @@ def get_abstracts(
     nullable PMID/PMCID; ambiguous DOI mappings are not assigned one PMID.
     For PMCID inputs, extract a PMC abstract only when PubMed is unavailable,
     before attempting Crossref. Strict mode raises only for unresolved inputs, while
-    HTTP, database, and conversion errors always propagate.
+    HTTP, database, and conversion errors always propagate. Confirmed PubMed DOI
+    misses expire after pubmed_miss_expiry_days (default 7); zero disables caching.
+    refresh_pubmed_misses=True bypasses negative mappings and HTTP search caches.
     """
     requests = [(original, *_identifier(original)) for original in ids]
     if not requests:
@@ -151,10 +155,17 @@ def get_abstracts(
             pubmed_abstracts.create_db_table(db_conn)
             crossref_abstracts.create_db_table(db_conn)
 
-        doi_matches = {}
-        for _, kind, value in requests:
-            if kind == "doi" and value not in doi_matches:
-                doi_matches[value] = _doi_to_pmids(value, db_conn)
+        doi_inputs = list(dict.fromkeys(value for _, kind, value in requests if kind == "doi"))
+        doi_matches = (
+            _dois_to_pmids(
+                doi_inputs,
+                db_conn,
+                expiry_days=pubmed_miss_expiry_days,
+                force_refresh=refresh_pubmed_misses,
+            )
+            if doi_inputs
+            else {}
+        )
         ncbi_ids = list(
             dict.fromkeys(
                 [value for _, kind, value in requests if kind != "doi"]
@@ -225,20 +236,19 @@ def get_abstracts(
                         pmc_rows[document["pmcid"]] = abstract
 
         # Resolve missing DOI metadata only for articles that need fallback.
-        resolved_dois = {}
-        for item in candidates:
-            if (
-                any(pmid in available for pmid in item["pmids"])
-                or (item["kind"] == "pmcid" and item["pmcid"] in pmc_rows)
-                or item["doi"]
-            ):
-                continue
-            for pmid in item["pmids"]:
-                if pmid not in resolved_dois:
-                    resolved_dois[pmid] = _pmid_to_doi(pmid, db_conn)
-                if resolved_dois[pmid]:
-                    item["doi"] = resolved_dois[pmid]
-                    break
+        need_doi = [
+            item
+            for item in candidates
+            if not any(pmid in available for pmid in item["pmids"])
+            and not (item["kind"] == "pmcid" and item["pmcid"] in pmc_rows)
+            and not item["doi"]
+        ]
+        pending_pmids = list(dict.fromkeys(pmid for item in need_doi for pmid in item["pmids"]))
+        resolved_dois = _pmids_to_dois(pending_pmids, db_conn) if pending_pmids else {}
+        for item in need_doi:
+            item["doi"] = next(
+                (resolved_dois[pmid] for pmid in item["pmids"] if resolved_dois.get(pmid)), None
+            )
         fallback_dois = list(
             dict.fromkeys(
                 item["doi"]

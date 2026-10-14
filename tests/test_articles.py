@@ -51,15 +51,15 @@ def crossref_row(doi="10.1000/a", text="Crossref abstract"):
 def services(monkeypatch):
     monkeypatch.setattr(articles.pmc, "load_documents_from_api", Mock(return_value=[]))
     meta = Mock(return_value=[metadata()])
-    mapping = Mock(return_value=["1"])
-    reverse = Mock(return_value="10.1000/a")
+    mapping = Mock(return_value={"10.1000/a": ["1"]})
+    reverse = Mock(return_value={"1": "10.1000/a"})
     load = Mock()
     read = Mock(return_value=[pubmed_row()])
     convert = Mock(side_effect=lambda conn, rows: rows)
     crossref = Mock(return_value=pd.DataFrame([crossref_row()]))
     monkeypatch.setattr(articles, "get_metadata", meta)
-    monkeypatch.setattr(articles, "_doi_to_pmids", mapping)
-    monkeypatch.setattr(articles, "_pmid_to_doi", reverse)
+    monkeypatch.setattr(articles, "_dois_to_pmids", mapping)
+    monkeypatch.setattr(articles, "_pmids_to_dois", reverse)
     monkeypatch.setattr(articles.pubmed_abstracts, "load_abstracts_from_api", load)
     monkeypatch.setattr(articles.pubmed_abstracts, "get_abstracts_from_db", read)
     monkeypatch.setattr(articles.pubmed_abstracts, "_populate_formats", convert)
@@ -106,7 +106,7 @@ def test_pmcid_resolves_pmid_without_pubmed_ordering_error(services):
 
 
 def test_crossref_only_doi_has_nullable_ncbi_ids(services):
-    services["mapping"].return_value = []
+    services["mapping"].return_value = {"10.1000/a": []}
     result = articles.get_abstracts(["10.1000/a"], Mock(), strict=True)
     assert result.iloc[0]["source"] == "crossref"
     assert result.iloc[0]["pmid"] is None
@@ -170,7 +170,7 @@ def test_pmc_only_metadata_can_fall_back_by_doi(services):
 
 
 def test_mixed_inputs_preserve_order_and_duplicate_aliases(services):
-    services["mapping"].return_value = []
+    services["mapping"].return_value = {"10.1000/a": []}
     services["metadata"].return_value = [metadata("2", "10.1000/b", "PMC2")]
     services["read"].return_value = [pubmed_row("2")]
     inputs = ["10.1000/a", "PMC2", "2", "https://doi.org/10.1000/A"]
@@ -183,7 +183,7 @@ def test_mixed_inputs_preserve_order_and_duplicate_aliases(services):
 
 
 def test_doi_multiple_usable_pmids_are_preserved(services):
-    services["mapping"].return_value = ["1", "2"]
+    services["mapping"].return_value = {"10.1000/a": ["1", "2"]}
     services["metadata"].return_value = [metadata("1"), metadata("2")]
     services["read"].return_value = [pubmed_row("1"), pubmed_row("2")]
     result = articles.get_abstracts(["10.1000/a"], Mock())
@@ -192,7 +192,7 @@ def test_doi_multiple_usable_pmids_are_preserved(services):
 
 
 def test_ambiguous_pmid_mapping_is_not_assigned_to_crossref(services):
-    services["mapping"].return_value = ["1", "2"]
+    services["mapping"].return_value = {"10.1000/a": ["1", "2"]}
     services["read"].return_value = []
     result = articles.get_abstracts(["10.1000/a"], Mock())
     assert result.iloc[0]["pmid"] is None
@@ -214,7 +214,7 @@ def test_missing_after_both_sources(services, strict):
 
 def test_no_doi_cannot_fall_back(services):
     services["metadata"].return_value = [metadata(doi=None)]
-    services["reverse"].return_value = None
+    services["reverse"].return_value = {"1": None}
     services["read"].return_value = []
     assert articles.get_abstracts(["1"], Mock()).empty
     services["crossref"].assert_not_called()
@@ -401,3 +401,43 @@ def test_pmc_abstract_with_namespace(monkeypatch):
 )
 def test_pmc_fulltext_or_graphical_content_is_not_an_abstract(xml):
     assert articles._pmc_abstract(pmc_document(xml=xml)) is None
+
+
+def test_many_doi_inputs_resolved_in_one_call_with_pubmed_precedence(services):
+    conn = Mock()
+    inputs = ["10.1000/a", "10.1000/b", "https://doi.org/10.1000/A"]
+    services["mapping"].return_value = {"10.1000/a": ["1"], "10.1000/b": ["2"]}
+    services["metadata"].return_value = [metadata("1", "10.1000/a"), metadata("2", "10.1000/b")]
+    services["read"].return_value = [pubmed_row("1"), pubmed_row("2")]
+    frame = articles.get_abstracts(inputs, conn)
+    services["mapping"].assert_called_once_with(
+        ["10.1000/a", "10.1000/b"], conn, expiry_days=7, force_refresh=False
+    )
+    assert frame["requested_id"].tolist() == inputs
+    assert frame["pmid"].tolist() == ["1", "2", "1"]
+    assert frame["source"].tolist() == ["pubmed"] * 3
+    services["crossref"].assert_not_called()
+
+
+def test_missing_dois_for_many_pmids_resolved_in_one_call(services):
+    conn = Mock()
+    services["metadata"].return_value = [metadata("1", doi=None), metadata("2", doi=None)]
+    services["read"].return_value = []
+    services["reverse"].return_value = {"1": "10.1000/a", "2": "10.1000/b"}
+    services["crossref"].return_value = pd.DataFrame(
+        [crossref_row("10.1000/a"), crossref_row("10.1000/b")]
+    )
+    frame = articles.get_abstracts(["1", "2"], conn)
+    services["reverse"].assert_called_once_with(["1", "2"], conn)
+    assert frame["doi"].tolist() == ["10.1000/a", "10.1000/b"]
+    assert frame["source"].tolist() == ["crossref", "crossref"]
+
+
+def test_unified_abstract_retrieval_forwards_miss_cache_options(services):
+    conn = Mock()
+    articles.get_abstracts(
+        ["10.1000/a"], conn, pubmed_miss_expiry_days=2, refresh_pubmed_misses=True
+    )
+    services["mapping"].assert_called_once_with(
+        ["10.1000/a"], conn, expiry_days=2, force_refresh=True
+    )

@@ -8,6 +8,7 @@ import tqdm
 
 from .._doi import normalize_doi
 from ..db import append_df_to_sql, connect
+from ..db.pubmed_doi_misses import create_db_table as create_doi_miss_table
 from ..types import ArticleMetadata, ArticleMetadataInput, DbConnection
 from ..util import dedup_list
 from .ncbi import DEFAULT_SESSION
@@ -36,6 +37,7 @@ CREATE TABLE IF NOT EXISTS {TABLE_NAME} (
 )""")
     conn.execute(f"CREATE INDEX IF NOT EXISTS idx_{TABLE_NAME}_pmcid ON {TABLE_NAME}(pmcid)")
     conn.execute(f"CREATE INDEX IF NOT EXISTS idx_{TABLE_NAME}_doi ON {TABLE_NAME}(doi)")
+    create_doi_miss_table(conn)
 
 
 def get_metadata_from_db(

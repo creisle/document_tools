@@ -71,7 +71,7 @@ def test_create_db_table_creates_table_and_pmcid_index():
 
     pubmed_metadata.create_db_table(conn)
 
-    assert len(conn.calls) == 3
+    assert len(conn.calls) == 4
 
     create_sql = conn.calls[0][0]
     index_sql = conn.calls[1][0]

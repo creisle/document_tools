@@ -313,7 +313,7 @@ def test_search_cache_is_reused_by_unified_abstract_retrieval(monkeypatch):
     monkeypatch.setattr(crossref_db, "get_abstracts_from_db", read)
     fetch_work = Mock(side_effect=AssertionError("Unnecessary single DOI API fetch"))
     monkeypatch.setattr(crossref_abstracts, "fetch_works_from_api", fetch_work)
-    monkeypatch.setattr(articles, "_doi_to_pmids", Mock(return_value=[]))
+    monkeypatch.setattr(articles, "_dois_to_pmids", Mock(return_value={"10.1000/a": []}))
     monkeypatch.setattr(articles, "_get_crossref_abstracts", crossref_abstracts.get_abstracts)
     session = Mock()
     reply = response(["10.1000/a"])

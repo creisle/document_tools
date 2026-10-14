@@ -383,3 +383,37 @@ PubMed metadata DOIs are normalized on write and looked up with `WHERE doi = %s`
 using `idx_article_metadata_doi`. Existing databases must apply
 `migrations/0004_index_normalized_metadata_dois.sql` once to normalize old rows
 and create the index. A cache miss still searches PubMed and verifies the DOI.
+
+### Batched PubMed DOI resolution
+
+`articles.get_abstracts(dois)` now looks up cached DOI mappings in groups of 200,
+searches missing DOIs in OR queries of 50, and combines the candidate PMIDs for
+metadata retrieval in the existing batches of 50. Matching verifies each returned
+DOI and preserves multiple PMIDs per DOI. PMID-to-DOI fallback is batched too.
+PubMed abstracts still take precedence over Crossref. No caller change is needed.
+
+For direct identifier resolution, use
+`identifiers.dois_to_pmids(dois, search_batch_size=50)` or
+`identifiers.pmids_to_dois(pmids)`. Single-identifier functions remain supported.
+Long search queries use POST, with the same HTTP cache and adapter retries.
+Confirmed search misses are also cached per DOI for seven days. Expired misses
+bypass old HTTP search responses when checked again. Errors and incomplete
+metadata are not recorded as negative lookups.
+For 1,000 uncached DOIs, the default is 20 searches instead of 1,000, plus any
+extra pagination. Metadata and abstract retrieval remain batched separately.
+
+### Expiring PubMed DOI misses
+
+Existing databases must apply `migrations/0005_add_pubmed_doi_misses.sql`.
+`articles.get_abstracts(dois)` skips fresh confirmed PubMed misses even when
+DOIs are regrouped into different batches, while continuing Crossref fallback.
+
+```python
+df = get_abstracts(dois, pubmed_miss_expiry_days=7)
+df = get_abstracts(dois, refresh_pubmed_misses=True)
+```
+
+Set `pubmed_miss_expiry_days=0` to bypass the miss and HTTP search caches without
+storing new misses. Direct DOI resolvers accept `expiry_days` and `force_refresh`.
+Positive matches in the metadata table still take precedence. Expired rows are
+ignored and updated when checked again; expiry does not physically delete rows.

@@ -23,6 +23,9 @@ psql --dbname="${DOCUMENT_TOOLS_DATABASE_URL:-postgresql://localhost/document_to
 
 psql --dbname="${DOCUMENT_TOOLS_DATABASE_URL:-postgresql://localhost/document_tools}" \
   --set=ON_ERROR_STOP=1 --file=migrations/0004_index_normalized_metadata_dois.sql
+
+psql --dbname="${DOCUMENT_TOOLS_DATABASE_URL:-postgresql://localhost/document_tools}" \
+  --set=ON_ERROR_STOP=1 --file=migrations/0005_add_pubmed_doi_misses.sql
 ```
 
 `ON_ERROR_STOP` stops execution on the first SQL error. Migration 0002 contains
@@ -36,6 +39,11 @@ running changes that remove stored data.
 | `0002_replace_bioc_with_md.sql` | Adds Markdown storage and drops the old BioC columns. Existing article tables must already exist. |
 | `0003_add_crossref_abstracts.sql` | Creates DOI-keyed Crossref abstract storage. |
 | `0004_index_normalized_metadata_dois.sql` | Normalizes existing metadata DOIs and adds a DOI index for direct equality lookups. |
+| `0005_add_pubmed_doi_misses.sql` | Adds per-DOI negative PubMed lookups with a check timestamp. |
+
+Migration 0005 adds an expiring cache for confirmed PubMed DOI misses. Its down
+migration removes only these negative lookup records. New databases create the
+table during normal metadata schema initialization.
 
 ## New databases
 
