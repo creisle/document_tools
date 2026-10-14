@@ -71,7 +71,7 @@ def test_create_db_table_creates_table_and_pmcid_index():
 
     pubmed_metadata.create_db_table(conn)
 
-    assert len(conn.calls) == 2
+    assert len(conn.calls) == 3
 
     create_sql = conn.calls[0][0]
     index_sql = conn.calls[1][0]
@@ -87,6 +87,11 @@ def test_create_db_table_creates_table_and_pmcid_index():
     assert (
         index_sql == "CREATE INDEX IF NOT EXISTS "
         "idx_article_metadata_pmcid ON article_metadata(pmcid)"
+    )
+
+    assert (
+        conn.calls[2][0]
+        == "CREATE INDEX IF NOT EXISTS idx_article_metadata_doi ON article_metadata(doi)"
     )
 
 
@@ -582,3 +587,44 @@ def test_get_metadata_manages_connection_when_none_supplied(monkeypatch):
 
     create.assert_called_once_with(conn)
     conn.close.assert_called_once_with()
+
+
+@pytest.mark.parametrize("as_dataframe", [False, True])
+def test_metadata_writes_normalize_dois_without_mutating_input(monkeypatch, as_dataframe):
+    rows = [
+        {
+            "pmid": "1",
+            "doi": " DOI: 10.1000/ABC ",
+            "journal": "J",
+            "pmcid": "",
+            "pubdate": "2026",
+            "pubtype": "",
+            "title": "T",
+        },
+        {
+            "pmid": "2",
+            "doi": "https://doi.org/10.1000%2FABC%28x%29",
+            "journal": "J",
+            "pmcid": "",
+            "pubdate": "2026",
+            "pubtype": "",
+            "title": "T",
+        },
+        {
+            "pmid": "3",
+            "doi": None,
+            "journal": "J",
+            "pmcid": "",
+            "pubdate": "2026",
+            "pubtype": "",
+            "title": "T",
+        },
+    ]
+    append = Mock(return_value=3)
+    monkeypatch.setattr(pubmed_metadata, "append_df_to_sql", append)
+    data = pd.DataFrame(rows) if as_dataframe else rows
+    assert pubmed_metadata.add_metadata_to_db(object(), data) == 3
+    saved = append.call_args.args[0]
+    assert saved["doi"].iloc[:2].tolist() == ["10.1000/abc", "10.1000/abc(x)"]
+    assert pd.isna(saved["doi"].iloc[2])
+    assert (data.iloc[0]["doi"] if as_dataframe else data[0]["doi"]) == " DOI: 10.1000/ABC "

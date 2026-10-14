@@ -34,6 +34,23 @@ class PubMedAbstractWithMetadata(ArticleMetadataInput, PubMedAbstract):
     pass
 
 
+class CrossrefAbstractInput(TypedDict):
+    doi: str
+    xml: str | None
+    md: str | None
+    text: str | None
+    title: str | None
+    journal: str | None
+    pubdate: str | None
+    pubtype: str | None
+    json_data: str
+
+
+class CrossrefAbstract(CrossrefAbstractInput):
+    id: int
+    last_updated_at: str
+
+
 class TrialDocumentRow(TypedDict):
     id: int
     nct_id: str

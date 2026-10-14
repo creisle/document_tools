@@ -30,7 +30,7 @@ The default HTTP cache is:
 ~/.cache/document_tools/requests_cache.sqlite
 ```
 
-Both NCBI and ClinicalTrials.gov requests share this cache.
+NCBI, Crossref, and ClinicalTrials.gov requests share this cache.
 
 ---
 
@@ -131,7 +131,7 @@ unset DOCUMENT_TOOLS_REDIS_URL
 <CACHE_DIR>/requests_cache.sqlite
 ```
 
-Both NCBI and ClinicalTrials.gov requests use the same cache.
+NCBI, Crossref, and ClinicalTrials.gov requests use the same cache.
 
 The base cache directory can be overridden with:
 
@@ -242,6 +242,8 @@ This configuration avoids SQLite write contention while allowing workers to shar
 | `DOCUMENT_TOOLS_REDIS_NAMESPACE` | Redis cache namespace | `document_tools` |
 | `DOCUMENT_TOOLS_CACHE_DIR` | Base local cache directory | OS application cache directory |
 | `DOCUMENT_TOOLS_CACHE_DATA_DIR` | XML and other cached resource directory | `<CACHE_DIR>/data` |
+| `DOCUMENT_TOOLS_CROSSREF_MAILTO` | Contact email for Crossref polite access | unset |
+| `DOCUMENT_TOOLS_CROSSREF_API_TOKEN` | Optional Crossref Metadata Plus token | unset |
 
 ---
 
@@ -268,13 +270,9 @@ HTTP cache data is separate. Existing `requests-cache` SQLite caches can be impo
 Configuration can be inspected directly from Python:
 
 ```python
-from document_tools.config import CACHE_CONFIG, DATABASE_CONFIG
+from document_tools.config import print_config
 
-print(CACHE_CONFIG.cache_dir)
-print(CACHE_CONFIG.cache_data_dir)
-print(CACHE_CONFIG.redis_url)
-
-print(DATABASE_CONFIG.url)
+print_config()
 ```
 
 This can be useful when debugging deployment configuration or confirming which cache locations are active.
@@ -296,3 +294,92 @@ df = get_trials(["NCT02933242"], cutoff_date="2024-01-01")
 ```
 
 Historical reads are database-only and do not call ClinicalTrials.gov. Current reads use `trial_lookup.last_checked_at` to decide whether a live refresh is required.
+
+
+## Article retrieval
+
+Use one entry point for abstracts, regardless of the identifier or source:
+
+```python
+from document_tools.articles import get_abstracts, get_documents, get_metadata
+
+abstracts = get_abstracts(
+    ["39508255", "PMC8279135", "https://doi.org/10.1000/example"],
+    strict=False,
+)
+print(abstracts[["requested_id", "source", "pmid", "pmcid", "doi", "text"]])
+
+full_text = get_documents(["PMC8279135"])
+metadata = get_metadata(["39508255", "PMC8279135"])
+```
+
+`get_abstracts` accepts PMIDs, PMCIDs, bare DOIs, and DOI URLs. Identifier
+normalization and resolution happen automatically. It prefers PubMed abstracts
+and falls back to Crossref. For PMCID inputs, it resolves the PMID first; if no
+PubMed abstract is available, it extracts the abstract from PMC before trying
+Crossref. Only abstract content is returned.
+
+Results follow input order and include `requested_id` and `source` (`pubmed`,
+`pmc`, or `crossref`). Unavailable fields, including PMID for Crossref-only
+articles, are null. Repeated inputs retain separate rows; a DOI with multiple
+usable PubMed matches can return multiple rows. `strict=False` omits unresolved
+inputs; `strict=True` raises after all applicable sources have been tried.
+Network, database, and conversion errors propagate in either mode.
+
+`get_documents` retrieves PMC full text. `get_metadata` accepts PMID and PMCID
+inputs. Each function accepts an optional existing database `conn` and leaves
+caller-supplied connections open.
+
+## Keyword search
+
+```python
+from document_tools.clients.crossref import crossref_keyword_search
+from document_tools.articles import get_abstracts
+
+dois = crossref_keyword_search("BB102", max_citations=100, has_abstract=True)
+abstracts = get_abstracts(dois)
+```
+
+Crossref search returns DOIs in relevance order and handles pagination
+internally. Returned metadata and abstracts are cached automatically, so the
+subsequent `get_abstracts(dois)` call can reuse Crossref content without fetching
+each Crossref record again. PubMed is still preferred when an abstract is available. `max_citations=None` retrieves all hits; zero returns no hits.
+`has_abstract=True` restricts results to deposited abstracts. Optional `filters`
+use Crossref API names, for example `{"from-pub-date": "2024-01-01"}`.
+Search terms use Crossref's matching rules rather than PubMed Boolean syntax.
+
+## Optional Crossref configuration
+
+Crossref's public API requires no token. Set a contact email for polite access,
+and optionally a Metadata Plus subscription token, before importing the package:
+
+```bash
+export DOCUMENT_TOOLS_CROSSREF_MAILTO="you@example.org"
+export DOCUMENT_TOOLS_CROSSREF_API_TOKEN="your-metadata-plus-token"
+```
+
+Caching, rate limits, and adapter retries are configured automatically. Tokens
+are omitted from configuration output; cached metadata is shared across users.
+
+### Batched Crossref DOI metadata
+
+```python
+from document_tools.clients.crossref import fetch_works_from_api
+
+records = fetch_works_from_api(dois, batch_size=50)
+```
+
+DOIs are normalized and deduplicated; the returned dictionary follows input order
+and omits unregistered works. Batches return full metadata, including deposited
+abstracts when available, using the 1 request/second list session. `batch_size`
+accepts integers from 1 to 1000 (default 50). Singletons and DOIs containing commas
+use individual work lookups. Custom sessions must respect list-request limits.
+HTTP caching is per batch; unified abstract retrieval also caches records by DOI
+in the database, so fresh database rows are excluded before batching.
+
+### Fast DOI-to-PMID cache lookups
+
+PubMed metadata DOIs are normalized on write and looked up with `WHERE doi = %s`
+using `idx_article_metadata_doi`. Existing databases must apply
+`migrations/0004_index_normalized_metadata_dois.sql` once to normalize old rows
+and create the index. A cache miss still searches PubMed and verifies the DOI.

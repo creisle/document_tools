@@ -13,3 +13,4 @@ download_test_data.sh
 nohup.out
 /*.sh
 explore_data.ipynb
+test*.ipynb

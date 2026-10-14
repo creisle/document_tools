@@ -1,6 +1,6 @@
 import os
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 APP_NAME = "document_tools"
@@ -82,6 +82,27 @@ class DatabaseConfig:
 
 DATABASE_CONFIG = DatabaseConfig.from_env()
 
+CROSSREF_API_TOKEN_ENV = "DOCUMENT_TOOLS_CROSSREF_API_TOKEN"  # noqa: S105 -- environment variable name
+CROSSREF_MAILTO_ENV = "DOCUMENT_TOOLS_CROSSREF_MAILTO"
+
+
+@dataclass(frozen=True)
+class CrossrefConfig:
+    """Optional Metadata Plus credentials and polite-pool identification."""
+
+    api_token: str | None = field(default=None, repr=False)
+    mailto: str | None = None
+
+    @classmethod
+    def from_env(cls) -> "CrossrefConfig":
+        return cls(
+            api_token=os.environ.get(CROSSREF_API_TOKEN_ENV, "").strip() or None,
+            mailto=os.environ.get(CROSSREF_MAILTO_ENV, "").strip() or None,
+        )
+
+
+CROSSREF_CONFIG = CrossrefConfig.from_env()
+
 
 def _mask_url(url: str | None) -> str | None:
     """Mask a password in a URL while preserving the rest for diagnostics."""
@@ -104,6 +125,8 @@ def get_config() -> dict[str, str | None]:
         "cache_data_dir": str(CACHE_DATA_DIR),
         "http_cache_backend": "redis" if CACHE_CONFIG.redis_url else "sqlite",
         "database_url": _mask_url(DATABASE_CONFIG.url),
+        "crossref_plus_enabled": str(bool(CROSSREF_CONFIG.api_token)).lower(),
+        "crossref_mailto": CROSSREF_CONFIG.mailto,
     }
     if CACHE_CONFIG.redis_url:
         config["redis_url"] = _mask_url(CACHE_CONFIG.redis_url)
