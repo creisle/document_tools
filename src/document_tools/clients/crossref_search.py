@@ -14,6 +14,50 @@ if TYPE_CHECKING:
 
 SEARCH_EXPIRY = 7 * 24 * 60 * 60
 
+# Journals carrying oncology meeting supplements that may be absent from PubMed.
+# This preset selects whole journals, not just supplements or non-PubMed items.
+CANCER_JOURNAL_ISSNS: dict[str, dict[str, str]] = {
+    "Cancer Research": {"print": "0008-5472", "online": "1538-7445"},
+    "Molecular Cancer Therapeutics": {"print": "1535-7163", "online": "1538-8514"},
+    "Clinical Cancer Research": {"print": "1078-0432", "online": "1557-3265"},
+    "Journal of Clinical Oncology": {"print": "0732-183X", "online": "1527-7755"},
+    "Annals of Oncology": {"print": "0923-7534", "online": "1569-8041"},
+}
+
+_FilterValue = str | bool | list[str]
+
+
+def _encode_filters(filters: dict[str, _FilterValue]) -> str:
+    """Expand list values into repeated filters within one filter parameter."""
+    parts = []
+    for key, value in sorted(filters.items()):
+        if isinstance(value, list):
+            if not value or any(not isinstance(item, str) or not item for item in value):
+                raise ValueError("Filter lists must contain nonempty strings")
+            values = list(dict.fromkeys(value))
+        else:
+            values = [value]
+        parts.extend(
+            f"{key}:{str(item).lower() if isinstance(item, bool) else item}" for item in values
+        )
+    return ",".join(parts)
+
+
+def _restrict_cancer_journals(filters: dict[str, _FilterValue]) -> None:
+    """Apply the preset while preserving any narrower caller ISSN selection."""
+    issns = list(
+        dict.fromkeys(
+            issn for journal in CANCER_JOURNAL_ISSNS.values() for issn in journal.values()
+        )
+    )
+    if "issn" in filters:
+        value = filters["issn"]
+        selected = value if isinstance(value, list) else [value]
+        if not selected or any(issn not in issns for issn in selected):
+            raise ValueError("cancer_journals_only conflicts with the supplied ISSN filter")
+    else:
+        filters["issn"] = issns
+
 
 def search_req(
     keyword: str,
@@ -21,7 +65,7 @@ def search_req(
     cursor: str = "*",
     rows: int = 1000,
     query_field: Literal["query", "query.bibliographic"] = "query",
-    filters: dict[str, str | bool] | None = None,
+    filters: dict[str, _FilterValue] | None = None,
     expire_after: int | None = SEARCH_EXPIRY,
     session: "requests_cache.CachedSession | None" = None,
     mailto: str | None = None,
@@ -54,10 +98,7 @@ def search_req(
         }
     )
     if filters:
-        params["filter"] = ",".join(
-            f"{key}:{str(value).lower() if isinstance(value, bool) else value}"
-            for key, value in sorted(filters.items())
-        )
+        params["filter"] = _encode_filters(filters)
     if session is None:
         # Search/list requests have a 1/s public limit (single-work requests: 5/s).
         session = _default_session(per_second=1)
@@ -106,9 +147,10 @@ def crossref_keyword_search(
     keyword: str,
     max_citations: int | None = 1000,
     *,
-    has_abstract: bool = False,
+    has_abstract: bool = True,
+    cancer_journals_only: bool = False,
     query_field: Literal["query", "query.bibliographic"] = "query",
-    filters: dict[str, str | bool] | None = None,
+    filters: dict[str, _FilterValue] | None = None,
     page_size: int = 1000,
     expire_after: int | None = SEARCH_EXPIRY,
     session: "requests_cache.CachedSession | None" = None,
@@ -120,7 +162,11 @@ def crossref_keyword_search(
     """Return unique normalized DOI hits in Crossref relevance order.
 
     None retrieves all hits using cursor pagination. Zero returns no hits without
-    an HTTP request. ``has_abstract=True`` limits results to deposited abstracts.
+    an HTTP request. By default, results require a deposited abstract;
+    ``has_abstract=False`` disables that default restriction.
+    ``cancer_journals_only=True`` restricts journals to CANCER_JOURNAL_ISSNS;
+    this does not specifically select supplements or exclude PubMed articles.
+    Filters accept list values for repeated filters (e.g. several ISSNs).
     Returned work metadata and deposited abstracts are cached per page, including
     hits beyond the requested cap on a final page. Subsequent unified abstract
     retrieval reuses these rows. Search never fetches individual works or resolves
@@ -140,9 +186,11 @@ def crossref_keyword_search(
         return []
     filters = dict(filters or {})
     if has_abstract:
-        if "has-abstract" in filters and filters["has-abstract"] not in {True, "true"}:
+        if "has-abstract" in filters and filters["has-abstract"] not in (True, "true"):
             raise ValueError("has_abstract conflicts with the has-abstract filter")
         filters["has-abstract"] = True
+    if cancer_journals_only:
+        _restrict_cancer_journals(filters)
     cursor = "*"
     results = []
     seen = set()

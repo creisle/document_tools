@@ -304,8 +304,7 @@ Use one entry point for abstracts, regardless of the identifier or source:
 from document_tools.articles import get_abstracts, get_documents, get_metadata
 
 abstracts = get_abstracts(
-    ["39508255", "PMC8279135", "https://doi.org/10.1000/example"],
-    strict=False,
+    ["39508255", "PMC8279135", "https://doi.org/10.1000/example"], strict=False
 )
 print(abstracts[["requested_id", "source", "pmid", "pmcid", "doi", "text"]])
 
@@ -344,7 +343,8 @@ Crossref search returns DOIs in relevance order and handles pagination
 internally. Returned metadata and abstracts are cached automatically, so the
 subsequent `get_abstracts(dois)` call can reuse Crossref content without fetching
 each Crossref record again. PubMed is still preferred when an abstract is available. `max_citations=None` retrieves all hits; zero returns no hits.
-`has_abstract=True` restricts results to deposited abstracts. Optional `filters`
+Results are restricted to deposited abstracts by default. Set
+`has_abstract=False` to include works without deposited abstracts. Optional `filters`
 use Crossref API names, for example `{"from-pub-date": "2024-01-01"}`.
 Search terms use Crossref's matching rules rather than PubMed Boolean syntax.
 
@@ -417,3 +417,22 @@ Set `pubmed_miss_expiry_days=0` to bypass the miss and HTTP search caches withou
 storing new misses. Direct DOI resolvers accept `expiry_days` and `force_refresh`.
 Positive matches in the metadata table still take precedence. Expired rows are
 ignored and updated when checked again; expiry does not physically delete rows.
+
+### Oncology journal preset
+
+```python
+from document_tools.clients.crossref import CANCER_JOURNAL_ISSNS, crossref_keyword_search
+
+dois = crossref_keyword_search("BB102", cancer_journals_only=True)
+```
+
+`CANCER_JOURNAL_ISSNS` maps each journal name to its print and online ISSNs. The
+preset includes Cancer Research, Molecular Cancer Therapeutics, Clinical Cancer
+Research, Journal of Clinical Oncology, and Annals of Oncology. It filters entire
+journals; it does not isolate conference abstracts or exclude PubMed-indexed
+articles. The abstract requirement remains enabled by default.
+
+For a custom set, pass `filters={"issn": ["0008-5472", "1078-0432"]}`. Lists
+become repeated filters with OR semantics; different filters combine with AND.
+The preset preserves an explicit narrower ISSN selection within its journals
+and raises if that selection contains any ISSN outside the preset.

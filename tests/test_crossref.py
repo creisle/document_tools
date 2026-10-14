@@ -91,7 +91,6 @@ def test_get_work_invalid_responses(payload):
         crossref.get_work("10.1000/abc", session=session)
 
 
-
 def test_parse_work_preserves_original_xml_and_metadata(work):
     row = parse_work(work)
     assert row["doi"] == "10.1000/abc"

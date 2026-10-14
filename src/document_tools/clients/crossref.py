@@ -18,13 +18,19 @@ from urllib.parse import quote
 
 from ..identifiers import normalize_doi
 from ._crossref_http import API_EXPIRY, WORKS_URL, _default_session, _request_options
-from .crossref_search import crossref_keyword_search, search_req
+from .crossref_search import CANCER_JOURNAL_ISSNS, crossref_keyword_search, search_req
 
 if TYPE_CHECKING:
     import requests_cache
 
 
-__all__ = ["crossref_keyword_search", "fetch_works_from_api", "get_work", "search_req"]
+__all__ = [
+    "CANCER_JOURNAL_ISSNS",
+    "crossref_keyword_search",
+    "fetch_works_from_api",
+    "get_work",
+    "search_req",
+]
 
 
 def get_work(

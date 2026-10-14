@@ -349,3 +349,91 @@ def test_search_request_logged_only_when_not_cached(caplog, cached):
     with caplog.at_level(logging.INFO):
         search.search_req("KRAS mutation", session=session)
     assert (f"GET {reply.url}" in caplog.text) is (not cached)
+
+
+def test_keyword_search_requires_abstract_by_default(monkeypatch):
+    fetch = Mock(return_value=([], 0, None))
+    monkeypatch.setattr(search, "search_req", fetch)
+    assert search.crossref_keyword_search("cancer") == []
+    assert fetch.call_args.kwargs["filters"] == {"has-abstract": True}
+
+
+def test_keyword_search_can_disable_default_abstract_filter(monkeypatch):
+    fetch = Mock(return_value=([], 0, None))
+    monkeypatch.setattr(search, "search_req", fetch)
+    assert search.crossref_keyword_search("cancer", has_abstract=False) == []
+    assert fetch.call_args.kwargs["filters"] == {}
+
+
+def test_cancer_journal_preset_is_named_and_exported():
+    assert crossref.CANCER_JOURNAL_ISSNS is search.CANCER_JOURNAL_ISSNS
+    assert search.CANCER_JOURNAL_ISSNS == {
+        "Cancer Research": {"print": "0008-5472", "online": "1538-7445"},
+        "Molecular Cancer Therapeutics": {"print": "1535-7163", "online": "1538-8514"},
+        "Clinical Cancer Research": {"print": "1078-0432", "online": "1557-3265"},
+        "Journal of Clinical Oncology": {"print": "0732-183X", "online": "1527-7755"},
+        "Annals of Oncology": {"print": "0923-7534", "online": "1569-8041"},
+    }
+
+
+def test_cancer_preset_sends_repeated_issn_filters_and_abstract_requirement():
+    session = Mock()
+    session.get.return_value = response()
+    assert search.crossref_keyword_search("BB102", cancer_journals_only=True, session=session) == []
+    sent = session.get.call_args.kwargs["params"]["filter"].split(",")
+    assert "has-abstract:true" in sent
+    expected = {
+        f"issn:{issn}"
+        for journal in search.CANCER_JOURNAL_ISSNS.values()
+        for issn in journal.values()
+    }
+    assert set(sent) == expected | {"has-abstract:true"}
+    assert len(sent) == 11
+
+
+def test_journal_filter_lists_are_repeated_and_deduplicated():
+    session = Mock()
+    session.get.return_value = response()
+    filters = {"issn": ["0008-5472", "1078-0432", "0008-5472"], "has-abstract": True}
+    search.search_req("BB102", filters=filters, session=session)
+    assert (
+        session.get.call_args.kwargs["params"]["filter"]
+        == "has-abstract:true,issn:0008-5472,issn:1078-0432"
+    )
+    assert filters["issn"] == ["0008-5472", "1078-0432", "0008-5472"]
+
+
+@pytest.mark.parametrize("value", [[], [""], [None]])
+def test_invalid_filter_lists_rejected_before_http(value):
+    session = Mock()
+    with pytest.raises(ValueError, match="Filter lists"):
+        search.search_req("cancer", filters={"issn": value}, session=session)
+    session.get.assert_not_called()
+
+
+def test_cancer_preset_preserves_caller_filters(monkeypatch):
+    filters = {"type": "journal-article"}
+    fetch = Mock(return_value=([], 0, None))
+    monkeypatch.setattr(search, "search_req", fetch)
+    search.crossref_keyword_search(
+        "cancer", cancer_journals_only=True, filters=filters, has_abstract=False
+    )
+    assert filters == {"type": "journal-article"}
+    sent = fetch.call_args.kwargs["filters"]
+    assert sent["type"] == "journal-article"
+    assert "issn" in sent and "has-abstract" not in sent
+
+
+@pytest.mark.parametrize("issns", ["0008-5472", ["0008-5472", "1078-0432"]])
+def test_cancer_preset_retains_narrower_journal_selection(monkeypatch, issns):
+    fetch = Mock(return_value=([], 0, None))
+    monkeypatch.setattr(search, "search_req", fetch)
+    search.crossref_keyword_search("cancer", cancer_journals_only=True, filters={"issn": issns})
+    assert fetch.call_args.kwargs["filters"]["issn"] == issns
+
+
+def test_cancer_preset_rejects_outside_issn():
+    with pytest.raises(ValueError, match="conflicts"):
+        search.crossref_keyword_search(
+            "cancer", cancer_journals_only=True, filters={"issn": ["0008-5472", "0000-0000"]}
+        )
