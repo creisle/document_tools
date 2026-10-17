@@ -89,11 +89,11 @@ def test_search_forwards_override_cache_options():
         mailto="other@example.org",
         force_refresh=True,
         expire_after=123,
-        query_field="query.bibliographic",
+        query_field="query.title",
     )
     kwargs = session.get.call_args.kwargs
     assert kwargs["headers"]["Crossref-Plus-API-Token"] == "Bearer override"
-    assert kwargs["params"]["query.bibliographic"] == "cancer"
+    assert kwargs["params"]["query.title"] == "cancer"
     assert kwargs["force_refresh"] is True and kwargs["expire_after"] == 123
 
 
@@ -231,9 +231,9 @@ def test_malformed_api_page_raises(message):
         search.search_req("cancer", session=session)
 
 
-def test_deprecated_title_query_rejected():
+def test_removed_bibliographic_query_rejected():
     with pytest.raises(ValueError, match="query field"):
-        search.search_req("cancer", query_field="query.title")
+        search.search_req("cancer", query_field="query.bibliographic")
 
 
 def test_search_facade_exports():
@@ -373,6 +373,16 @@ def test_cancer_journal_preset_is_named_and_exported():
         "Clinical Cancer Research": {"print": "1078-0432", "online": "1557-3265"},
         "Journal of Clinical Oncology": {"print": "0732-183X", "online": "1527-7755"},
         "Annals of Oncology": {"print": "0923-7534", "online": "1569-8041"},
+        "Cancer Immunology Research": {"print": "2326-6066", "online": "2326-6074"},
+        "Blood": {"print": "0006-4971", "online": "1528-0020"},
+        "HemaSphere": {"online": "2572-9241"},
+        "Hematological Oncology": {"print": "0278-0232", "online": "1099-1069"},
+        "Journal for ImmunoTherapy of Cancer": {"online": "2051-1426"},
+        "Neuro-Oncology": {"print": "1522-8517", "online": "1523-5866"},
+        "International Journal of Radiation Oncology, Biology, Physics": {
+            "print": "0360-3016",
+            "online": "1879-355X",
+        },
     }
 
 
@@ -388,7 +398,7 @@ def test_cancer_preset_sends_repeated_issn_filters_and_abstract_requirement():
         for issn in journal.values()
     }
     assert set(sent) == expected | {"has-abstract:true"}
-    assert len(sent) == 11
+    assert len(sent) == 23
 
 
 def test_journal_filter_lists_are_repeated_and_deduplicated():
@@ -437,3 +447,20 @@ def test_cancer_preset_rejects_outside_issn():
         search.crossref_keyword_search(
             "cancer", cancer_journals_only=True, filters={"issn": ["0008-5472", "0000-0000"]}
         )
+
+
+def test_keyword_search_title_only_is_forwarded():
+    session = Mock()
+    session.get.return_value = response()
+    assert search.crossref_keyword_search("BB102", query_field="query.title", session=session) == []
+    params = session.get.call_args.kwargs["params"]
+    assert params["query.title"] == "BB102"
+    assert "query" not in params and "query.bibliographic" not in params
+    assert params["filter"] == "has-abstract:true"
+
+
+def test_keyword_search_rejects_bibliographic_query():
+    session = Mock()
+    with pytest.raises(ValueError, match="query field"):
+        search.crossref_keyword_search("BB102", query_field="query.bibliographic", session=session)
+    session.get.assert_not_called()

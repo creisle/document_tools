@@ -22,6 +22,16 @@ CANCER_JOURNAL_ISSNS: dict[str, dict[str, str]] = {
     "Clinical Cancer Research": {"print": "1078-0432", "online": "1557-3265"},
     "Journal of Clinical Oncology": {"print": "0732-183X", "online": "1527-7755"},
     "Annals of Oncology": {"print": "0923-7534", "online": "1569-8041"},
+    "Cancer Immunology Research": {"print": "2326-6066", "online": "2326-6074"},
+    "Blood": {"print": "0006-4971", "online": "1528-0020"},
+    "HemaSphere": {"online": "2572-9241"},
+    "Hematological Oncology": {"print": "0278-0232", "online": "1099-1069"},
+    "Journal for ImmunoTherapy of Cancer": {"online": "2051-1426"},
+    "Neuro-Oncology": {"print": "1522-8517", "online": "1523-5866"},
+    "International Journal of Radiation Oncology, Biology, Physics": {
+        "print": "0360-3016",
+        "online": "1879-355X",
+    },
 }
 
 _FilterValue = str | bool | list[str]
@@ -64,7 +74,7 @@ def search_req(
     *,
     cursor: str = "*",
     rows: int = 1000,
-    query_field: Literal["query", "query.bibliographic"] = "query",
+    query_field: Literal["query", "query.title"] = "query",
     filters: dict[str, _FilterValue] | None = None,
     expire_after: int | None = SEARCH_EXPIRY,
     session: "requests_cache.CachedSession | None" = None,
@@ -77,11 +87,13 @@ def search_req(
 
     Cache work records from this page for subsequent abstract retrieval.
     Keywords are passed verbatim to Crossref's fuzzy search; PubMed Boolean
-    syntax and field tags are not interpreted. Filters use Crossref API names.
+    syntax and field tags are not interpreted. query_field="query.title"
+    restricts matching to article titles; "query" searches broadly.
+    Filters use Crossref API names.
     """
     if not isinstance(keyword, str) or not keyword.strip():
         raise ValueError("keyword must be a nonempty string")
-    if query_field not in {"query", "query.bibliographic"}:
+    if query_field not in {"query", "query.title"}:
         raise ValueError("Unsupported Crossref query field")
     if not isinstance(rows, int) or isinstance(rows, bool) or not 1 <= rows <= 1000:
         raise ValueError("rows must be an integer between 1 and 1000")
@@ -149,7 +161,7 @@ def crossref_keyword_search(
     *,
     has_abstract: bool = True,
     cancer_journals_only: bool = False,
-    query_field: Literal["query", "query.bibliographic"] = "query",
+    query_field: Literal["query", "query.title"] = "query",
     filters: dict[str, _FilterValue] | None = None,
     page_size: int = 1000,
     expire_after: int | None = SEARCH_EXPIRY,
@@ -167,6 +179,8 @@ def crossref_keyword_search(
     ``cancer_journals_only=True`` restricts journals to CANCER_JOURNAL_ISSNS;
     this does not specifically select supplements or exclude PubMed articles.
     Filters accept list values for repeated filters (e.g. several ISSNs).
+    Set query_field="query.title" for title-only searches. Bibliographic
+    querying is not supported by this client.
     Returned work metadata and deposited abstracts are cached per page, including
     hits beyond the requested cap on a final page. Subsequent unified abstract
     retrieval reuses these rows. Search never fetches individual works or resolves
@@ -180,7 +194,7 @@ def crossref_keyword_search(
         raise ValueError("max_citations must be a nonnegative integer or None")
     if not isinstance(page_size, int) or isinstance(page_size, bool) or not 1 <= page_size <= 1000:
         raise ValueError("page_size must be an integer between 1 and 1000")
-    if query_field not in {"query", "query.bibliographic"}:
+    if query_field not in {"query", "query.title"}:
         raise ValueError("Unsupported Crossref query field")
     if max_citations == 0:
         return []

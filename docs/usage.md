@@ -304,7 +304,8 @@ Use one entry point for abstracts, regardless of the identifier or source:
 from document_tools.articles import get_abstracts, get_documents, get_metadata
 
 abstracts = get_abstracts(
-    ["39508255", "PMC8279135", "https://doi.org/10.1000/example"], strict=False
+    ["39508255", "PMC8279135", "https://doi.org/10.1000/example"],
+    strict=False,
 )
 print(abstracts[["requested_id", "source", "pmid", "pmcid", "doi", "text"]])
 
@@ -428,7 +429,10 @@ dois = crossref_keyword_search("BB102", cancer_journals_only=True)
 
 `CANCER_JOURNAL_ISSNS` maps each journal name to its print and online ISSNs. The
 preset includes Cancer Research, Molecular Cancer Therapeutics, Clinical Cancer
-Research, Journal of Clinical Oncology, and Annals of Oncology. It filters entire
+Research, Cancer Immunology Research, Journal of Clinical Oncology, Annals of
+Oncology, Blood, HemaSphere, Hematological Oncology, Journal for ImmunoTherapy of
+Cancer, Neuro-Oncology, and International Journal of Radiation Oncology, Biology,
+Physics. It filters entire
 journals; it does not isolate conference abstracts or exclude PubMed-indexed
 articles. The abstract requirement remains enabled by default.
 
@@ -436,3 +440,15 @@ For a custom set, pass `filters={"issn": ["0008-5472", "1078-0432"]}`. Lists
 become repeated filters with OR semantics; different filters combine with AND.
 The preset preserves an explicit narrower ISSN selection within its journals
 and raises if that selection contains any ISSN outside the preset.
+
+### Title-only Crossref searches
+
+```python
+dois = crossref_keyword_search(
+    "BB102", query_field="query.title", cancer_journals_only=True,
+)
+```
+
+`query_field="query"` remains the default broad search. `"query.title"` restricts
+matching to article titles. `"query.bibliographic"` is no longer accepted. Both
+options retain Crossref's matching rules and the default abstract requirement.
