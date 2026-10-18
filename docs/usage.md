@@ -304,8 +304,7 @@ Use one entry point for abstracts, regardless of the identifier or source:
 from document_tools.articles import get_abstracts, get_documents, get_metadata
 
 abstracts = get_abstracts(
-    ["39508255", "PMC8279135", "https://doi.org/10.1000/example"],
-    strict=False,
+    ["39508255", "PMC8279135", "https://doi.org/10.1000/example"], strict=False
 )
 print(abstracts[["requested_id", "source", "pmid", "pmcid", "doi", "text"]])
 
@@ -444,11 +443,55 @@ and raises if that selection contains any ISSN outside the preset.
 ### Title-only Crossref searches
 
 ```python
-dois = crossref_keyword_search(
-    "BB102", query_field="query.title", cancer_journals_only=True,
-)
+dois = crossref_keyword_search("BB102", query_field="query.title", cancer_journals_only=True)
 ```
 
 `query_field="query"` remains the default broad search. `"query.title"` restricts
 matching to article titles. `"query.bibliographic"` is no longer accepted. Both
 options retain Crossref's matching rules and the default abstract requirement.
+
+---
+
+## Incremental ClinicalTrials.gov synchronization
+
+Import the pinned Hugging Face history **once** using
+`python scripts/build_trial_history.py`. The completed import initializes
+`trial_sync_state.last_synced_through` to the latest posting date covered by
+that historical snapshot. Subsequent imports use the ClinicalTrials.gov API:
+
+```bash
+python scripts/update_trials.py
+```
+
+The updater reads the single saved watermark, searches for all study updates
+from that date through the database's current date **inclusively**, and
+includes previously unseen NCT IDs. It downloads current records without
+using the HTTP cache and inserts only missing `(nct_id, trial_version)` pairs.
+Existing versions and their condition normalizations are left untouched.
+The watermark advances only after a successful strict run. Failed runs can be
+retried safely; the date overlap is intentional to avoid missing same-day
+postings.
+
+To inspect the changed NCT IDs without fetching studies or writing to the
+database:
+
+```bash
+python scripts/update_trials.py --dry-run
+```
+
+For recovery, replay an earlier date with `--since YYYY-MM-DD`. This may go
+backward but cannot jump ahead of the saved watermark. `--days` and
+`--expiry-days` are no longer used by the routine updater. Full refresh of all
+stored records remains available separately through `update_all_trials_in_db()`
+for explicit maintenance, not scheduled incremental synchronization.
+
+Inspect the saved watermark:
+
+```sql
+SELECT source, last_synced_through, last_updated_at
+FROM trial_sync_state;
+```
+
+Note: the ClinicalTrials.gov v2 API exposes the current trial record. It does
+not reconstruct intermediate historical versions that were superseded between
+API synchronization runs.

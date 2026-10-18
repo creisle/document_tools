@@ -63,7 +63,12 @@ def test_reset_truncates_terms_and_fallback_links(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", [str(SCRIPT), "--yes"])
     monkeypatch.setattr(reset, "connect", lambda: conn)
     reset.main()
-    assert any(q == "TRUNCATE TABLE trial_condition, trial_drug, trial_term_fallback" for q in conn.queries)
+    assert any(
+        q == "TRUNCATE TABLE trial_condition, trial_drug, trial_term_fallback" for q in conn.queries
+    )
     assert conn.truncated_in_transaction and conn.closed
     assert all("TRUNCATE TABLE trial_document" not in q for q in conn.queries)
-    assert "4 condition rows and 2 drug rows, plus 1 fallback provenance rows" in capsys.readouterr().out
+    assert (
+        "4 condition rows and 2 drug rows, plus 1 fallback provenance rows"
+        in capsys.readouterr().out
+    )

@@ -1,6 +1,7 @@
 import logging
 import re
 import time
+from collections.abc import Iterable
 from typing import Literal
 
 import pandas as pd
@@ -20,6 +21,7 @@ TRIAL_TABLE_NAME = "trial_document"
 TRIAL_BIOMARKER_TABLE_NAME = "trial_biomarker"
 TRIAL_CONDITION_TABLE_NAME = "trial_condition"
 TRIAL_DRUG_TABLE_NAME = "trial_drug"
+TRIAL_CONDITION_NORMALIZATION_TABLE_NAME = "trial_condition_normalization"
 TRIAL_LOOKUP_TABLE_NAME = "trial_lookup"
 TRIAL_ALIAS_TABLE_NAME = "trial_alias"
 TRIAL_SYNC_TABLE_NAME = "trial_sync_state"
@@ -254,31 +256,47 @@ def get_all_cancer_trial_ids(session: requests.Session = DEFAULT_NCT_SESSION) ->
 
 
 def get_trials_updated_since(
-    updated_after_date: str, session: requests.Session = DEFAULT_NCT_SESSION
+    updated_after_date: str,
+    session: requests.Session = DEFAULT_NCT_SESSION,
+    updated_through_date: str | None = None,
 ) -> list[str]:
-    """Return trial IDs with a LastUpdatePostDate on or after the requested date."""
-    assert updated_after_date
-    assert re.match(r"^\d{4}-\d\d-\d\d$", updated_after_date)
-    result = []
+    """Discover NCT IDs posted within an inclusive date window, uncached.
+
+    The upper bound is fixed for an incremental sync so pagination does not
+    chase changes posted while the sync is running. The inclusive lower bound
+    intentionally rechecks the watermark date to avoid same-day omissions.
+    """
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", updated_after_date):
+        raise ValueError("updated_after_date must use YYYY-MM-DD")
+    if updated_through_date is not None:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", updated_through_date):
+            raise ValueError("updated_through_date must use YYYY-MM-DD")
+        if updated_through_date < updated_after_date:
+            raise ValueError("updated_through_date cannot precede updated_after_date")
+    end = updated_through_date or "MAX"
+    results = []
     next_page_token = None
     query_params = {
-        "filter.advanced": f"AREA[LastUpdatePostDate]RANGE[{updated_after_date},MAX]",
+        "filter.advanced": f"AREA[LastUpdatePostDate]RANGE[{updated_after_date},{end}]",
         "fields": "NCTId",
         "pageSize": 1000,
     }
+    # requests-cache supports force_refresh. Do not pass it to custom/ordinary
+    # requests.Session instances (including recorded test sessions).
+    kwargs = {"force_refresh": True} if session is DEFAULT_NCT_SESSION else {}
     while True:
         if next_page_token is not None:
             query_params["pageToken"] = next_page_token
-        resp = session.get(BASE_URL + "/studies", params=query_params)
+        resp = session.get(BASE_URL + "/studies", params=query_params, **kwargs)
         resp.raise_for_status()
         data = resp.json()
         next_page_token = data.get("nextPageToken")
-        result.extend(
-            [r["protocolSection"]["identificationModule"]["nctId"] for r in data["studies"]]
+        results.extend(
+            r["protocolSection"]["identificationModule"]["nctId"] for r in data["studies"]
         )
         if not next_page_token:
             break
-    return result
+    return list(dict.fromkeys(results))
 
 
 def parse_intervention_types(
@@ -437,12 +455,32 @@ def create_db_table(conn: DbConnection):
             FOREIGN KEY (nct_id, trial_version)
                 REFERENCES {TRIAL_TABLE_NAME} (nct_id, trial_version) ON DELETE CASCADE
         )""")
-        conn.execute(
-            f"CREATE INDEX IF NOT EXISTS idx_{table_name}_name ON {table_name}(name)"
-        )
+        conn.execute(f"CREATE INDEX IF NOT EXISTS idx_{table_name}_name ON {table_name}(name)")
         conn.execute(
             f"CREATE INDEX IF NOT EXISTS idx_{table_name}_mesh_id ON {table_name}(mesh_id)"
         )
+    conn.execute(f"""CREATE TABLE IF NOT EXISTS {TRIAL_CONDITION_NORMALIZATION_TABLE_NAME} (
+        condition_name TEXT NOT NULL,
+        ontology TEXT NOT NULL CHECK (ontology <> ''),
+        term_id TEXT NOT NULL CHECK (term_id <> ''),
+        term_name TEXT,
+        score DOUBLE PRECISION,
+        mapper_version TEXT,
+        mapped_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (condition_name, ontology, term_id)
+    )""")
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_trial_condition_norm_global_concept "
+        f"ON {TRIAL_CONDITION_NORMALIZATION_TABLE_NAME} (ontology, term_id)"
+    )
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_trial_condition_name_lower "
+        f"ON {TRIAL_CONDITION_TABLE_NAME} (LOWER(name))"
+    )
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_trial_condition_norm_global_term_name_lower "
+        f"ON {TRIAL_CONDITION_NORMALIZATION_TABLE_NAME} (LOWER(term_name))"
+    )
     conn.execute(f"""CREATE TABLE IF NOT EXISTS trial_term_fallback (
         nct_id TEXT NOT NULL,
         trial_version DATE NOT NULL,
@@ -513,7 +551,9 @@ def set_trial_sync_date(db_conn: DbConnection, sync_date: str) -> None:
         INSERT INTO {TRIAL_SYNC_TABLE_NAME} (source, last_synced_through)
         VALUES (%s, %s)
         ON CONFLICT (source) DO UPDATE SET
-            last_synced_through = EXCLUDED.last_synced_through,
+            last_synced_through = GREATEST(
+                {TRIAL_SYNC_TABLE_NAME}.last_synced_through, EXCLUDED.last_synced_through
+            ),
             last_updated_at = CURRENT_TIMESTAMP
         """,
         [TRIAL_SYNC_SOURCE, sync_date],
@@ -780,6 +820,170 @@ def get_trial_documents_from_db(
     return pd.DataFrame.from_records(result)
 
 
+def _selected_trial_versions(db_conn: DbConnection, cutoff_date: str | None) -> list[dict]:
+    """Fetch one version per trial and only the metadata needed for cheap filters."""
+    cutoff_sql = "WHERE trial_version <= %s" if cutoff_date is not None else ""
+    return [
+        dict(row)
+        for row in db_conn.execute(
+            f"""
+            SELECT trial.nct_id, trial.trial_version,
+                   trial.overall_status, trial.intervention_type,
+                   trial.age, trial.sex
+            FROM {TRIAL_TABLE_NAME} AS trial
+            JOIN (
+                SELECT nct_id, MAX(trial_version) AS trial_version
+                FROM {TRIAL_TABLE_NAME}
+                {cutoff_sql}
+                GROUP BY nct_id
+            ) AS latest USING (nct_id, trial_version)
+            """,
+            [cutoff_date] if cutoff_date is not None else [],
+        ).fetchall()
+    ]
+
+
+def _search_condition_keys(
+    db_conn: DbConnection,
+    table: str,
+    name_column: str,
+    names: list[str],
+    eligible: list[tuple[str, object]],
+) -> set[tuple[str, object]]:
+    """Match names only against the already selected trial versions.
+
+    Passing aligned arrays avoids a temporary table (and works with a read-only
+    connection) and prevents matches in older, nonselected trial versions.
+    """
+    if not eligible:
+        return set()
+    ids, versions = zip(*eligible)
+    rows = db_conn.execute(
+        f"""
+        SELECT DISTINCT term.nct_id, term.trial_version
+        FROM {table} AS term
+        JOIN UNNEST(%s::text[], %s::date[]) AS eligible(nct_id, trial_version)
+          USING (nct_id, trial_version)
+        WHERE LOWER(term.{name_column}) = ANY(%s::text[])
+        """,
+        [list(ids), list(versions), names],
+    ).fetchall()
+    return {(row["nct_id"], row["trial_version"]) for row in rows}
+
+
+def _normalized_source_condition_names(
+    db_conn: DbConnection, normalized_conditions: list[str]
+) -> set[str]:
+    """Resolve ontology labels to raw condition names independently of trial versions."""
+    rows = db_conn.execute(
+        f"""SELECT DISTINCT condition_name
+            FROM {TRIAL_CONDITION_NORMALIZATION_TABLE_NAME}
+            WHERE LOWER(term_name) = ANY(%s::text[])""",
+        [normalized_conditions],
+    ).fetchall()
+    return {row["condition_name"].lower() for row in rows}
+
+
+def search_trials(
+    conditions: Iterable[str],
+    db_conn: DbConnection | None = None,
+    cutoff_date: str | None = None,
+    *,
+    status: str | Iterable[str] | None = None,
+    require_intervention: bool = False,
+    sync: bool = True,
+) -> pd.DataFrame:
+    """Find trials by raw or normalized condition names, status and intervention.
+
+    In order: choose the latest version per trial (or latest before cutoff),
+    filter by overall status, optionally require a nonempty intervention type,
+    and only then search raw names and ontology labels via reusable mappings. Return only the
+    selected versions' lightweight metadata (nct_id, trial_version, overall_status,
+    intervention_type, age, sex). Use get_trials() to retrieve full documents
+    after client-side filtering. Name comparisons are exact and case-insensitive;
+    the intervention filter uses the stored parsed field.
+
+    By default, sync ClinicalTrials.gov when the saved watermark is behind the
+    relevant date. Set ``sync=False`` to use only stored records.
+    """
+    if cutoff_date is not None and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", cutoff_date):
+        raise ValueError("cutoff_date must use YYYY-MM-DD")
+    if not isinstance(require_intervention, bool):
+        raise TypeError("require_intervention must be a boolean")
+
+    if isinstance(conditions, str):
+        conditions = [conditions]
+    terms = list(conditions)
+    if any(not isinstance(condition, str) for condition in terms):
+        raise TypeError("conditions must be strings")
+    normalized_conditions = sorted(
+        {condition.strip().lower() for condition in terms if condition.strip()}
+    )
+    if not normalized_conditions:
+        return pd.DataFrame()
+
+    statuses = None
+    if status is not None:
+        if isinstance(status, str):
+            statuses_input = [status]
+        elif isinstance(status, Iterable):
+            statuses_input = list(status)
+        else:
+            raise TypeError("status must be a string or an iterable of strings")
+        if any(not isinstance(value, str) for value in statuses_input):
+            raise TypeError("status must be a string or an iterable of strings")
+        statuses = {value.strip().upper() for value in statuses_input if value.strip()}
+        if not statuses:
+            return pd.DataFrame()
+
+    conn = connect(read_only=True) if db_conn is None else db_conn
+    try:
+        if sync:
+            watermark = get_trial_sync_date(conn)
+            if watermark is None:
+                raise RuntimeError(
+                    "ClinicalTrials.gov sync watermark is not initialized; "
+                    "import the Hugging Face history or pass sync=False for a "
+                    "database-only lookup"
+                )
+            today = _current_db_date(conn)
+            required_through = min(today, cutoff_date) if cutoff_date else today
+            if watermark < required_through:
+                logging.info(
+                    "trial search: sync watermark %s is before %s; synchronizing before search",
+                    watermark,
+                    required_through,
+                )
+                update_changed_trials_in_db()
+
+        selected = _selected_trial_versions(conn, cutoff_date)
+        if statuses is not None:
+            selected = [
+                row for row in selected if (row["overall_status"] or "").upper() in statuses
+            ]
+        if require_intervention:
+            selected = [row for row in selected if (row["intervention_type"] or "").strip()]
+        eligible = [(row["nct_id"], row["trial_version"]) for row in selected]
+        if not eligible:
+            return pd.DataFrame()
+
+        # Resolve reusable ontology labels before consulting version-specific raw terms.
+        # Both raw and mapped names are matched against the selected trial versions.
+        source_names = _normalized_source_condition_names(conn, normalized_conditions)
+        search_names = sorted(set(normalized_conditions) | source_names)
+        keys = _search_condition_keys(
+            conn, TRIAL_CONDITION_TABLE_NAME, "name", search_names, eligible
+        )
+        columns = ["nct_id", "trial_version", "overall_status", "intervention_type", "age", "sex"]
+        matches = (row for row in selected if (row["nct_id"], row["trial_version"]) in keys)
+        return pd.DataFrame.from_records(matches, columns=columns).sort_values(
+            "nct_id", ignore_index=True
+        )
+    finally:
+        if db_conn is None:
+            conn.close()
+
+
 def replace_trial_terms(
     db_conn: DbConnection,
     records: list[tuple[str, str, list[dict], list[dict]]],
@@ -817,11 +1021,20 @@ def replace_trial_terms(
             ) as copy:
                 for record in records:
                     nct_id, version, conditions, drugs = record
-                    for term in (conditions if index == 2 else drugs):
+                    for term in conditions if index == 2 else drugs:
                         if source is None or term["source"] == source:
                             copy.write_row(
-                                (nct_id.upper(), version, term["name"], term["source"], term["mesh_id"])
+                                (
+                                    nct_id.upper(),
+                                    version,
+                                    term["name"],
+                                    term["source"],
+                                    term["mesh_id"],
+                                )
                             )
+
+    # Shared normalizations are unchanged: each raw condition name refers to its
+    # global mapping independently of the trial versions that contain it.
 
 
 def batch_upsert_trial_documents(
@@ -854,7 +1067,14 @@ def batch_upsert_trial_documents(
             TRIAL_TABLE_NAME,
             db_conn,
             conflict_columns=["nct_id", "trial_version"],
-            update_columns=["text", "overall_status", "json_data", "intervention_type", "age", "sex"],
+            update_columns=[
+                "text",
+                "overall_status",
+                "json_data",
+                "intervention_type",
+                "age",
+                "sex",
+            ],
             no_progress_bar=no_progress_bar,
         )
 
@@ -873,6 +1093,15 @@ def batch_upsert_trial_documents(
         replace_trial_terms(db_conn, records)
 
 
+def _stored_versions_for_ids(db_conn: DbConnection, nct_ids: list[str]) -> set[tuple[str, str]]:
+    """Fetch only version keys, not the potentially large trial documents."""
+    if not nct_ids:
+        return set()
+    rows = db_conn.execute(
+        f"SELECT nct_id, trial_version FROM {TRIAL_TABLE_NAME} WHERE nct_id = ANY(%s)", [nct_ids]
+    ).fetchall()
+    return {(str(row["nct_id"]), str(row["trial_version"])) for row in rows}
+
 
 def load_trials_to_db(
     db_conn: DbConnection,
@@ -882,18 +1111,27 @@ def load_trials_to_db(
     expiry_days: int | None = None,
     force_refresh: bool = False,
     strict: bool = True,
-):
-    """Refresh current trial records and store them as immutable dated versions."""
-    nct_ids = [n.upper() for n in nct_ids]
+    skip_existing_versions: bool = True,
+) -> dict[str, int] | None:
+    """Fetch current NCT records and insert versioned documents.
+
+    Previously stored (nct_id, trial_version) records are skipped by default,
+    preserving conditions, normalization mappings, and last_updated_at. Set
+    skip_existing_versions=False only for an explicit full refresh or repair.
+    """
+    if chunk_size < 1:
+        raise ValueError("chunk_size must be positive")
+    nct_ids = list(dict.fromkeys(n.upper() for n in nct_ids))
     refresh_ids = set(nct_ids)
+    stats = {"new_trials": 0, "new_versions": 0, "unchanged_versions": 0}
     if only_missing:
         refresh_ids = _get_trials_needing_refresh(db_conn, nct_ids, expiry_days)
     if not refresh_ids:
-        return
+        return stats if skip_existing_versions else None
     refresh_ids = sorted(refresh_ids)
-    logging.info(f"fetching current data for {len(refresh_ids)} missing or stale trials")
+    logging.info("fetching current data for %d trials", len(refresh_ids))
     for chunk_start in tqdm.tqdm(
-        list(range(0, len(refresh_ids), chunk_size)), desc="refreshing clinical trials in chunks"
+        range(0, len(refresh_ids), chunk_size), desc="refreshing clinical trials in chunks"
     ):
         chunk_nct_ids = refresh_ids[chunk_start : chunk_start + chunk_size]
         if force_refresh:
@@ -906,30 +1144,42 @@ def load_trials_to_db(
             trials = get_trials_from_api(chunk_nct_ids, progress_bar=False, strict=False)
         if not trials:
             continue
-        rows = []
+        fetched = []
         for trial in trials:
-            protocol = trial.get("protocolSection", {})
             requested_nct_id, nct_id = _canonical_trial_id(trial)
-            if requested_nct_id and nct_id and requested_nct_id != nct_id:
-                upsert_trial_aliases(db_conn, {requested_nct_id: nct_id})
-                identification = protocol.get("identificationModule", {})
-                identification["nctId"] = nct_id
-                protocol["identificationModule"] = identification
-            text = build_trial_document(trial)
             if not nct_id:
                 if strict:
                     raise ValueError("trial data is missing an NCT ID")
                 logging.warning("trial data is missing an NCT ID")
                 continue
+            version = _get_trial_version(trial)
+            fetched.append((trial, requested_nct_id, nct_id, version))
+        existing = (
+            _stored_versions_for_ids(db_conn, list({item[2] for item in fetched}))
+            if skip_existing_versions
+            else set()
+        )
+        existing_ids = {nct_id for nct_id, _ in existing}
+        rows = []
+        for trial, requested_nct_id, nct_id, version in fetched:
+            if requested_nct_id and requested_nct_id != nct_id:
+                upsert_trial_aliases(db_conn, {requested_nct_id: nct_id})
+                identification = trial["protocolSection"]["identificationModule"]
+                identification["nctId"] = nct_id
+            if skip_existing_versions and (nct_id, version) in existing:
+                stats["unchanged_versions"] += 1
+                continue
+            text = build_trial_document(trial)
             if text is None:
                 if strict:
                     raise ValueError(f"failed to build trial document for {nct_id}")
-                logging.warning(f"failed to build trial document for {nct_id}")
+                logging.warning("failed to build trial document for %s", nct_id)
                 continue
+            protocol = trial.get("protocolSection", {})
             rows.append(
                 {
                     "nct_id": nct_id,
-                    "trial_version": _get_trial_version(trial),
+                    "trial_version": version,
                     "text": text,
                     "overall_status": protocol.get("statusModule", {}).get("overallStatus"),
                     "json_data": trial,
@@ -943,9 +1193,23 @@ def load_trials_to_db(
         if rows:
             batch_upsert_trial_documents(db_conn, pd.DataFrame.from_records(rows))
             clear_nonlatest_trial_json(db_conn, [row["nct_id"] for row in rows])
-            expected = {row["nct_id"] for row in rows}
+            if skip_existing_versions:
+                stats["new_trials"] += sum(row["nct_id"] not in existing_ids for row in rows)
+                stats["new_versions"] += sum(row["nct_id"] in existing_ids for row in rows)
+        expected = {nct_id for _, _, nct_id, _ in fetched}
+        if skip_existing_versions:
+            expected_keys = {(nct_id, version) for _, _, nct_id, version in fetched}
+            stored_keys = _stored_versions_for_ids(db_conn, sorted(expected))
+            missing_keys = expected_keys - stored_keys
+            missing = {nct_id for nct_id, _ in missing_keys}
+            if missing_keys:
+                message = f"trial versions fetched but not stored: {sorted(missing_keys)}"
+                if strict:
+                    raise RuntimeError(message)
+                logging.warning(message)
+        else:
             stored = set(
-                get_trial_documents_from_db(db_conn, list(expected), progress_bar=False).get(
+                get_trial_documents_from_db(db_conn, sorted(expected), progress_bar=False).get(
                     "nct_id", []
                 )
             )
@@ -955,10 +1219,14 @@ def load_trials_to_db(
                 if strict:
                     raise RuntimeError(message)
                 logging.warning(message)
-            _mark_trials_checked(db_conn, list(expected - missing))
-    found = set(get_trial_documents_from_db(db_conn, nct_ids).get("nct_id", []))
-    if found != set(nct_ids):
-        logging.warning(f"some trial IDs were not found after refresh: {set(nct_ids) - found}")
+        _mark_trials_checked(db_conn, sorted(expected - missing))
+    logging.info(
+        "trial ingestion: %d new trials, %d new versions, %d unchanged versions",
+        stats["new_trials"],
+        stats["new_versions"],
+        stats["unchanged_versions"],
+    )
+    return stats if skip_existing_versions else None
 
 
 def update_all_trials_in_db(
@@ -977,6 +1245,7 @@ def update_all_trials_in_db(
                 only_missing=False,
                 force_refresh=True,
                 strict=strict,
+                skip_existing_versions=False,
             )
         if strict:
             set_trial_sync_date(conn, sync_date)
@@ -989,41 +1258,57 @@ def update_all_trials_in_db(
 
 
 def update_changed_trials_in_db(
-    db_conn: DbConnection | None = None, chunk_size: int = 100, strict: bool = True
+    db_conn: DbConnection | None = None,
+    chunk_size: int = 100,
+    strict: bool = True,
+    since_date: str | None = None,
+    dry_run: bool = False,
 ) -> int:
-    """Refresh stored trials changed since the global ClinicalTrials.gov sync watermark."""
-    conn = connect() if db_conn is None else db_conn
+    """Sync all new/changed NCT studies since the single durable watermark.
+
+    Discovery is inclusive and uncached; stored version keys are not rewritten.
+    A successful strict run advances the watermark to its fixed upper bound.
+    A failed or dry-run sync never advances it.
+    """
+    conn = connect(read_only=dry_run) if db_conn is None else db_conn
     try:
         last_sync = get_trial_sync_date(conn)
         if last_sync is None:
             raise RuntimeError(
-                "clinical-trial sync watermark is not initialized; run update_all_trials_in_db() "
-                "or import historical data first"
+                "ClinicalTrials.gov watermark is not initialized; import the pinned "
+                "Hugging Face history before running incremental sync"
             )
-        sync_date = _current_db_date(conn)
-        stored = set(_get_stored_trial_ids(conn))
-        changed = set(get_trials_updated_since(last_sync))
-        refresh_ids = sorted(stored & changed)
-        ignored_new = changed - stored
-        if ignored_new:
-            logging.info(
-                "ignoring %d changed/new ClinicalTrials.gov trials not already in the database",
-                len(ignored_new),
-            )
-        if refresh_ids:
-            load_trials_to_db(
+        since = since_date or last_sync
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", since):
+            raise ValueError("since_date must use YYYY-MM-DD")
+        if since > last_sync:
+            raise ValueError("since_date cannot be later than the saved watermark")
+        through = _current_db_date(conn)
+        if through < last_sync:
+            raise RuntimeError("database date is earlier than the saved sync watermark")
+        logging.info("ClinicalTrials.gov sync window: %s through %s (inclusive)", since, through)
+        trial_ids = sorted(set(get_trials_updated_since(since, updated_through_date=through)))
+        logging.info("ClinicalTrials.gov reports %d updated/new trials", len(trial_ids))
+        if dry_run:
+            for nct_id in trial_ids:
+                print(nct_id)
+            return len(trial_ids)
+        if trial_ids:
+            stats = load_trials_to_db(
                 conn,
-                refresh_ids,
+                trial_ids,
                 chunk_size=chunk_size,
                 only_missing=False,
                 force_refresh=True,
                 strict=strict,
             )
+            logging.info("ClinicalTrials.gov sync results: %s", stats)
         if strict:
-            set_trial_sync_date(conn, sync_date)
+            set_trial_sync_date(conn, through)
+            logging.info("advanced ClinicalTrials.gov sync watermark to %s", through)
         else:
-            logging.warning("not advancing the clinical-trial sync watermark because strict=False")
-        return len(refresh_ids)
+            logging.warning("strict=False: leaving sync watermark unchanged")
+        return len(trial_ids)
     finally:
         if db_conn is None:
             conn.close()

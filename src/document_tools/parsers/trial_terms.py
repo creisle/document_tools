@@ -33,9 +33,7 @@ def extract_trial_conditions(trial: dict) -> list[dict[str, str | None]]:
     derived = trial.get("derivedSection", {}).get("conditionBrowseModule", {})
     for value in derived.get("meshes", []) or []:
         if isinstance(value, dict) and (name := _clean(value.get("term"))):
-            results.append(
-                {"name": name, "source": "derived", "mesh_id": _clean(value.get("id"))}
-            )
+            results.append({"name": name, "source": "derived", "mesh_id": _clean(value.get("id"))})
     return _terms(results)
 
 
@@ -51,7 +49,5 @@ def extract_trial_drugs(trial: dict) -> list[dict[str, str | None]]:
     derived = trial.get("derivedSection", {}).get("interventionBrowseModule", {})
     for value in derived.get("meshes", []) or []:
         if isinstance(value, dict) and (name := _clean(value.get("term"))):
-            results.append(
-                {"name": name, "source": "derived", "mesh_id": _clean(value.get("id"))}
-            )
+            results.append({"name": name, "source": "derived", "mesh_id": _clean(value.get("id"))})
     return _terms(results)

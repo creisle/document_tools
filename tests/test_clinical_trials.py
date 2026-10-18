@@ -425,6 +425,11 @@ def test_load_trials_to_db_uses_real_trial_and_updates_versioned_storage(monkeyp
         ct, "get_trials_from_api", lambda ids, progress_bar=False: [copy.deepcopy(trial)]
     )
     monkeypatch.setattr(
+        ct,
+        "_stored_versions_for_ids",
+        lambda conn, ids: {("NCT05919264", "2026-08-17")} if calls.upserts else set(),
+    )
+    monkeypatch.setattr(
         ct, "batch_upsert_trial_documents", lambda conn, df: calls.upserts.append(df.copy())
     )
     monkeypatch.setattr(

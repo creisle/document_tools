@@ -70,7 +70,9 @@ def test_history_snapshot_includes_id_aliases_table():
     assert "id_aliases" in bth.TABLES
 
 
-def test_term_backfill_query_limits_to_stored_versions_and_drug_interventions(monkeypatch, tmp_path):
+def test_term_backfill_query_limits_to_stored_versions_and_drug_interventions(
+    monkeypatch, tmp_path
+):
     class Duck:
         pass
 
@@ -80,21 +82,21 @@ def test_term_backfill_query_limits_to_stored_versions_and_drug_interventions(mo
         "interventions": {"nct_id", "nct_version", "intervention_name", "intervention_type"},
     }
     monkeypatch.setattr(
-        bth, "_columns", lambda conn, path: next(
+        bth,
+        "_columns",
+        lambda conn, path: next(
             schema for table, schema in schemas.items() if f"/{table}/" in path
-        )
+        ),
     )
     sql = bth._build_terms_query(Duck(), tmp_path)
     assert "JOIN existing_trial_versions" in sql
     assert "v.same_date_rank = 1" in sql
     assert "UPPER(\"intervention_type\") = 'DRUG'" in sql
-    assert 'read_parquet' in sql
-    assert 'arm_groups' not in sql
-    assert 'locations' not in sql
-    assert 'mesh_conditions' not in sql
-    assert 'mesh_interventions' not in sql
-
-
+    assert "read_parquet" in sql
+    assert "arm_groups" not in sql
+    assert "locations" not in sql
+    assert "mesh_conditions" not in sql
+    assert "mesh_interventions" not in sql
 
 
 def test_unversioned_mesh_tables_are_not_joined_to_historical_versions():
@@ -110,8 +112,7 @@ def test_derived_only_backfill_rejected_before_downloading(monkeypatch):
 
     monkeypatch.setattr(sys, "argv", ["build_trial_history.py", "--backfill-derived"])
     monkeypatch.setattr(
-        bth, "_prepare_source",
-        lambda *a, **kw: pytest.fail("unexpected history download"),
+        bth, "_prepare_source", lambda *a, **kw: pytest.fail("unexpected history download")
     )
     with pytest.raises(SystemExit) as error:
         bth.main()
@@ -135,6 +136,7 @@ def test_backfill_reported_terms_does_not_delete_derived(monkeypatch, tmp_path):
     class FakeDb:
         def transaction(self):
             from contextlib import nullcontext
+
             return nullcontext()
 
         def close(self):
@@ -663,9 +665,11 @@ def test_full_historical_query_does_not_require_unversioned_mesh_tables(monkeypa
         "intervention_arm_links": {"nct_id", "nct_version", "intervention_name", "arm_group_label"},
         "id_aliases": {"nct_id", "id_alias"},
     }
-    monkeypatch.setattr(bth, "_columns", lambda conn, path: next(
-        val for key, val in schemas.items() if f"/{key}/" in path
-    ))
+    monkeypatch.setattr(
+        bth,
+        "_columns",
+        lambda conn, path: next(val for key, val in schemas.items() if f"/{key}/" in path),
+    )
     sql = bth._build_query(object(), tmp_path)
     assert "conditions_agg" in sql
     assert "interventions_agg" in sql
@@ -678,9 +682,11 @@ def test_historical_backfill_downloads_only_versioned_tables(monkeypatch):
 
     requested = []
     monkeypatch.setattr(sys, "argv", ["build_trial_history.py", "--backfill-terms"])
-    monkeypatch.setattr(bth, "_prepare_source", lambda local, revision, tables: (
-        requested.append((revision, tables)) or Path("/unused")
-    ))
+    monkeypatch.setattr(
+        bth,
+        "_prepare_source",
+        lambda local, revision, tables: requested.append((revision, tables)) or Path("/unused"),
+    )
     monkeypatch.setattr(bth, "backfill_history_terms", lambda *args: 10)
     bth.main()
     assert requested == [("ea2b04c", ("core", "conditions", "interventions"))]

@@ -153,6 +153,13 @@ def test_load_trials_to_db_stores_alias_response_under_canonical_id(monkeypatch)
         ct, "upsert_trial_aliases", lambda conn, aliases: calls.aliases.append(dict(aliases))
     )
 
+    # The default loader checks for existing version keys before inserting.
+    monkeypatch.setattr(
+        ct,
+        "_stored_versions_for_ids",
+        lambda conn, ids: {(canonical_id, "2026-08-17")} if calls.upserts else set(),
+    )
+
     # Capture the document rows to verify they are stored under the canonical ID.
     monkeypatch.setattr(
         ct, "batch_upsert_trial_documents", lambda conn, df: calls.upserts.append(df.copy())

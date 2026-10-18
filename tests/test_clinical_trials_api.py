@@ -209,7 +209,7 @@ def test_get_trials_updated_since_multi_page():
 def test_get_trials_updated_since_rejects_invalid_date(value):
     session = Mock()
 
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         get_trials_updated_since(value, session=session)
 
     session.get.assert_not_called()
@@ -234,3 +234,38 @@ def test_get_trial_accepts_alias_and_preserves_canonical_id(tmp_path):
     assert "NCT99999999" in ident["nctIdAliases"]
 
     assert session.calls == [{"url": f"{BASE_URL}/studies/NCT99999999", "params": {}, "kwargs": {}}]
+
+
+def test_updated_since_bounded_query_and_pagination():
+    page1 = _load_json("updated_since_page1.json")
+    page2 = _load_json("updated_since_page2.json")
+    session = _paginated_session(page1, page2)
+    assert get_trials_updated_since(
+        "2026-10-16", session=session, updated_through_date="2026-10-18"
+    ) == _study_ids(page1, page2)
+    assert all(
+        call["params"]["filter.advanced"] == "AREA[LastUpdatePostDate]RANGE[2026-10-16,2026-10-18]"
+        for call in session.calls
+    )
+
+
+def test_updated_since_rejects_reversed_interval():
+    session = Mock()
+    with pytest.raises(ValueError, match="cannot precede"):
+        get_trials_updated_since("2026-10-18", session=session, updated_through_date="2026-10-17")
+    session.get.assert_not_called()
+
+
+def test_updated_since_bypasses_default_http_cache(monkeypatch):
+    page = {"studies": [{"protocolSection": {"identificationModule": {"nctId": "NCT00000001"}}}]}
+    calls = []
+
+    def fake_get(url, params=None, **kwargs):
+        calls.append((url, dict(params), kwargs))
+        return _response(page)
+
+    monkeypatch.setattr("document_tools.clients.clinical_trials.DEFAULT_NCT_SESSION.get", fake_get)
+    assert get_trials_updated_since("2026-10-17", updated_through_date="2026-10-18") == [
+        "NCT00000001"
+    ]
+    assert calls[0][2] == {"force_refresh": True}

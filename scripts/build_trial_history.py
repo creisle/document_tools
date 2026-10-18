@@ -484,9 +484,7 @@ def _copy_rebuilt_rows(db_conn: DbConnection, rows: Iterable[tuple | None]) -> i
         ) as copy:
             for row in rendered:
                 copy.write_row(row[:8])
-    records = [
-        (row[1], row[2], row[8], row[9]) for row in rendered if len(row) > 8
-    ]
+    records = [(row[1], row[2], row[8], row[9]) for row in rendered if len(row) > 8]
     if records:
         # These document versions were just replaced; there are no old terms.
         replace_trial_terms(db_conn, records)
@@ -644,7 +642,7 @@ def _build_terms_query(conn: duckdb.DuckDBPyConnection, root: Path) -> str:
                        ORDER BY TRY_CAST(c.{_qident(version)} AS BIGINT) DESC NULLS LAST,
                                 c.{_qident(version)} DESC
                    ) AS same_date_rank
-            FROM read_parquet({_sql_string(paths['core'])}) c
+            FROM read_parquet({_sql_string(paths["core"])}) c
             WHERE c.{_qident(posted)} IS NOT NULL {obsolete_filter}
         ),
         selected AS (
@@ -657,14 +655,14 @@ def _build_terms_query(conn: duckdb.DuckDBPyConnection, root: Path) -> str:
         cond AS (
             SELECT UPPER(nct_id) AS nct_id, nct_version,
                    list(DISTINCT {_qident(condition)} ORDER BY {_qident(condition)}) AS terms
-            FROM read_parquet({_sql_string(paths['conditions'])})
+            FROM read_parquet({_sql_string(paths["conditions"])})
             WHERE {_qident(condition)} IS NOT NULL
             GROUP BY 1, 2
         ),
         drugs AS (
             SELECT UPPER(nct_id) AS nct_id, nct_version,
                    list(DISTINCT {_qident(intervention)} ORDER BY {_qident(intervention)}) AS terms
-            FROM read_parquet({_sql_string(paths['interventions'])})
+            FROM read_parquet({_sql_string(paths["interventions"])})
             WHERE UPPER({_qident(intervention_type)}) = 'DRUG'
               AND {_qident(intervention)} IS NOT NULL
             GROUP BY 1, 2
@@ -684,8 +682,12 @@ def backfill_history_terms(source_root: Path, batch_size: int = 500) -> int:
     db_conn = connect()
     total = 0
     try:
-        duck.execute(f"SET memory_limit = '{os.environ.get('DUCKDB_MEMORY_LIMIT', DEFAULT_DUCKDB_MEMORY_LIMIT)}'")
-        duck.execute(f"SET threads = {max(1, int(os.environ.get('DUCKDB_THREADS', DEFAULT_DUCKDB_THREADS)))}")
+        duck.execute(
+            f"SET memory_limit = '{os.environ.get('DUCKDB_MEMORY_LIMIT', DEFAULT_DUCKDB_MEMORY_LIMIT)}'"
+        )
+        duck.execute(
+            f"SET threads = {max(1, int(os.environ.get('DUCKDB_THREADS', DEFAULT_DUCKDB_THREADS)))}"
+        )
         duck.execute("SET preserve_insertion_order = false")
         _register_existing_trial_versions(duck, db_conn)
         cursor = duck.execute(_build_terms_query(duck, source_root))
@@ -693,19 +695,23 @@ def backfill_history_terms(source_root: Path, batch_size: int = 500) -> int:
             while raw_rows := cursor.fetchmany(batch_size):
                 records = []
                 for nct_id, version, conditions, drugs in raw_rows:
-                    trial = _nested_trial({
-                        "nct_id": nct_id,
-                        "conditions": conditions,
-                        "interventions": [
-                            {"name": name, "type": "DRUG"} for name in (drugs or [])
-                        ],
-                    })
-                    records.append((
-                        nct_id,
-                        version,
-                        extract_trial_conditions(trial),
-                        extract_trial_drugs(trial),
-                    ))
+                    trial = _nested_trial(
+                        {
+                            "nct_id": nct_id,
+                            "conditions": conditions,
+                            "interventions": [
+                                {"name": name, "type": "DRUG"} for name in (drugs or [])
+                            ],
+                        }
+                    )
+                    records.append(
+                        (
+                            nct_id,
+                            version,
+                            extract_trial_conditions(trial),
+                            extract_trial_drugs(trial),
+                        )
+                    )
                 with db_conn.transaction():
                     replace_trial_terms(db_conn, records, source="reported")
                 total += len(records)
@@ -752,7 +758,6 @@ def backfill_json_terms(batch_size: int = 500) -> int:
         return total
     finally:
         db_conn.close()
-
 
 
 # JSON for an intermediate post-snapshot version may have been discarded.
@@ -932,8 +937,7 @@ def main() -> None:
         help="Existing clinical_trials_history snapshot; otherwise download from Hugging Face",
     )
     parser.add_argument(
-        "--revision", default="ea2b04c",
-        help="Pinned Hugging Face revision (default: ea2b04c)",
+        "--revision", default="ea2b04c", help="Pinned Hugging Face revision (default: ea2b04c)"
     )
     parser.add_argument("--batch-size", type=int, default=500)
     parser.add_argument(
@@ -948,23 +952,28 @@ def main() -> None:
         help="Replace historical versions through the snapshot date instead of skipping existing versions",
     )
     parser.add_argument(
-        "--backfill-terms", action="store_true",
+        "--backfill-terms",
+        action="store_true",
         help="Backfill exact reported conditions and DRUG interventions for historical versions",
     )
     parser.add_argument(
-        "--backfill-derived", action="store_true",
+        "--backfill-derived",
+        action="store_true",
         help="Unsupported: historical MeSH tables are not versioned; use --backfill-json for exact API annotations",
     )
     parser.add_argument(
-        "--backfill-json", action="store_true",
+        "--backfill-json",
+        action="store_true",
         help="Backfill reported and derived terms from retained trial JSON",
     )
     parser.add_argument(
-        "--backfill-nearest", action="store_true",
+        "--backfill-nearest",
+        action="store_true",
         help="Borrow from one version ONLY for entirely unannotated post-snapshot non-latest versions",
     )
     parser.add_argument(
-        "--history-cutoff", type=str,
+        "--history-cutoff",
+        type=str,
         help="Last date (YYYY-MM-DD) in pinned HF history; default: determine from pinned core Parquet",
     )
     args = parser.parse_args()

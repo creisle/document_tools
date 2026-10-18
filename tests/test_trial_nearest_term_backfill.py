@@ -56,7 +56,9 @@ def test_single_donor_selected_before_copying_any_groups():
     assert "target.json_data IS NULL" in sql
     assert "target.trial_version > %s" in sql
     assert "later.trial_version > target.trial_version" in sql
-    assert "NOT EXISTS (\n                  SELECT 1 FROM trial_condition AS exact_conditions" in sql
+    assert (
+        "NOT EXISTS (\n                  SELECT 1 FROM trial_condition AS exact_conditions" in sql
+    )
     assert "NOT EXISTS (\n                  SELECT 1 FROM trial_drug AS exact_drugs" in sql
     assert sql.count("AS linked_from_version") == 1
     assert "WITH donors AS (" in sql
@@ -86,7 +88,9 @@ def test_provenance_insert_and_term_copies_share_sql_statement():
     assert "FROM copied_conditions GROUP BY" in sql
     assert "FROM copied_drugs GROUP BY" in sql
     assert "LEFT JOIN counts" in sql
-    assert "FROM selected AS donor\n            LEFT JOIN counts USING (nct_id, trial_version)" in sql
+    assert (
+        "FROM selected AS donor\n            LEFT JOIN counts USING (nct_id, trial_version)" in sql
+    )
     assert "COALESCE(SUM(counts.reported_conditions), 0)" in sql
     assert "SELECT nct_id, trial_version, nct_id, linked_from_version" in sql
     assert "ON CONFLICT (nct_id, trial_version) DO UPDATE" in sql
@@ -110,9 +114,7 @@ def test_backfill_records_stats_in_database(monkeypatch):
 def test_backfill_empty_results(monkeypatch):
     db = FakeDb()
     monkeypatch.setattr(bth, "connect", lambda: db)
-    assert bth.backfill_nearest_terms("2026-09-30") == {
-        "versions_backfilled": 0, "terms_copied": 0
-    }
+    assert bth.backfill_nearest_terms("2026-09-30") == {"versions_backfilled": 0, "terms_copied": 0}
     assert db.committed and db.closed
 
 
@@ -143,9 +145,17 @@ def test_migration_and_runtime_schema_agree():
     root = SCRIPT.parents[1]
     migration = (root / "migrations" / "0007_add_trial_term_fallback.sql").read_text()
     runtime = (root / "src" / "document_tools" / "clients" / "clinical_trials.py").read_text()
-    for field in ("linked_from_nct_id", "linked_from_version", "direction", "created_at",
-                  "reported_conditions_copied", "derived_conditions_copied",
-                  "reported_drugs_copied", "derived_drugs_copied", "terms_copied"):
+    for field in (
+        "linked_from_nct_id",
+        "linked_from_version",
+        "direction",
+        "created_at",
+        "reported_conditions_copied",
+        "derived_conditions_copied",
+        "reported_drugs_copied",
+        "derived_drugs_copied",
+        "terms_copied",
+    ):
         assert field in migration and field in runtime
     assert "ON DELETE CASCADE" in migration
 
