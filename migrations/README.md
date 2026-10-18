@@ -26,6 +26,12 @@ psql --dbname="${DOCUMENT_TOOLS_DATABASE_URL:-postgresql://localhost/document_to
 
 psql --dbname="${DOCUMENT_TOOLS_DATABASE_URL:-postgresql://localhost/document_tools}" \
   --set=ON_ERROR_STOP=1 --file=migrations/0005_add_pubmed_doi_misses.sql
+
+psql --dbname="${DOCUMENT_TOOLS_DATABASE_URL:-postgresql://localhost/document_tools}" \
+  --set=ON_ERROR_STOP=1 --file=migrations/0006_add_trial_terms.sql
+
+psql --dbname="${DOCUMENT_TOOLS_DATABASE_URL:-postgresql://localhost/document_tools}" \
+  --set=ON_ERROR_STOP=1 --file=migrations/0007_add_trial_term_fallback.sql
 ```
 
 `ON_ERROR_STOP` stops execution on the first SQL error. Migration 0002 contains
@@ -40,6 +46,8 @@ running changes that remove stored data.
 | `0003_add_crossref_abstracts.sql` | Creates DOI-keyed Crossref abstract storage. |
 | `0004_index_normalized_metadata_dois.sql` | Normalizes existing metadata DOIs and adds a DOI index for direct equality lookups. |
 | `0005_add_pubmed_doi_misses.sql` | Adds per-DOI negative PubMed lookups with a check timestamp. |
+| `0006_add_trial_terms.sql` | Adds version-specific reported/derived conditions and drugs, keyed to `trial_document`. |
+| `0007_add_trial_term_fallback.sql` | Stores one donor-version provenance record for each version backfilled with inferred terms. |
 
 Migration 0005 adds an expiring cache for confirmed PubMed DOI misses. Its down
 migration removes only these negative lookup records. New databases create the
@@ -83,3 +91,5 @@ New metadata writes normalize DOIs in Python. The regex is used only during this
 one-time migration, never during lookups. Normalization preserves multiple PMIDs
 for one DOI; the index is deliberately nonunique. Its down migration removes the
 index but cannot restore original DOI casing or prefixes.
+
+| `0008_allow_empty_trial_term_fallback.sql` | Permit zero-term nearest-neighbor donors while retaining a provenance record (down migration rejects rollback while zero-term records exist). |

@@ -70,6 +70,90 @@ def test_history_snapshot_includes_id_aliases_table():
     assert "id_aliases" in bth.TABLES
 
 
+def test_term_backfill_query_limits_to_stored_versions_and_drug_interventions(monkeypatch, tmp_path):
+    class Duck:
+        pass
+
+    schemas = {
+        "core": {"nct_id", "nct_version", "last_update_post_date", "is_obsolete"},
+        "conditions": {"nct_id", "nct_version", "condition"},
+        "interventions": {"nct_id", "nct_version", "intervention_name", "intervention_type"},
+    }
+    monkeypatch.setattr(
+        bth, "_columns", lambda conn, path: next(
+            schema for table, schema in schemas.items() if f"/{table}/" in path
+        )
+    )
+    sql = bth._build_terms_query(Duck(), tmp_path)
+    assert "JOIN existing_trial_versions" in sql
+    assert "v.same_date_rank = 1" in sql
+    assert "UPPER(\"intervention_type\") = 'DRUG'" in sql
+    assert 'read_parquet' in sql
+    assert 'arm_groups' not in sql
+    assert 'locations' not in sql
+    assert 'mesh_conditions' not in sql
+    assert 'mesh_interventions' not in sql
+
+
+
+
+def test_unversioned_mesh_tables_are_not_joined_to_historical_versions():
+    # Actual pinned dataset schema lacks nct_version for both MeSH tables.
+    mesh_schema = {"nct_id", "mesh_id", "mesh_term", "is_obsolete", "obsolete_by"}
+    assert "nct_version" not in mesh_schema
+    assert "mesh_conditions" not in bth.TABLES
+    assert "mesh_interventions" not in bth.TABLES
+
+
+def test_derived_only_backfill_rejected_before_downloading(monkeypatch):
+    import sys
+
+    monkeypatch.setattr(sys, "argv", ["build_trial_history.py", "--backfill-derived"])
+    monkeypatch.setattr(
+        bth, "_prepare_source",
+        lambda *a, **kw: pytest.fail("unexpected history download"),
+    )
+    with pytest.raises(SystemExit) as error:
+        bth.main()
+    assert error.value.code == 2
+
+
+def test_backfill_reported_terms_does_not_delete_derived(monkeypatch, tmp_path):
+    class FakeDuck:
+        def execute(self, sql):
+            return self
+
+        def fetchmany(self, size):
+            if not hasattr(self, "done"):
+                self.done = True
+                return [("NCT00000001", "2026-02-01", ["Lung Cancer"], ["Cisplatin"])]
+            return []
+
+        def close(self):
+            pass
+
+    class FakeDb:
+        def transaction(self):
+            from contextlib import nullcontext
+            return nullcontext()
+
+        def close(self):
+            pass
+
+    fake_duck = FakeDuck()
+    calls = []
+    monkeypatch.setattr(bth.duckdb, "connect", lambda: fake_duck)
+    monkeypatch.setattr(bth, "connect", FakeDb)
+    monkeypatch.setattr(bth, "_register_existing_trial_versions", lambda *a: None)
+    monkeypatch.setattr(bth, "_build_terms_query", lambda *a: "SELECT ...")
+    monkeypatch.setattr(bth, "replace_trial_terms", lambda *a, **kw: calls.append((a, kw)))
+    assert bth.backfill_history_terms(tmp_path) == 1
+    assert calls[0][1] == {"source": "reported"}
+    terms = calls[0][0][1][0]
+    assert terms[2] == [{"name": "Lung Cancer", "source": "reported", "mesh_id": None}]
+    assert terms[3] == [{"name": "Cisplatin", "source": "reported", "mesh_id": None}]
+
+
 class BatchCursor:
     def __init__(self, batches):
         self.batches = iter(batches)
@@ -340,6 +424,8 @@ def test_render_historical_row_builds_markdown_document():
     assert rendered[1] == "NCT03571204"
     assert rendered[2] == "2025-01-01"
     assert "<p>" not in rendered[7]
+    assert rendered[8] == [{"name": "HIV", "source": "reported", "mesh_id": None}]
+    assert rendered[9] == []
 
 
 API_VERSION_FIXTURES = [
@@ -565,3 +651,36 @@ def test_live_historical_versions_match_api_response(nct_id, live_db):
     assert row["intervention_type"] == bth.parse_intervention_types(api_trial)
     assert row["age"] == bth.parse_trial_age(api_trial)
     assert row["sex"] == bth.parse_trial_sex(api_trial)
+
+
+def test_full_historical_query_does_not_require_unversioned_mesh_tables(monkeypatch, tmp_path):
+    schemas = {
+        "core": {"nct_id", "nct_version", "last_update_post_date", "overall_status", "brief_title"},
+        "conditions": {"nct_id", "nct_version", "condition"},
+        "interventions": {"nct_id", "nct_version", "intervention_name", "intervention_type"},
+        "locations": {"nct_id", "nct_version", "facility"},
+        "arm_groups": {"nct_id", "nct_version", "arm_group_label"},
+        "intervention_arm_links": {"nct_id", "nct_version", "intervention_name", "arm_group_label"},
+        "id_aliases": {"nct_id", "id_alias"},
+    }
+    monkeypatch.setattr(bth, "_columns", lambda conn, path: next(
+        val for key, val in schemas.items() if f"/{key}/" in path
+    ))
+    sql = bth._build_query(object(), tmp_path)
+    assert "conditions_agg" in sql
+    assert "interventions_agg" in sql
+    assert "mesh_conditions" not in sql
+    assert "mesh_interventions" not in sql
+
+
+def test_historical_backfill_downloads_only_versioned_tables(monkeypatch):
+    import sys
+
+    requested = []
+    monkeypatch.setattr(sys, "argv", ["build_trial_history.py", "--backfill-terms"])
+    monkeypatch.setattr(bth, "_prepare_source", lambda local, revision, tables: (
+        requested.append((revision, tables)) or Path("/unused")
+    ))
+    monkeypatch.setattr(bth, "backfill_history_terms", lambda *args: 10)
+    bth.main()
+    assert requested == [("ea2b04c", ("core", "conditions", "interventions"))]

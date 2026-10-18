@@ -12,11 +12,14 @@ from ..cache import setup_cached_session
 from ..config import HTTP_CACHE_FILE
 from ..db import append_df_to_sql
 from ..db import connect as db_connect
+from ..parsers.trial_terms import extract_trial_conditions, extract_trial_drugs
 from ..types import DbConnection
 
 BASE_URL = "https://clinicaltrials.gov/api/v2"
 TRIAL_TABLE_NAME = "trial_document"
 TRIAL_BIOMARKER_TABLE_NAME = "trial_biomarker"
+TRIAL_CONDITION_TABLE_NAME = "trial_condition"
+TRIAL_DRUG_TABLE_NAME = "trial_drug"
 TRIAL_LOOKUP_TABLE_NAME = "trial_lookup"
 TRIAL_ALIAS_TABLE_NAME = "trial_alias"
 TRIAL_SYNC_TABLE_NAME = "trial_sync_state"
@@ -423,6 +426,50 @@ def create_db_table(conn: DbConnection):
         f"CREATE INDEX IF NOT EXISTS idx_{TRIAL_TABLE_NAME}_overall_status "
         f"ON {TRIAL_TABLE_NAME}(overall_status)"
     )
+    for table_name in (TRIAL_CONDITION_TABLE_NAME, TRIAL_DRUG_TABLE_NAME):
+        conn.execute(f"""CREATE TABLE IF NOT EXISTS {table_name} (
+            nct_id TEXT NOT NULL,
+            trial_version DATE NOT NULL,
+            name TEXT NOT NULL,
+            source TEXT NOT NULL CHECK (source IN ('reported', 'derived')),
+            mesh_id TEXT,
+            PRIMARY KEY (nct_id, trial_version, source, name),
+            FOREIGN KEY (nct_id, trial_version)
+                REFERENCES {TRIAL_TABLE_NAME} (nct_id, trial_version) ON DELETE CASCADE
+        )""")
+        conn.execute(
+            f"CREATE INDEX IF NOT EXISTS idx_{table_name}_name ON {table_name}(name)"
+        )
+        conn.execute(
+            f"CREATE INDEX IF NOT EXISTS idx_{table_name}_mesh_id ON {table_name}(mesh_id)"
+        )
+    conn.execute(f"""CREATE TABLE IF NOT EXISTS trial_term_fallback (
+        nct_id TEXT NOT NULL,
+        trial_version DATE NOT NULL,
+        linked_from_nct_id TEXT NOT NULL,
+        linked_from_version DATE NOT NULL,
+        direction TEXT NOT NULL CHECK (direction IN ('previous', 'next')),
+        reported_conditions_copied INTEGER NOT NULL DEFAULT 0,
+        derived_conditions_copied INTEGER NOT NULL DEFAULT 0,
+        reported_drugs_copied INTEGER NOT NULL DEFAULT 0,
+        derived_drugs_copied INTEGER NOT NULL DEFAULT 0,
+        terms_copied INTEGER NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (nct_id, trial_version),
+        FOREIGN KEY (nct_id, trial_version)
+            REFERENCES {TRIAL_TABLE_NAME} (nct_id, trial_version) ON DELETE CASCADE,
+        CHECK (linked_from_nct_id = nct_id),
+        CHECK (linked_from_version <> trial_version),
+        CHECK (reported_conditions_copied >= 0 AND derived_conditions_copied >= 0
+               AND reported_drugs_copied >= 0 AND derived_drugs_copied >= 0),
+        CHECK (terms_copied >= 0 AND terms_copied =
+               reported_conditions_copied + derived_conditions_copied
+               + reported_drugs_copied + derived_drugs_copied)
+    )""")
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_trial_term_fallback_donor "
+        "ON trial_term_fallback (linked_from_nct_id, linked_from_version)"
+    )
     conn.execute(f"""CREATE TABLE IF NOT EXISTS {TRIAL_LOOKUP_TABLE_NAME} (
         nct_id TEXT PRIMARY KEY,
         last_checked_at TIMESTAMPTZ NOT NULL
@@ -535,6 +582,19 @@ def upsert_trial_aliases(db_conn: DbConnection, aliases: dict[str, str]) -> None
         f"UPDATE {TRIAL_TABLE_NAME} AS trial SET json_data = jsonb_set(trial.json_data, '{{protocolSection,identificationModule,nctId}}', to_jsonb(alias.canonical_nct_id::text), true) FROM {TRIAL_ALIAS_TABLE_NAME} AS alias WHERE alias.alias_nct_id = ANY(%s::text[]) AND trial.nct_id = alias.canonical_nct_id AND trial.json_data IS NOT NULL AND trial.json_data #>> '{{protocolSection,identificationModule,nctId}}' = alias.alias_nct_id",
         [alias_ids],
     )
+    # Preserve version-specific terms when legacy alias-keyed documents are migrated.
+    for table_name in (TRIAL_CONDITION_TABLE_NAME, TRIAL_DRUG_TABLE_NAME):
+        db_conn.execute(
+            f"""
+            INSERT INTO {table_name} (nct_id, trial_version, name, source, mesh_id)
+            SELECT alias.canonical_nct_id, term.trial_version, term.name, term.source, term.mesh_id
+            FROM {table_name} AS term
+            JOIN {TRIAL_ALIAS_TABLE_NAME} AS alias ON alias.alias_nct_id = term.nct_id
+            WHERE alias.alias_nct_id = ANY(%s::text[])
+            ON CONFLICT (nct_id, trial_version, source, name) DO NOTHING
+            """,
+            [alias_ids],
+        )
     db_conn.execute(
         f"DELETE FROM {TRIAL_TABLE_NAME} AS trial USING {TRIAL_ALIAS_TABLE_NAME} AS alias WHERE alias.alias_nct_id = ANY(%s::text[]) AND trial.nct_id = alias.alias_nct_id",
         [alias_ids],
@@ -720,6 +780,50 @@ def get_trial_documents_from_db(
     return pd.DataFrame.from_records(result)
 
 
+def replace_trial_terms(
+    db_conn: DbConnection,
+    records: list[tuple[str, str, list[dict], list[dict]]],
+    *,
+    source: str | None = None,
+) -> None:
+    """Replace a batch of version-specific terms. Caller manages the transaction.
+
+    Set source='reported' for history backfills: derived terms already stored
+    from full API records are retained. With source=None replace both sources.
+    """
+    if source not in (None, "reported", "derived"):
+        raise ValueError("source must be reported, derived, or None")
+    if not records:
+        return
+    placeholders = ", ".join("(%s, %s)" for _ in records)
+    keys = [item for nct_id, version, _, _ in records for item in (nct_id.upper(), version)]
+    # A full exact-version re-extraction supersedes an inferred donor linkage.
+    if source is None:
+        db_conn.execute(
+            f"DELETE FROM trial_term_fallback WHERE (nct_id, trial_version) IN ({placeholders})",
+            keys,
+        )
+    for table_name in (TRIAL_CONDITION_TABLE_NAME, TRIAL_DRUG_TABLE_NAME):
+        where_source = " AND source = %s" if source is not None else ""
+        db_conn.execute(
+            f"DELETE FROM {table_name} WHERE (nct_id, trial_version) IN ({placeholders})"
+            + where_source,
+            [*keys, *([source] if source else [])],
+        )
+    for table_name, index in ((TRIAL_CONDITION_TABLE_NAME, 2), (TRIAL_DRUG_TABLE_NAME, 3)):
+        with db_conn.cursor() as cur:
+            with cur.copy(
+                f"COPY {table_name} (nct_id, trial_version, name, source, mesh_id) FROM STDIN"
+            ) as copy:
+                for record in records:
+                    nct_id, version, conditions, drugs = record
+                    for term in (conditions if index == 2 else drugs):
+                        if source is None or term["source"] == source:
+                            copy.write_row(
+                                (nct_id.upper(), version, term["name"], term["source"], term["mesh_id"])
+                            )
+
+
 def batch_upsert_trial_documents(
     db_conn: DbConnection, df: pd.DataFrame, no_progress_bar: bool | None = None
 ):
@@ -743,14 +847,31 @@ def batch_upsert_trial_documents(
     insert_df["json_data"] = insert_df["json_data"].map(
         lambda value: None if value is None else Jsonb(value)
     )
-    append_df_to_sql(
-        insert_df,
-        TRIAL_TABLE_NAME,
-        db_conn,
-        conflict_columns=["nct_id", "trial_version"],
-        update_columns=["text", "overall_status", "json_data", "intervention_type", "age", "sex"],
-        no_progress_bar=no_progress_bar,
-    )
+
+    def upsert_documents() -> None:
+        append_df_to_sql(
+            insert_df,
+            TRIAL_TABLE_NAME,
+            db_conn,
+            conflict_columns=["nct_id", "trial_version"],
+            update_columns=["text", "overall_status", "json_data", "intervention_type", "age", "sex"],
+            no_progress_bar=no_progress_bar,
+        )
+
+    # Legacy callers can still upsert documents alone, without clearing terms.
+    if "conditions" not in df.columns and "drugs" not in df.columns:
+        upsert_documents()
+        return
+    if "conditions" not in df.columns or "drugs" not in df.columns:
+        raise ValueError("conditions and drugs must both be supplied")
+    records = [
+        (row.nct_id, str(row.trial_version), row.conditions, row.drugs)
+        for row in df.itertuples(index=False)
+    ]
+    with db_conn.transaction():
+        upsert_documents()
+        replace_trial_terms(db_conn, records)
+
 
 
 def load_trials_to_db(
@@ -815,6 +936,8 @@ def load_trials_to_db(
                     "intervention_type": parse_intervention_types(trial),
                     "sex": parse_trial_sex(trial),
                     "age": parse_trial_age(trial),
+                    "conditions": extract_trial_conditions(trial),
+                    "drugs": extract_trial_drugs(trial),
                 }
             )
         if rows:

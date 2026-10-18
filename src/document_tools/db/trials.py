@@ -7,6 +7,7 @@ from ..clients.clinical_trials import (
     create_db_table,
     get_trial_documents_from_db,
     load_trials_to_db,
+    replace_trial_terms,
 )
 
 __all__ = [
@@ -16,4 +17,5 @@ __all__ = [
     "create_db_table",
     "get_trial_documents_from_db",
     "load_trials_to_db",
+    "replace_trial_terms",
 ]

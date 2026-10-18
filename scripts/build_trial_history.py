@@ -32,6 +32,7 @@ import os
 import re
 import tempfile
 from collections.abc import Iterable
+from datetime import date
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -50,9 +51,11 @@ from document_tools.clients.clinical_trials import (
     parse_intervention_types,
     parse_trial_age,
     parse_trial_sex,
+    replace_trial_terms,
     set_trial_sync_date,
     upsert_trial_aliases,
 )
+from document_tools.parsers.trial_terms import extract_trial_conditions, extract_trial_drugs
 from document_tools.types import DbConnection
 
 REPO_ID = "anamnesis-data/clinical_trials_history"
@@ -124,10 +127,12 @@ def _column_expr(column: str | None, alias: str, cast: str = "VARCHAR") -> str:
     return f"{_qident(column)} AS {_qident(alias)}"
 
 
-def _prepare_source(local_dir: Path | None, revision: str | None) -> Path:
+def _prepare_source(
+    local_dir: Path | None, revision: str | None, tables: tuple[str, ...] = TABLES
+) -> Path:
     if local_dir is not None:
         return local_dir.expanduser().resolve()
-    allow_patterns = [f"{table}/*.parquet" for table in TABLES]
+    allow_patterns = [f"{table}/*.parquet" for table in tables]
     downloaded = snapshot_download(
         repo_id=REPO_ID, repo_type="dataset", revision=revision, allow_patterns=allow_patterns
     )
@@ -433,6 +438,10 @@ def _nested_trial(row: dict) -> dict:
             },
         }
     }
+    trial["derivedSection"] = {
+        "conditionBrowseModule": {"meshes": row.get("mesh_conditions") or []},
+        "interventionBrowseModule": {"meshes": row.get("mesh_interventions") or []},
+    }
     normalized = _normalize_historical_value(trial)
     assert isinstance(normalized, dict)
     return normalized
@@ -461,21 +470,27 @@ def _render_historical_row(values: tuple) -> tuple | None:
         parse_trial_age(trial),
         parse_trial_sex(trial),
         json.dumps(trial) if row.get("is_latest") else None,
+        extract_trial_conditions(trial),
+        extract_trial_drugs(trial),
     )
 
 
 def _copy_rebuilt_rows(db_conn: DbConnection, rows: Iterable[tuple | None]) -> int:
-    copied = 0
+    """COPY documents then their terms, preserving each historical version."""
+    rendered = [row for row in rows if row is not None]
     with db_conn.cursor() as cur:
         with cur.copy(
             f"COPY {TRIAL_TABLE_NAME} (text, nct_id, trial_version, overall_status, intervention_type, age, sex, json_data) FROM STDIN"
         ) as copy:
-            for row in rows:
-                if row is None:
-                    continue
-                copy.write_row(row)
-                copied += 1
-    return copied
+            for row in rendered:
+                copy.write_row(row[:8])
+    records = [
+        (row[1], row[2], row[8], row[9]) for row in rendered if len(row) > 8
+    ]
+    if records:
+        # These document versions were just replaced; there are no old terms.
+        replace_trial_terms(db_conn, records)
+    return len(rendered)
 
 
 def build_history(
@@ -554,8 +569,8 @@ def build_history(
             if rebuild_existing:
                 assert pool is not None
                 rendered = pool.map(_render_historical_row, raw_rows, chunksize=10)
-                copied = _copy_rebuilt_rows(db_conn, rendered)
-                db_conn.commit()
+                with db_conn.transaction():
+                    copied = _copy_rebuilt_rows(db_conn, rendered)
                 logging.debug("copied %s rebuilt trial versions", copied)
             else:
                 inserts = []
@@ -575,6 +590,8 @@ def build_history(
                             "intervention_type": parse_intervention_types(trial),
                             "age": parse_trial_age(trial),
                             "sex": parse_trial_sex(trial),
+                            "conditions": extract_trial_conditions(trial),
+                            "drugs": extract_trial_drugs(trial),
                         }
                     )
                 if inserts:
@@ -599,6 +616,314 @@ def build_history(
         duck.close()
 
 
+def _build_terms_query(conn: duckdb.DuckDBPyConnection, root: Path) -> str:
+    """Join versioned historical reported terms to existing database versions.
+
+    The Hugging Face mesh_conditions and mesh_interventions tables have only
+    nct_id, not nct_version. They cannot provide version-specific annotations.
+    """
+    tables = ("core", "conditions", "interventions")
+    paths = {table: _parquet_glob(root, table) for table in tables}
+    columns = {table: _columns(conn, path) for table, path in paths.items()}
+    core = columns["core"]
+    nct = _pick(core, "nct_id")
+    version = _pick(core, "nct_version")
+    posted = _pick(core, "last_update_post_date")
+    obsolete = _pick(core, "is_obsolete", required=False)
+    condition = _pick(columns["conditions"], "condition", "condition_name", "name")
+    intervention = _pick(columns["interventions"], "intervention_name", "name")
+    intervention_type = _pick(columns["interventions"], "intervention_type", "type")
+    obsolete_filter = f"AND NOT COALESCE(c.{_qident(obsolete)}, FALSE)" if obsolete else ""
+    return f"""
+        WITH versions AS (
+            SELECT UPPER(c.{_qident(nct)}) AS nct_id,
+                   c.{_qident(version)} AS nct_version,
+                   CAST(c.{_qident(posted)} AS DATE) AS trial_version,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY UPPER(c.{_qident(nct)}), CAST(c.{_qident(posted)} AS DATE)
+                       ORDER BY TRY_CAST(c.{_qident(version)} AS BIGINT) DESC NULLS LAST,
+                                c.{_qident(version)} DESC
+                   ) AS same_date_rank
+            FROM read_parquet({_sql_string(paths['core'])}) c
+            WHERE c.{_qident(posted)} IS NOT NULL {obsolete_filter}
+        ),
+        selected AS (
+            SELECT v.nct_id, v.nct_version, v.trial_version
+            FROM versions v
+            JOIN existing_trial_versions e
+              ON e.nct_id = v.nct_id AND e.trial_version = v.trial_version
+            WHERE v.same_date_rank = 1
+        ),
+        cond AS (
+            SELECT UPPER(nct_id) AS nct_id, nct_version,
+                   list(DISTINCT {_qident(condition)} ORDER BY {_qident(condition)}) AS terms
+            FROM read_parquet({_sql_string(paths['conditions'])})
+            WHERE {_qident(condition)} IS NOT NULL
+            GROUP BY 1, 2
+        ),
+        drugs AS (
+            SELECT UPPER(nct_id) AS nct_id, nct_version,
+                   list(DISTINCT {_qident(intervention)} ORDER BY {_qident(intervention)}) AS terms
+            FROM read_parquet({_sql_string(paths['interventions'])})
+            WHERE UPPER({_qident(intervention_type)}) = 'DRUG'
+              AND {_qident(intervention)} IS NOT NULL
+            GROUP BY 1, 2
+        )
+        SELECT v.nct_id, CAST(v.trial_version AS VARCHAR) AS trial_version,
+               cond.terms AS conditions, drugs.terms AS drugs
+        FROM selected v
+        LEFT JOIN cond ON cond.nct_id = v.nct_id AND cond.nct_version = v.nct_version
+        LEFT JOIN drugs ON drugs.nct_id = v.nct_id AND drugs.nct_version = v.nct_version
+        ORDER BY v.nct_id, v.trial_version
+    """
+
+
+def backfill_history_terms(source_root: Path, batch_size: int = 500) -> int:
+    """Restore exact historical reported terms without changing derived API terms."""
+    duck = duckdb.connect()
+    db_conn = connect()
+    total = 0
+    try:
+        duck.execute(f"SET memory_limit = '{os.environ.get('DUCKDB_MEMORY_LIMIT', DEFAULT_DUCKDB_MEMORY_LIMIT)}'")
+        duck.execute(f"SET threads = {max(1, int(os.environ.get('DUCKDB_THREADS', DEFAULT_DUCKDB_THREADS)))}")
+        duck.execute("SET preserve_insertion_order = false")
+        _register_existing_trial_versions(duck, db_conn)
+        cursor = duck.execute(_build_terms_query(duck, source_root))
+        with tqdm.tqdm(desc="backfilling reported trial terms", unit="version") as progress:
+            while raw_rows := cursor.fetchmany(batch_size):
+                records = []
+                for nct_id, version, conditions, drugs in raw_rows:
+                    trial = _nested_trial({
+                        "nct_id": nct_id,
+                        "conditions": conditions,
+                        "interventions": [
+                            {"name": name, "type": "DRUG"} for name in (drugs or [])
+                        ],
+                    })
+                    records.append((
+                        nct_id,
+                        version,
+                        extract_trial_conditions(trial),
+                        extract_trial_drugs(trial),
+                    ))
+                with db_conn.transaction():
+                    replace_trial_terms(db_conn, records, source="reported")
+                total += len(records)
+                progress.update(len(records))
+        return total
+    finally:
+        db_conn.close()
+        duck.close()
+
+
+def backfill_json_terms(batch_size: int = 500) -> int:
+    """Recover both term sources for stored full API JSON, without network calls."""
+    db_conn = connect()
+    total = 0
+    last_id = 0
+    try:
+        with tqdm.tqdm(desc="backfilling JSON trial terms", unit="version") as progress:
+            while True:
+                rows = db_conn.execute(
+                    f"SELECT id, nct_id, trial_version, json_data FROM {TRIAL_TABLE_NAME} "
+                    "WHERE id > %s AND json_data IS NOT NULL ORDER BY id LIMIT %s",
+                    [last_id, batch_size],
+                ).fetchall()
+                if not rows:
+                    break
+                records = []
+                for row in rows:
+                    trial = row["json_data"]
+                    if isinstance(trial, str):
+                        trial = json.loads(trial)
+                    records.append(
+                        (
+                            row["nct_id"],
+                            str(row["trial_version"]),
+                            extract_trial_conditions(trial),
+                            extract_trial_drugs(trial),
+                        )
+                    )
+                with db_conn.transaction():
+                    replace_trial_terms(db_conn, records)
+                total += len(records)
+                progress.update(len(records))
+                last_id = rows[-1]["id"]
+        return total
+    finally:
+        db_conn.close()
+
+
+
+# JSON for an intermediate post-snapshot version may have been discarded.
+# Choose one stored donor version for both conditions and drugs, and persist
+# that association transactionally in trial_term_fallback.
+
+
+def _nearest_term_copy_query() -> str:
+    """Copy terms only to entirely unannotated post-snapshot, non-latest versions.
+
+    Choose the closest stored version by date without inspecting term rows;
+    earlier wins ties. This preserves legitimately empty neighbors. Excluding
+    all historical and partly annotated target versions avoids interpreting
+    absent DRUG interventions or derived terms as gaps. Record zero-term
+    donors too, so they are not reconsidered on subsequent runs.
+    The historical cutoff is a bound parameter supplied by the caller.
+    """
+    return f"""
+        WITH donors AS (
+            SELECT target.nct_id, target.trial_version,
+                   (SELECT neighbor.trial_version
+                    FROM {TRIAL_TABLE_NAME} AS neighbor
+                    WHERE neighbor.nct_id = target.nct_id
+                      AND neighbor.trial_version <> target.trial_version
+                    ORDER BY ABS(neighbor.trial_version - target.trial_version),
+                             neighbor.trial_version ASC
+                    LIMIT 1) AS linked_from_version
+            FROM {TRIAL_TABLE_NAME} AS target
+            WHERE target.json_data IS NULL
+              AND target.trial_version > %s
+              AND EXISTS (
+                  SELECT 1 FROM {TRIAL_TABLE_NAME} AS later
+                  WHERE later.nct_id = target.nct_id
+                    AND later.trial_version > target.trial_version
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM trial_condition AS exact_conditions
+                  WHERE exact_conditions.nct_id = target.nct_id
+                    AND exact_conditions.trial_version = target.trial_version
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM trial_drug AS exact_drugs
+                  WHERE exact_drugs.nct_id = target.nct_id
+                    AND exact_drugs.trial_version = target.trial_version
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM trial_term_fallback AS inferred
+                  WHERE inferred.nct_id = target.nct_id
+                    AND inferred.trial_version = target.trial_version
+              )
+        ),
+        selected AS (
+            SELECT * FROM donors WHERE linked_from_version IS NOT NULL
+        ),
+        copied_conditions AS (
+            INSERT INTO trial_condition (nct_id, trial_version, name, source, mesh_id)
+            SELECT donor.nct_id, donor.trial_version,
+                   terms.name, terms.source, terms.mesh_id
+            FROM selected AS donor
+            JOIN trial_condition AS terms
+              ON terms.nct_id = donor.nct_id
+             AND terms.trial_version = donor.linked_from_version
+            WHERE NOT EXISTS (
+                SELECT 1 FROM trial_condition AS exact
+                WHERE exact.nct_id = donor.nct_id
+                  AND exact.trial_version = donor.trial_version
+                  AND exact.source = terms.source
+            )
+            ON CONFLICT DO NOTHING
+            RETURNING nct_id, trial_version, source
+        ),
+        copied_drugs AS (
+            INSERT INTO trial_drug (nct_id, trial_version, name, source, mesh_id)
+            SELECT donor.nct_id, donor.trial_version,
+                   terms.name, terms.source, terms.mesh_id
+            FROM selected AS donor
+            JOIN trial_drug AS terms
+              ON terms.nct_id = donor.nct_id
+             AND terms.trial_version = donor.linked_from_version
+            WHERE NOT EXISTS (
+                SELECT 1 FROM trial_drug AS exact
+                WHERE exact.nct_id = donor.nct_id
+                  AND exact.trial_version = donor.trial_version
+                  AND exact.source = terms.source
+            )
+            ON CONFLICT DO NOTHING
+            RETURNING nct_id, trial_version, source
+        ),
+        counts AS (
+            SELECT nct_id, trial_version,
+                   COUNT(*) FILTER (WHERE source = 'reported') AS reported_conditions,
+                   COUNT(*) FILTER (WHERE source = 'derived') AS derived_conditions,
+                   0::bigint AS reported_drugs, 0::bigint AS derived_drugs
+            FROM copied_conditions GROUP BY nct_id, trial_version
+            UNION ALL
+            SELECT nct_id, trial_version,
+                   0::bigint, 0::bigint,
+                   COUNT(*) FILTER (WHERE source = 'reported'),
+                   COUNT(*) FILTER (WHERE source = 'derived')
+            FROM copied_drugs GROUP BY nct_id, trial_version
+        ),
+        aggregated AS (
+            SELECT donor.nct_id, donor.trial_version, donor.linked_from_version,
+                   CASE WHEN donor.linked_from_version < donor.trial_version
+                        THEN 'previous' ELSE 'next' END AS direction,
+                   COALESCE(SUM(counts.reported_conditions), 0)::integer AS reported_conditions_copied,
+                   COALESCE(SUM(counts.derived_conditions), 0)::integer AS derived_conditions_copied,
+                   COALESCE(SUM(counts.reported_drugs), 0)::integer AS reported_drugs_copied,
+                   COALESCE(SUM(counts.derived_drugs), 0)::integer AS derived_drugs_copied
+            FROM selected AS donor
+            LEFT JOIN counts USING (nct_id, trial_version)
+            GROUP BY donor.nct_id, donor.trial_version, donor.linked_from_version
+        ), recorded AS (
+            INSERT INTO trial_term_fallback (
+                nct_id, trial_version, linked_from_nct_id, linked_from_version,
+                direction, reported_conditions_copied, derived_conditions_copied,
+                reported_drugs_copied, derived_drugs_copied, terms_copied
+            )
+            SELECT nct_id, trial_version, nct_id, linked_from_version,
+                   direction, reported_conditions_copied, derived_conditions_copied,
+                   reported_drugs_copied, derived_drugs_copied,
+                   reported_conditions_copied + derived_conditions_copied
+                   + reported_drugs_copied + derived_drugs_copied
+            FROM aggregated
+            WHERE TRUE  -- Disambiguate INSERT ... SELECT ... ON CONFLICT in PostgreSQL.
+            ON CONFLICT (nct_id, trial_version) DO UPDATE SET
+                linked_from_nct_id = EXCLUDED.linked_from_nct_id,
+                linked_from_version = EXCLUDED.linked_from_version,
+                direction = EXCLUDED.direction,
+                reported_conditions_copied = EXCLUDED.reported_conditions_copied,
+                derived_conditions_copied = EXCLUDED.derived_conditions_copied,
+                reported_drugs_copied = EXCLUDED.reported_drugs_copied,
+                derived_drugs_copied = EXCLUDED.derived_drugs_copied,
+                terms_copied = EXCLUDED.terms_copied,
+                created_at = CURRENT_TIMESTAMP
+            RETURNING terms_copied
+        )
+        SELECT COUNT(*) AS versions_backfilled,
+               COALESCE(SUM(terms_copied), 0) AS terms_copied
+        FROM recorded
+    """
+
+
+def backfill_nearest_terms(history_cutoff: str) -> dict[str, int]:
+    """Borrow and record terms for post-snapshot non-latest versions only.
+
+    One donor per target version. The copied terms and provenance row are
+    inserted together in one database transaction, without exporting a CSV.
+    """
+    history_cutoff = date.fromisoformat(history_cutoff).isoformat()
+    db_conn = connect()
+    try:
+        with db_conn.transaction():
+            row = db_conn.execute(_nearest_term_copy_query(), [history_cutoff]).fetchone()
+        return {
+            "versions_backfilled": int(row["versions_backfilled"]),
+            "terms_copied": int(row["terms_copied"]),
+        }
+    finally:
+        db_conn.close()
+
+
+def _get_history_cutoff(root: Path) -> str:
+    """Use the actual maximum posted date in the pinned historical dataset."""
+    with duckdb.connect() as duck:
+        cutoff = _source_max_date(duck, root)
+    if cutoff is None:
+        raise ValueError("historical snapshot has no posted dates")
+    return date.fromisoformat(cutoff).isoformat()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -606,7 +931,10 @@ def main() -> None:
         type=Path,
         help="Existing clinical_trials_history snapshot; otherwise download from Hugging Face",
     )
-    parser.add_argument("--revision", help="Optional Hugging Face revision/tag/commit")
+    parser.add_argument(
+        "--revision", default="ea2b04c",
+        help="Pinned Hugging Face revision (default: ea2b04c)",
+    )
     parser.add_argument("--batch-size", type=int, default=500)
     parser.add_argument(
         "--workers",
@@ -619,10 +947,61 @@ def main() -> None:
         action="store_true",
         help="Replace historical versions through the snapshot date instead of skipping existing versions",
     )
+    parser.add_argument(
+        "--backfill-terms", action="store_true",
+        help="Backfill exact reported conditions and DRUG interventions for historical versions",
+    )
+    parser.add_argument(
+        "--backfill-derived", action="store_true",
+        help="Unsupported: historical MeSH tables are not versioned; use --backfill-json for exact API annotations",
+    )
+    parser.add_argument(
+        "--backfill-json", action="store_true",
+        help="Backfill reported and derived terms from retained trial JSON",
+    )
+    parser.add_argument(
+        "--backfill-nearest", action="store_true",
+        help="Borrow from one version ONLY for entirely unannotated post-snapshot non-latest versions",
+    )
+    parser.add_argument(
+        "--history-cutoff", type=str,
+        help="Last date (YYYY-MM-DD) in pinned HF history; default: determine from pinned core Parquet",
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
-    source_root = _prepare_source(args.local_dir, args.revision)
-    build_history(source_root, args.batch_size, args.rebuild_existing, args.workers)
+    if args.backfill_derived:
+        parser.error(
+            "--backfill-derived is not supported: the pinned history's mesh_conditions "
+            "and mesh_interventions tables are keyed only by nct_id (no nct_version). "
+            "They cannot be attributed to historical versions. Use --backfill-json "
+            "for derived terms from retained version-specific API JSON."
+        )
+    if args.backfill_terms or args.backfill_json or args.backfill_nearest:
+        if args.rebuild_existing:
+            parser.error("--rebuild-existing cannot be combined with term backfill flags")
+        source_root = None
+        if args.backfill_terms:
+            source_root = _prepare_source(
+                args.local_dir, args.revision, ("core", "conditions", "interventions")
+            )
+            logging.info(
+                "backfilled %s historical versions (reported only)",
+                backfill_history_terms(source_root, args.batch_size),
+            )
+        if args.backfill_json:
+            logging.info("backfilled %s versions from JSON", backfill_json_terms(args.batch_size))
+        if args.backfill_nearest:
+            if args.history_cutoff:
+                cutoff = date.fromisoformat(args.history_cutoff).isoformat()
+            else:
+                if source_root is None:
+                    source_root = _prepare_source(args.local_dir, args.revision, ("core",))
+                cutoff = _get_history_cutoff(source_root)
+            logging.info("nearest-version cutoff (historical snapshot max): %s", cutoff)
+            logging.info("nearest-version backfill: %s", backfill_nearest_terms(cutoff))
+    else:
+        source_root = _prepare_source(args.local_dir, args.revision)
+        build_history(source_root, args.batch_size, args.rebuild_existing, args.workers)
 
 
 if __name__ == "__main__":
