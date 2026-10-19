@@ -27,6 +27,14 @@ that remove data.
 | `0010_index_trial_condition_normalization_name.sql` | Indexes original condition names for mapping reuse during ingestion | Required for trial condition normalization deployments |
 | `0011_index_trial_condition_lookup_names.sql` | Adds case-insensitive indexes on raw and normalized condition names | Existing versioned normalization deployments |
 | `0012_unversion_trial_condition_normalization.sql` | Moves deduplicated condition-to-ontology mappings to a global table and retains the versioned table as a backup | Shared normalization and faster condition searches |
+| `0013_allow_extracted_trial_conditions.sql` | Allows eligibility-text conditions to be stored with `source=extracted` | Rule-based broad candidate retrieval |
+
+## Enable eligibility-text condition extraction (`0013`)
+
+After migration 0012 has completed, run 0013 to permit `source=extracted` for
+conditions (but not drugs). Backfill existing versions with
+`scripts/backfill_extracted_trial_conditions.py`, described in
+`docs/trial_terms.md`. Do not run 0013 concurrently with the 0012 conversion.
 
 ## Upgrading normalization to shared mappings (`0012`)
 

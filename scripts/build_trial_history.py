@@ -771,7 +771,8 @@ def _nearest_term_copy_query() -> str:
     Choose the closest stored version by date without inspecting term rows;
     earlier wins ties. This preserves legitimately empty neighbors. Excluding
     all historical and partly annotated target versions avoids interpreting
-    absent DRUG interventions or derived terms as gaps. Record zero-term
+    absent DRUG interventions or derived terms as gaps. Extracted eligibility
+    terms are neither blockers nor donor terms. Record zero-term
     donors too, so they are not reconsidered on subsequent runs.
     The historical cutoff is a bound parameter supplied by the caller.
     """
@@ -797,6 +798,7 @@ def _nearest_term_copy_query() -> str:
                   SELECT 1 FROM trial_condition AS exact_conditions
                   WHERE exact_conditions.nct_id = target.nct_id
                     AND exact_conditions.trial_version = target.trial_version
+                    AND exact_conditions.source IN ('reported', 'derived')
               )
               AND NOT EXISTS (
                   SELECT 1 FROM trial_drug AS exact_drugs
@@ -820,7 +822,8 @@ def _nearest_term_copy_query() -> str:
             JOIN trial_condition AS terms
               ON terms.nct_id = donor.nct_id
              AND terms.trial_version = donor.linked_from_version
-            WHERE NOT EXISTS (
+            WHERE terms.source IN ('reported', 'derived')
+              AND NOT EXISTS (
                 SELECT 1 FROM trial_condition AS exact
                 WHERE exact.nct_id = donor.nct_id
                   AND exact.trial_version = donor.trial_version

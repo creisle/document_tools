@@ -445,11 +445,16 @@ def create_db_table(conn: DbConnection):
         f"ON {TRIAL_TABLE_NAME}(overall_status)"
     )
     for table_name in (TRIAL_CONDITION_TABLE_NAME, TRIAL_DRUG_TABLE_NAME):
+        allowed_sources = (
+            "'reported', 'derived', 'extracted'"
+            if table_name == TRIAL_CONDITION_TABLE_NAME
+            else "'reported', 'derived'"
+        )
         conn.execute(f"""CREATE TABLE IF NOT EXISTS {table_name} (
             nct_id TEXT NOT NULL,
             trial_version DATE NOT NULL,
             name TEXT NOT NULL,
-            source TEXT NOT NULL CHECK (source IN ('reported', 'derived')),
+            source TEXT NOT NULL CHECK (source IN ({allowed_sources})),
             mesh_id TEXT,
             PRIMARY KEY (nct_id, trial_version, source, name),
             FOREIGN KEY (nct_id, trial_version)
@@ -992,11 +997,11 @@ def replace_trial_terms(
 ) -> None:
     """Replace a batch of version-specific terms. Caller manages the transaction.
 
-    Set source='reported' for history backfills: derived terms already stored
-    from full API records are retained. With source=None replace both sources.
+    Set source='reported' for history backfills; derived and extracted conditions
+    are retained. With source=None replace all sources for that version.
     """
-    if source not in (None, "reported", "derived"):
-        raise ValueError("source must be reported, derived, or None")
+    if source not in (None, "reported", "derived", "extracted"):
+        raise ValueError("source must be reported, derived, extracted, or None")
     if not records:
         return
     placeholders = ", ".join("(%s, %s)" for _ in records)
@@ -1007,7 +1012,12 @@ def replace_trial_terms(
             f"DELETE FROM trial_term_fallback WHERE (nct_id, trial_version) IN ({placeholders})",
             keys,
         )
-    for table_name in (TRIAL_CONDITION_TABLE_NAME, TRIAL_DRUG_TABLE_NAME):
+    tables = (
+        (TRIAL_CONDITION_TABLE_NAME,)
+        if source == "extracted"
+        else (TRIAL_CONDITION_TABLE_NAME, TRIAL_DRUG_TABLE_NAME)
+    )
+    for table_name in tables:
         where_source = " AND source = %s" if source is not None else ""
         db_conn.execute(
             f"DELETE FROM {table_name} WHERE (nct_id, trial_version) IN ({placeholders})"
@@ -1015,6 +1025,8 @@ def replace_trial_terms(
             [*keys, *([source] if source else [])],
         )
     for table_name, index in ((TRIAL_CONDITION_TABLE_NAME, 2), (TRIAL_DRUG_TABLE_NAME, 3)):
+        if table_name not in tables:
+            continue
         with db_conn.cursor() as cur:
             with cur.copy(
                 f"COPY {table_name} (nct_id, trial_version, name, source, mesh_id) FROM STDIN"

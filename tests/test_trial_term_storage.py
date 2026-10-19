@@ -140,3 +140,105 @@ def test_batch_upsert_trial_documents_writes_terms_with_transaction(monkeypatch)
     assert inserted[0].iloc[0]["nct_id"] == "NCT00000001"
     assert conn.copies[0].rows[0][0:2] == ("NCT00000001", "2025-01-01")
     assert conn.copies[1].rows[0][2] == "Drug A"
+
+
+def test_replace_extracted_conditions_does_not_touch_drug_terms():
+    conn = ConnRecorder()
+    ct.replace_trial_terms(
+        conn,
+        [
+            (
+                "NCT00000001",
+                "2025-01-01",
+                [{"name": "Solid Tumor", "source": "extracted", "mesh_id": None}],
+                [],
+            )
+        ],
+        source="extracted",
+    )
+    assert len(conn.copies) == 1
+    assert len(conn.calls) == 1
+    assert "DELETE FROM trial_condition" in conn.calls[0][0]
+    assert "source = %s" in conn.calls[0][0]
+    assert conn.copies[0].rows == [("NCT00000001", "2025-01-01", "Solid Tumor", "extracted", None)]
+
+
+def test_new_trial_versions_store_extracted_solid_cancer_conditions(monkeypatch):
+    """New NCTs and versions extract from eligibility and mutation-qualified labels."""
+    import copy
+    import json
+    from pathlib import Path
+
+    template = json.loads(
+        (Path(__file__).parent / "data/api/clinicaltrials_NCT05919264.json").read_text()
+    )
+
+    def trial(nct_id, version):
+        record = copy.deepcopy(template)
+        protocol = record["protocolSection"]
+        protocol["identificationModule"]["nctId"] = nct_id
+        protocol["statusModule"]["lastUpdatePostDateStruct"] = {"date": version}
+        protocol["eligibilityModule"]["eligibilityCriteria"] = (
+            "Inclusion Criteria:\nHistologically confirmed ER+ and/or PR+ "
+            "advanced or metastatic solid cancer including ovarian, endometrial, "
+            "or breast cancer.\nExclusion Criteria:\nOther restrictions."
+        )
+        protocol["conditionsModule"]["conditions"] = ["Breast Cancer"]
+        if nct_id == "NCT00000002":
+            protocol["eligibilityModule"]["eligibilityCriteria"] = (
+                "Inclusion Criteria:\nAdvanced malignancy with KRAS p.G12C mutation."
+            )
+            protocol["conditionsModule"]["conditions"] = [
+                "KRAS p.G12C Mutant Advanced Solid Tumors"
+            ]
+        return record
+
+    fetched = [
+        trial("NCT00000001", "2026-10-18"),  # brand-new trial
+        trial("NCT00000002", "2026-10-18"),  # new version of an existing trial
+        trial("NCT00000003", "2026-10-17"),  # unchanged trial version
+    ]
+    stored = {("NCT00000002", "2026-10-17"), ("NCT00000003", "2026-10-17")}
+    conn = ConnRecorder()
+    inserted_documents = []
+
+    def append_documents(df, *args, **kwargs):
+        inserted_documents.extend(df.to_dict("records"))
+        stored.update(zip(df["nct_id"], df["trial_version"]))
+
+    monkeypatch.setattr(ct, "get_trials_from_api", lambda *args, **kwargs: copy.deepcopy(fetched))
+    monkeypatch.setattr(
+        ct,
+        "_stored_versions_for_ids",
+        lambda db_conn, ids: {key for key in stored if key[0] in ids},
+    )
+    monkeypatch.setattr(ct, "append_df_to_sql", append_documents)
+    monkeypatch.setattr(ct, "clear_nonlatest_trial_json", lambda *args: None)
+    monkeypatch.setattr(ct, "_mark_trials_checked", lambda *args: None)
+
+    stats = ct.load_trials_to_db(
+        conn, ["NCT00000001", "NCT00000002", "NCT00000003"], only_missing=False
+    )
+
+    assert stats == {"new_trials": 1, "new_versions": 1, "unchanged_versions": 1}
+    assert {row["nct_id"] for row in inserted_documents} == {"NCT00000001", "NCT00000002"}
+    assert conn.transaction_count == 1
+    condition_rows = [
+        row
+        for copy_result in conn.copies
+        if "COPY trial_condition " in copy_result.sql
+        for row in copy_result.rows
+    ]
+    extracted_rows = [row for row in condition_rows if row[3] == "extracted"]
+    assert extracted_rows == [
+        ("NCT00000001", "2026-10-18", "Solid Tumor", "extracted", None),
+        ("NCT00000002", "2026-10-18", "Solid Tumor", "extracted", None),
+    ]
+    assert (
+        "NCT00000002",
+        "2026-10-18",
+        "KRAS p.G12C Mutant Advanced Solid Tumors",
+        "reported",
+        None,
+    ) in condition_rows
+    assert all(row[0] != "NCT00000003" for row in condition_rows)

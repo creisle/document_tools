@@ -1,6 +1,6 @@
 # Versioned clinical-trial conditions and drugs
 
-`trial_condition` and `trial_drug` retain original term names for each `(nct_id, trial_version)` stored in `trial_document`. Both tables have `name`, `source` (`reported` / `derived`), and nullable `mesh_id` columns. They cascade-delete when a trial version is removed. Terms are replaced when that same trial version is reloaded, without affecting its other versions.
+`trial_condition` and `trial_drug` retain original term names for each `(nct_id, trial_version)` stored in `trial_document`. Both tables have `name`, `source`, and nullable `mesh_id` columns. Conditions allow `reported`, `derived`, and `extracted`; drugs allow only `reported` and `derived`. They cascade-delete when a trial version is removed. Terms are replaced when that same trial version is reloaded, without affecting its other versions.
 
 | Term | Reported source | Derived source |
 | --- | --- | --- |
@@ -153,3 +153,117 @@ Apply migrations `0007_add_trial_term_fallback.sql` and `0008_allow_empty_trial_
 Existing borrowed term rows are not automatically reconstructed as provenance;
 if a previous CSV-based fallback was run, reset the term tables and rerun the
 three phases to populate this table accurately.
+
+## Rule-extracted condition hints
+
+For initial candidate retrieval, the importer stores additional conditions as
+`source='extracted'` and `mesh_id=NULL`. The original reported and derived
+conditions are preserved. These hints are not confirmed patient eligibility.
+
+Eligibility criteria contribute:
+
+- `Solid Tumor`: `solid tumor(s)`, `solid tumour(s)`, `solid cancer(s)`,
+  `solid neoplasm(s)`, or `solid malignancy/ies`, including hyphenated forms.
+- `Malignant Neoplasm`: phrases such as `malignancy of other histology` or
+  `cancer of any histology`. This may indicate an open biomarker-restricted
+  cohort without establishing that all solid tumours are eligible.
+
+The trial's official and brief titles are also searched for explicit solid-neoplasm
+wording. For example, the title of NCT05848739 includes “Selected Advanced
+Unresectable and Metastatic Solid Tumors,” so it yields `Solid Tumor` even when
+its registered condition list and eligibility criteria omit that broad term.
+
+When inclusion/exclusion headings can be identified, only inclusion
+text is searched. When they cannot be separated, the entire eligibility text
+is treated as inclusion to favor recall. These are candidate matches, not
+confirmed inclusion or eligibility decisions. `reported` and `derived` retain
+their original meanings, and extracted matches remain separately identifiable.
+
+Apply migration `0013_allow_extracted_trial_conditions.sql` *after* `0012` has
+completed. It broadens the `trial_condition.source` constraint but leaves the
+`trial_drug` constraint and shared condition-normalization table untouched:
+
+```bash
+psql --dbname="$DOCUMENT_TOOLS_DATABASE_URL" --set=ON_ERROR_STOP=1 \
+  --file=migrations/0013_allow_extracted_trial_conditions.sql
+```
+
+Newly ingested trial versions receive extracted terms automatically. To add
+these to stored versions, run the idempotent, database-only backfill after
+applying 0013. It reads eligibility and the stored title from `trial_document.text`; it neither
+fetches API records nor modifies existing reported/derived terms. It scans the
+stored table in bounded primary-key ranges, which may take significant time
+on large historical databases:
+
+```bash
+poetry run python scripts/backfill_extracted_trial_conditions.py \
+  --nct-id NCT04273061 --dry-run
+poetry run python scripts/backfill_extracted_trial_conditions.py \
+  --nct-id NCT04273061
+poetry run python scripts/backfill_extracted_trial_conditions.py
+```
+
+If the historical backfill already completed before support for `solid cancer(s)`
+was added, run only the newly added rule instead of repeating the general backfill:
+
+```bash
+poetry run python scripts/backfill_extracted_trial_conditions.py --solid-cancer-only
+```
+
+This mode reads only candidate documents mentioning `solid cancer(s)`, checks
+the inclusion criteria, and inserts `Solid Tumor` only when that extracted term
+is missing for the trial version. It still scans stored documents in bounded
+ID ranges, so it may take time on a large database, but it does not reprocess
+the other extraction patterns.
+
+Use `--batch-size 5000` to reduce the number of rows examined per range, or
+`--dry-run` for a read-only count. The `--nct-id` option targets one trial for
+verification. The backfill inserts only positive matches with `ON CONFLICT DO
+NOTHING`; it does not infer negative evidence or remove earlier extracted
+records. Trial-version refreshes replace the term set from the original API
+eligibility text.
+
+## Biomarker-stripped reported-condition extraction
+
+A conservative additional rule removes recognized biomarker qualifiers from
+reported condition names while retaining the underlying disease. Examples:
+
+| Original reported condition | Extracted condition |
+| --- | --- |
+| `KRAS p.G12C Mutant Advanced Solid Tumors` | `Solid Tumor` |
+| `BRAF V600E-mutated melanoma` | `melanoma` |
+| `HER2-positive breast cancer` | `breast cancer` |
+| `EGFR exon 19 deletion-positive NSCLC` | `NSCLC` |
+
+The rule is independent of cancer type, but only strips recognizable mutation,
+variant, expression or fusion syntax when a specific disease remains. It does
+not infer a general cancer indication from biomarker-only conditions or generic
+phrases such as `locally advanced or metastatic malignancy with KRAS mutation`.
+The original registered condition is always retained for later eligibility
+checks.
+
+Extraction runs automatically whenever a new trial/version is ingested. No
+additional database migration is needed beyond migration `0013`. To backfill
+historical versions that have already been loaded, use the two independent,
+idempotent passes below instead of repeating the eligibility scan:
+
+```bash
+# Biomarker-stripped hints from registered condition rows (no document reads)
+poetry run python scripts/backfill_extracted_trial_conditions.py \
+  --reported-conditions-only --nct-id NCT03600883 --dry-run
+poetry run python scripts/backfill_extracted_trial_conditions.py \
+  --reported-conditions-only
+
+# Solid Tumor hints from stored trial titles (no API calls)
+poetry run python scripts/backfill_extracted_trial_conditions.py \
+  --titles-only --nct-id NCT05848739 --dry-run
+poetry run python scripts/backfill_extracted_trial_conditions.py \
+  --titles-only
+```
+
+The reported-condition pass reads distinct original names from `trial_condition`
+then inserts matching hints for their stored trial versions. The title-only pass
+uses the first Markdown heading in each stored trial document. Each pass skips
+existing `extracted` rows. Both accept `--dry-run` and `--nct-id` and preserve
+historical reported/derived terms. The original eligibility backfill need not
+be repeated when enabling these two extractors.
