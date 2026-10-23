@@ -3,12 +3,12 @@ from __future__ import annotations
 from pathlib import Path
 
 from document_tools.clients.pubmed_metadata import (
+    ESEARCH_URL,
     ESUMMARY_URL,
     _get_pubmed_metadata,
     _normalize_pubmed_metadata,
 )
 from document_tools.clients.pubmed_search import esearch_req
-from document_tools.clients.pubmed_metadata import ESEARCH_URL
 
 from .helpers import RecordedSession
 

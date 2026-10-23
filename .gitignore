@@ -14,3 +14,5 @@ nohup.out
 /*.sh
 explore_data.ipynb
 test*.ipynb
+format.sh
+/*.zip

@@ -1,0 +1,239 @@
+{
+  "header": {
+    "type": "esummary",
+    "version": "0.3"
+  },
+  "result": {
+    "uids": [
+      "10639721",
+      "1180821",
+      "133745"
+    ],
+    "10639721": {
+      "uid": "10639721",
+      "pubdate": "2023 Nov",
+      "epubdate": "2023 Nov 10",
+      "printpubdate": "",
+      "source": "Neuro Oncol",
+      "authors": [
+        {
+          "name": "Borcherding D",
+          "authtype": "Author"
+        },
+        {
+          "name": "Zhang X",
+          "authtype": "Author"
+        },
+        {
+          "name": "Zhang M",
+          "authtype": "Author"
+        },
+        {
+          "name": "Bhatia H",
+          "authtype": "Author"
+        },
+        {
+          "name": "Lyu Y",
+          "authtype": "Author"
+        },
+        {
+          "name": "He K",
+          "authtype": "Author"
+        },
+        {
+          "name": "Yang L",
+          "authtype": "Author"
+        },
+        {
+          "name": "Yang K",
+          "authtype": "Author"
+        },
+        {
+          "name": "DiBenedetto H",
+          "authtype": "Author"
+        },
+        {
+          "name": "Tsai A",
+          "authtype": "Author"
+        },
+        {
+          "name": "Huang A",
+          "authtype": "Author"
+        },
+        {
+          "name": "Maxwell J",
+          "authtype": "Author"
+        },
+        {
+          "name": "Cottrell K",
+          "authtype": "Author"
+        },
+        {
+          "name": "Briggs K",
+          "authtype": "Author"
+        },
+        {
+          "name": "Hirbe A",
+          "authtype": "Author"
+        }
+      ],
+      "title": "EXTH-63. MTA-COOPERATIVE PRMT5 INHIBITORS ARE EFFICACIOUS IN MTAP-DELETED MALIGNANT PERIPHERAL NERVE SHEATH TUMOR MODELS.",
+      "volume": "25",
+      "issue": "Suppl 5",
+      "pages": "v238",
+      "articleids": [
+        {
+          "idtype": "doi",
+          "value": "10.1093/neuonc/noad179.0916"
+        },
+        {
+          "idtype": "pmcid",
+          "value": "PMC10639721"
+        }
+      ],
+      "fulljournalname": "Neuro-Oncology",
+      "sortdate": "2023/11/10 00:00",
+      "pmclivedate": "2024/11/10"
+    },
+    "1180821": {
+      "uid": "1180821",
+      "pubdate": "2005 Jul 19",
+      "epubdate": "2005 Jul 19",
+      "printpubdate": "",
+      "source": "BMC Cancer",
+      "authors": [
+        {
+          "name": "Presta I",
+          "authtype": "Author"
+        },
+        {
+          "name": "Arturi F",
+          "authtype": "Author"
+        },
+        {
+          "name": "Ferretti E",
+          "authtype": "Author"
+        },
+        {
+          "name": "Mattei T",
+          "authtype": "Author"
+        },
+        {
+          "name": "Scarpelli D",
+          "authtype": "Author"
+        },
+        {
+          "name": "Tosi E",
+          "authtype": "Author"
+        },
+        {
+          "name": "Scipioni A",
+          "authtype": "Author"
+        },
+        {
+          "name": "Celano M",
+          "authtype": "Author"
+        },
+        {
+          "name": "Gulino A",
+          "authtype": "Author"
+        },
+        {
+          "name": "Filetti S",
+          "authtype": "Author"
+        },
+        {
+          "name": "Russo D",
+          "authtype": "Author"
+        }
+      ],
+      "title": "Recovery of NIS expression in thyroid cancer cells by overexpression of Pax8 gene.",
+      "volume": "5",
+      "issue": "",
+      "pages": "80",
+      "articleids": [
+        {
+          "idtype": "pmid",
+          "value": "16029487"
+        },
+        {
+          "idtype": "pmcid",
+          "value": "PMC1180821"
+        },
+        {
+          "idtype": "doi",
+          "value": "10.1186/1471-2407-5-80"
+        },
+        {
+          "idtype": "pii",
+          "value": "1471-2407-5-80"
+        }
+      ],
+      "fulljournalname": "BMC cancer",
+      "sortdate": "2005/07/19 00:00",
+      "pmclivedate": "2005/07/28"
+    },
+    "133745": {
+      "uid": "133745",
+      "pubdate": "2002 May",
+      "epubdate": "",
+      "printpubdate": "2002 May",
+      "source": "Mol Cell Biol",
+      "authors": [
+        {
+          "name": "Ciarallo S",
+          "authtype": "Author"
+        },
+        {
+          "name": "Subramaniam V",
+          "authtype": "Author"
+        },
+        {
+          "name": "Hung W",
+          "authtype": "Author"
+        },
+        {
+          "name": "Lee JH",
+          "authtype": "Author"
+        },
+        {
+          "name": "Kotchetkov R",
+          "authtype": "Author"
+        },
+        {
+          "name": "Sandhu C",
+          "authtype": "Author"
+        },
+        {
+          "name": "Milic A",
+          "authtype": "Author"
+        },
+        {
+          "name": "Slingerland JM",
+          "authtype": "Author"
+        }
+      ],
+      "title": "Altered p27(Kip1) phosphorylation, localization, and function in human epithelial cells resistant to transforming growth factor beta-mediated G(1) arrest.",
+      "volume": "22",
+      "issue": "9",
+      "pages": "2993-3002",
+      "articleids": [
+        {
+          "idtype": "pmid",
+          "value": "11940657"
+        },
+        {
+          "idtype": "pmcid",
+          "value": "PMC133745"
+        },
+        {
+          "idtype": "doi",
+          "value": "10.1128/MCB.22.9.2993-3002.2002"
+        }
+      ],
+      "fulljournalname": "Molecular and cellular biology",
+      "sortdate": "2002/05/01 00:00",
+      "pmclivedate": "2003/01/08"
+    }
+  }
+}

@@ -2,7 +2,6 @@
 
 import copy
 import json
-
 from pathlib import Path
 
 import pytest
@@ -12,7 +11,6 @@ from document_tools.parsers.trial_terms import (
     extract_trial_conditions,
     extract_trial_drugs,
 )
-
 
 DATA = Path(__file__).parent / "data" / "api"
 

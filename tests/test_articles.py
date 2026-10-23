@@ -1,4 +1,6 @@
 # ruff: noqa: S105, S106 -- deliberately fake token in forwarding test
+import json
+from datetime import date
 from unittest.mock import Mock
 
 import pandas as pd
@@ -441,3 +443,100 @@ def test_unified_abstract_retrieval_forwards_miss_cache_options(services):
     services["mapping"].assert_called_once_with(
         ["10.1000/a"], conn, expiry_days=2, force_refresh=True
     )
+
+
+def dated_crossref_row():
+    row = crossref_row()
+    row["json_data"] = json.dumps(
+        {
+            "published-print": {"date-parts": [[2020, 6, 1]]},
+            "published-online": {"date-parts": [[2019, 12, 31]]},
+        }
+    )
+    return row
+
+
+@pytest.mark.parametrize("requested", ["10.1000/a", "https://doi.org/10.1000/A", "doi:10.1000/a"])
+@pytest.mark.parametrize(
+    "cutoff,included", [("2019-12-30", False), ("2019-12-31", True), ("2020-01-01", True)]
+)
+def test_doi_only_crossref_cutoff_without_pmid_or_pmcid(services, requested, cutoff, included):
+    services["mapping"].return_value = {"10.1000/a": []}
+    services["crossref"].return_value = pd.DataFrame([dated_crossref_row()])
+    result = articles.get_abstracts([requested], Mock(), strict=True, cutoff_date=cutoff)
+    assert result.requested_id.tolist() == ([requested] if included else [])
+    if included:
+        assert result.iloc[0].pmid is None and result.iloc[0].pmcid is None
+        assert result.iloc[0].pubdate_search == date(2019, 12, 31)
+    services["load"].assert_not_called()
+
+
+@pytest.mark.parametrize("cutoff,included", [("2019-12-31", False), ("2020-01-01", True)])
+def test_shared_cutoff_applies_to_pubmed(services, cutoff, included):
+    services["metadata"].return_value[0]["pubdate_search"] = date(2020, 1, 1)
+    result = articles.get_abstracts(["1"], Mock(), strict=True, cutoff_date=cutoff)
+    assert result.pmid.tolist() == (["1"] if included else [])
+
+
+def test_cutoff_does_not_turn_filtered_doi_aliases_into_missing_inputs(services):
+    services["mapping"].return_value = {"10.1000/a": []}
+    services["crossref"].return_value = pd.DataFrame([dated_crossref_row()])
+    result = articles.get_abstracts(
+        ["10.1000/a", "https://doi.org/10.1000/A"], Mock(), strict=True, cutoff_date="2019-12-31"
+    )
+    assert result.requested_id.tolist() == ["10.1000/a", "https://doi.org/10.1000/A"]
+
+
+def test_shared_cutoff_requires_known_pubmed_search_date(services):
+    with pytest.raises(ValueError, match="pubdate_search"):
+        articles.get_abstracts(["1"], Mock(), cutoff_date="2020-01-01")
+
+
+@pytest.mark.parametrize("cutoff", ["2020", "2020/01/01", "2020-02-30"])
+def test_shared_invalid_cutoff_fails_before_retrieval(services, cutoff):
+    with pytest.raises(ValueError):
+        articles.get_abstracts(["10.1000/a"], Mock(), cutoff_date=cutoff)
+    services["mapping"].assert_not_called()
+    services["load"].assert_not_called()
+
+
+@pytest.mark.parametrize("cutoff,included", [("2019-12-31", False), ("2020-01-01", True)])
+def test_shared_cutoff_applies_to_pmc_only_articles(services, monkeypatch, cutoff, included):
+    row = metadata(pmid="")
+    row["pubdate_search"] = date(2020, 1, 1)
+    services["metadata"].return_value = [row]
+    monkeypatch.setattr(
+        articles.pmc, "load_documents_from_api", Mock(return_value=[{"pmcid": "PMC1"}])
+    )
+    monkeypatch.setattr(
+        articles,
+        "_pmc_abstract",
+        Mock(
+            return_value={
+                "pmcid": "PMC1",
+                "source": "pmc",
+                "text": "PMC abstract",
+                "md": "PMC abstract",
+            }
+        ),
+    )
+    result = articles.get_abstracts(["PMC1"], Mock(), strict=True, cutoff_date=cutoff)
+    assert result.pmcid.tolist() == (["PMC1"] if included else [])
+    services["crossref"].assert_not_called()
+
+
+def test_doi_only_cutoff_with_actual_crossref_retrieval_function(services, monkeypatch):
+    services["mapping"].return_value = {"10.1000/a": []}
+    monkeypatch.setattr(
+        articles, "_get_crossref_abstracts", articles.crossref_abstracts.get_abstracts
+    )
+    monkeypatch.setattr(articles.crossref_abstracts, "load_abstracts_from_api", Mock())
+    monkeypatch.setattr(
+        articles.crossref_abstracts,
+        "get_abstracts_from_db",
+        Mock(return_value=[dated_crossref_row()]),
+    )
+    result = articles.get_abstracts(["10.1000/a"], Mock(), cutoff_date="2019-12-31")
+    assert result.doi.tolist() == ["10.1000/a"]
+    assert result.iloc[0].source == "crossref"
+    assert result.iloc[0].pubdate_search == date(2019, 12, 31)

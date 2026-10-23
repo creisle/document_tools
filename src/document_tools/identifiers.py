@@ -43,13 +43,14 @@ def _fetch_metadata(
     session: "requests_cache.CachedSession",
     *,
     force_refresh: bool = False,
+    cache_results: bool = True,
 ) -> list[dict]:
     options = {"force_refresh": True} if force_refresh else {}
     raw = pubmed_metadata.get_pubmed_metadata(ids, raise_on_error=True, session=session, **options)
     rows = pubmed_metadata._normalize_pubmed_metadata(raw, strict=False).to_dict("records")
     for row in rows:
         row["doi"] = _row_doi(row)
-    if rows:
+    if rows and cache_results:
         pubmed_metadata.add_metadata_to_db(conn, rows)
     return rows
 
@@ -132,6 +133,7 @@ def dois_to_pmids(
     search_batch_size: int = 50,
     expiry_days: int = 7,
     force_refresh: bool = False,
+    cache_results: bool = True,
 ) -> dict[str, list[str]]:
     """Resolve normalized DOIs in batches, verifying every metadata match.
 
@@ -142,7 +144,8 @@ def dois_to_pmids(
     negative mappings are stored. Confirmed misses use a per-DOI
     cache with expiry_days TTL. Zero disables it; force_refresh bypasses misses
     and their HTTP cache. Positive metadata matches still take precedence.
-    Caller-supplied connections stay open.
+    Caller-supplied connections stay open. Set cache_results=False to avoid
+    persisting metadata or DOI miss-cache changes while resolving identifiers.
     """
     if (
         not isinstance(search_batch_size, int)
@@ -195,6 +198,8 @@ def dois_to_pmids(
             unique_ids = list(dict.fromkeys(ids))
             refresh = force_refresh or expiry_days == 0 or bool(expired.intersection(pending))
             options = {"force_refresh": True} if refresh else {}
+            if not cache_results:
+                options["cache_results"] = False
             metadata = _fetch_metadata(unique_ids, db_conn, session, **options)
             matches.update(_group_pmids_by_doi(metadata, pending))
             # Missing/unverifiable metadata cannot establish a negative mapping.
@@ -202,9 +207,9 @@ def dois_to_pmids(
             if set(unique_ids) <= verified_ids:
                 confirmed_empty = [doi for doi in pending if not matches[doi]]
         positives = [doi for doi in pending if matches[doi]]
-        if positives:
+        if positives and cache_results:
             delete_misses(db_conn, positives)
-        if expiry_days and confirmed_empty:
+        if expiry_days and confirmed_empty and cache_results:
             save_misses(db_conn, confirmed_empty)
         return matches
     finally:
@@ -219,11 +224,17 @@ def doi_to_pmids(
     session: "requests_cache.CachedSession | None" = None,
     expiry_days: int = 7,
     force_refresh: bool = False,
+    cache_results: bool = True,
 ) -> list[str]:
     """Resolve one DOI using the shared batched resolver."""
     normalized = normalize_doi(doi)
     return dois_to_pmids(
-        [normalized], conn, session=session, expiry_days=expiry_days, force_refresh=force_refresh
+        [normalized],
+        conn,
+        session=session,
+        expiry_days=expiry_days,
+        force_refresh=force_refresh,
+        cache_results=cache_results,
     )[normalized]
 
 

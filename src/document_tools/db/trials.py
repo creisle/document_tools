@@ -6,9 +6,9 @@ from ..clients.clinical_trials import (
     connect,
     create_db_table,
     get_trial_documents_from_db,
-    search_trials,
     load_trials_to_db,
     replace_trial_terms,
+    search_trials,
 )
 
 __all__ = [

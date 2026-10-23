@@ -32,8 +32,8 @@ import os
 import re
 import tempfile
 from collections.abc import Iterable
-from datetime import date
 from concurrent.futures import ProcessPoolExecutor
+from datetime import date
 from pathlib import Path
 
 import duckdb

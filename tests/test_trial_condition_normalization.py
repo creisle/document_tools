@@ -5,11 +5,10 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
-
 from scripts.load_trial_condition_normalizations import (
     export_conditions,
-    parse_mappings,
     import_mappings,
+    parse_mappings,
 )
 
 FIELDS = ["name", "ontology", "term_id", "term_name", "score"]

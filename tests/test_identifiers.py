@@ -465,3 +465,47 @@ def test_unverifiable_metadata_is_not_cached_as_miss(monkeypatch, metadata):
 def test_negative_cache_expiry_validation(days):
     with pytest.raises(ValueError, match="expiry_days"):
         identifiers.dois_to_pmids([], expiry_days=days)
+
+
+def test_doi_resolution_can_avoid_persisting_candidate_metadata(monkeypatch):
+    conn = connection()
+    session = Mock()
+    session.get.return_value = search_response(["123"])
+    raw = [
+        {
+            "uid": "123",
+            "pubtype": ["Journal Article"],
+            "source": "Journal",
+            "title": "Title",
+            "pubdate": "2020",
+            "articleids": [
+                {"idtype": "pubmed", "value": "123"},
+                {"idtype": "doi", "value": "10.1000/abc"},
+            ],
+        }
+    ]
+    monkeypatch.setattr(pubmed_metadata, "get_pubmed_metadata", Mock(return_value=raw))
+    save = Mock()
+    monkeypatch.setattr(pubmed_metadata, "add_metadata_to_db", save)
+    assert identifiers.doi_to_pmids(
+        "10.1000/abc", conn, session=session, force_refresh=True, cache_results=False
+    ) == ["123"]
+    save.assert_not_called()
+    identifiers.save_misses.assert_not_called()
+    identifiers.delete_misses.assert_not_called()
+    conn.commit.assert_not_called()
+    conn.close.assert_not_called()
+
+
+def test_nonpersisting_doi_miss_does_not_write_negative_cache():
+    conn = connection()
+    session = Mock()
+    session.get.return_value = search_response()
+    assert (
+        identifiers.doi_to_pmids(
+            "10.1000/abc", conn, session=session, force_refresh=True, cache_results=False
+        )
+        == []
+    )
+    identifiers.save_misses.assert_not_called()
+    identifiers.delete_misses.assert_not_called()

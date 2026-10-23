@@ -1,0 +1,3979 @@
+{
+  "retrieved_on": "2026-10-22",
+  "summaries": [
+    {
+      "uid": "34345714",
+      "pubdate": "2020",
+      "epubdate": "2026 Oct 15",
+      "source": "Wellcome Open Res",
+      "authors": [
+        {
+          "name": "Pan-Ngum W",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Poomchaichote T",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Peerawaranun P",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Kulpijit N",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Osterrieder A",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Waithira N",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Mukaka M",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Naemiratch B",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Chanviriyavuth R",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Asarath SA",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Ruangkajorn S",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Kannika N",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Cheah PY",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Cheah PY",
+      "title": "Perspectives on public health interventions in the management of the COVID-19 pandemic in Thailand.",
+      "sorttitle": "perspectives on public health interventions in the management of the covid 19 pandemic in thailand",
+      "volume": "5",
+      "issue": "",
+      "pages": "245",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "101696457",
+      "issn": "2398-502X",
+      "essn": "",
+      "pubtype": [
+        "Journal Article"
+      ],
+      "recordstatus": "PubMed",
+      "pubstatus": "258",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "34345714"
+        },
+        {
+          "idtype": "pmc",
+          "idtypen": 8,
+          "value": "PMC8283548"
+        },
+        {
+          "idtype": "pmcid",
+          "idtypen": 5,
+          "value": "pmc-id: PMC8283548;"
+        },
+        {
+          "idtype": "doi",
+          "idtypen": 3,
+          "value": "10.12688/wellcomeopenres.16293.4"
+        },
+        {
+          "idtype": "version",
+          "idtypen": 8,
+          "value": "4"
+        },
+        {
+          "idtype": "version-id",
+          "idtypen": 8,
+          "value": "4"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "accepted",
+          "date": "2026/10/09 00:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "2026/10/18 11:30"
+        },
+        {
+          "pubstatus": "pubmed",
+          "date": "2026/10/18 11:29"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "2026/10/18 05:14"
+        },
+        {
+          "pubstatus": "version",
+          "date": "2026/10/15 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [
+        "Has Abstract"
+      ],
+      "pmcrefcount": "",
+      "fulljournalname": "Wellcome open research",
+      "elocationid": "doi: 10.12688/wellcomeopenres.16293.4",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "2026/10/15 00:00",
+      "sortfirstauthor": "Pan-Ngum W",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "41970966",
+      "pubdate": "2020",
+      "epubdate": "2026 Mar 12",
+      "source": "Wellcome Open Res",
+      "authors": [
+        {
+          "name": "Taylor CM",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Golding J",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Kordas K",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Kordas K",
+      "title": "Prenatal lead exposure: associations with growth and anthropometry in early childhood in a UK observational birth cohort study.",
+      "sorttitle": "prenatal lead exposure associations with growth and anthropometry in early childhood in a uk observational birth cohort study",
+      "volume": "5",
+      "issue": "",
+      "pages": "235",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "101696457",
+      "issn": "2398-502X",
+      "essn": "2398-502X",
+      "pubtype": [
+        "Journal Article"
+      ],
+      "recordstatus": "PubMed",
+      "pubstatus": "258",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "41970966"
+        },
+        {
+          "idtype": "pmc",
+          "idtypen": 8,
+          "value": "PMC13062770"
+        },
+        {
+          "idtype": "pmcid",
+          "idtypen": 5,
+          "value": "pmc-id: PMC13062770;"
+        },
+        {
+          "idtype": "doi",
+          "idtypen": 3,
+          "value": "10.12688/wellcomeopenres.16338.3"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "accepted",
+          "date": "2026/02/25 00:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "2026/04/13 18:18"
+        },
+        {
+          "pubstatus": "pubmed",
+          "date": "2026/04/13 18:17"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "2026/04/13 06:37"
+        },
+        {
+          "pubstatus": "pmc-release",
+          "date": "2026/03/12 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [
+        "Has Abstract"
+      ],
+      "pmcrefcount": 42,
+      "fulljournalname": "Wellcome open research",
+      "elocationid": "doi: 10.12688/wellcomeopenres.16338.3",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "2026/03/12 00:00",
+      "sortfirstauthor": "Taylor CM",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "39931522",
+      "pubdate": "2020",
+      "epubdate": "2024 Dec 16",
+      "source": "Wellcome Open Res",
+      "authors": [
+        {
+          "name": "OpenSAFELY Collaborative",
+          "authtype": "CollectiveName",
+          "clusterid": ""
+        },
+        {
+          "name": "Williamson EJ",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Tazare J",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Bhaskaran K",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Walker AJ",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "McDonald HI",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Tomlinson LA",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Bacon S",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Bates C",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Curtis HJ",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Forbes H",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Minassian C",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Morton CE",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Nightingale E",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Mehrkar A",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Evans D",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Nicholson BD",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Leon D",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Inglesby P",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "MacKenna B",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Cockburn J",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Davies NG",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Hulme WJ",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Morley J",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Douglas IJ",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Rentsch CT",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Mathur R",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Wong A",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Schultze A",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Croker R",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Parry J",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Hester F",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Harper S",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Perera R",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Grieve R",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Harrison D",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Steyerberg E",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Eggo RM",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Diaz-Ordaz K",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Keogh R",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Evans SJW",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Smeeth L",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Goldacre B",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Goldacre B",
+      "title": "Study protocol: Comparison of different risk prediction modelling approaches for COVID-19 related death using the OpenSAFELY platform.",
+      "sorttitle": "study protocol comparison of different risk prediction modelling approaches for covid 19 related death using the opensafely platform",
+      "volume": "5",
+      "issue": "",
+      "pages": "243",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "101696457",
+      "issn": "2398-502X",
+      "essn": "2398-502X",
+      "pubtype": [
+        "Journal Article"
+      ],
+      "recordstatus": "PubMed",
+      "pubstatus": "258",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "39931522"
+        },
+        {
+          "idtype": "pmc",
+          "idtypen": 8,
+          "value": "PMC11809169"
+        },
+        {
+          "idtype": "pmcid",
+          "idtypen": 5,
+          "value": "pmc-id: PMC11809169;"
+        },
+        {
+          "idtype": "doi",
+          "idtypen": 3,
+          "value": "10.12688/wellcomeopenres.16353.2"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "accepted",
+          "date": "2024/12/12 00:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "2025/02/11 06:22"
+        },
+        {
+          "pubstatus": "pubmed",
+          "date": "2025/02/11 06:21"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "2025/02/11 04:21"
+        },
+        {
+          "pubstatus": "pmc-release",
+          "date": "2024/12/16 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [
+        "Has Abstract"
+      ],
+      "pmcrefcount": 27,
+      "fulljournalname": "Wellcome open research",
+      "elocationid": "doi: 10.12688/wellcomeopenres.16353.2",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "2024/12/16 00:00",
+      "sortfirstauthor": "Williamson EJ",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "39022320",
+      "pubdate": "2020 Dec",
+      "epubdate": "2020 Dec 1",
+      "source": "J Food Allergy",
+      "authors": [
+        {
+          "name": "Knox S",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Bjelac J",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Liu W",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Schroer B",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Schroer B",
+      "title": "Use of emergency backup resources during open food challenges at a pediatric tertiary care center.",
+      "sorttitle": "use of emergency backup resources during open food challenges at a pediatric tertiary care center",
+      "volume": "2",
+      "issue": "2",
+      "pages": "152-160",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "9918505286006676",
+      "issn": "2689-0267",
+      "essn": "2689-0275",
+      "pubtype": [
+        "Journal Article"
+      ],
+      "recordstatus": "PubMed",
+      "pubstatus": "258",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "39022320"
+        },
+        {
+          "idtype": "pmc",
+          "idtypen": 8,
+          "value": "PMC11250617"
+        },
+        {
+          "idtype": "pmcid",
+          "idtypen": 5,
+          "value": "pmc-id: PMC11250617;"
+        },
+        {
+          "idtype": "doi",
+          "idtypen": 3,
+          "value": "10.2500/jfa.2020.2.200015"
+        },
+        {
+          "idtype": "pii",
+          "idtypen": 4,
+          "value": "jfa.2020.2.200015"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "pubmed",
+          "date": "2024/07/18 06:42"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "2024/07/18 06:43"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "2024/07/18 04:47"
+        },
+        {
+          "pubstatus": "pmc-release",
+          "date": "2020/12/01 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [
+        "Has Abstract"
+      ],
+      "pmcrefcount": 23,
+      "fulljournalname": "Journal of food allergy",
+      "elocationid": "doi: 10.2500/jfa.2020.2.200015",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "2020/12/01 00:00",
+      "sortfirstauthor": "Knox S",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "39022160",
+      "pubdate": "2020 Sep",
+      "epubdate": "2020 Sep 1",
+      "source": "J Food Allergy",
+      "authors": [
+        {
+          "name": "Shreffler WG",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Shreffler WG",
+      "title": "Pathophysiology of immunoglobulin E-mediated food allergy.",
+      "sorttitle": "pathophysiology of immunoglobulin e mediated food allergy",
+      "volume": "2",
+      "issue": "1",
+      "pages": "7-10",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "9918505286006676",
+      "issn": "2689-0267",
+      "essn": "2689-0275",
+      "pubtype": [
+        "Journal Article"
+      ],
+      "recordstatus": "PubMed",
+      "pubstatus": "258",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "39022160"
+        },
+        {
+          "idtype": "pmc",
+          "idtypen": 8,
+          "value": "PMC11250434"
+        },
+        {
+          "idtype": "pmcid",
+          "idtypen": 5,
+          "value": "pmc-id: PMC11250434;"
+        },
+        {
+          "idtype": "doi",
+          "idtypen": 3,
+          "value": "10.2500/jfa.2020.2.200024"
+        },
+        {
+          "idtype": "pii",
+          "idtypen": 4,
+          "value": "jfa.2020.2.200024"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "pubmed",
+          "date": "2024/07/18 06:43"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "2024/07/18 06:44"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "2024/07/18 04:45"
+        },
+        {
+          "pubstatus": "pmc-release",
+          "date": "2020/09/01 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [
+        "Has Abstract"
+      ],
+      "pmcrefcount": 18,
+      "fulljournalname": "Journal of food allergy",
+      "elocationid": "doi: 10.2500/jfa.2020.2.200024",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "2020/09/01 00:00",
+      "sortfirstauthor": "Shreffler WG",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "38046458",
+      "pubdate": "2020 Mar",
+      "epubdate": "2023 Oct 18",
+      "source": "Crit Care Resusc",
+      "authors": [],
+      "lastauthor": "",
+      "title": "Erratum.",
+      "sorttitle": "erratum",
+      "volume": "22",
+      "issue": "2",
+      "pages": "174",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "100888170",
+      "issn": "1441-2772",
+      "essn": "2652-9335",
+      "pubtype": [
+        "Published Erratum"
+      ],
+      "recordstatus": "PubMed",
+      "pubstatus": "258",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "38046458"
+        },
+        {
+          "idtype": "pmc",
+          "idtypen": 8,
+          "value": "PMC10692485"
+        },
+        {
+          "idtype": "pmcid",
+          "idtypen": 5,
+          "value": "pmc-id: PMC10692485;"
+        },
+        {
+          "idtype": "doi",
+          "idtypen": 3,
+          "value": "10.51893/2020.2.err2"
+        },
+        {
+          "idtype": "pii",
+          "idtypen": 4,
+          "value": "S1441-2772(23)00341-1"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "medline",
+          "date": "2023/12/04 06:43"
+        },
+        {
+          "pubstatus": "pubmed",
+          "date": "2023/12/04 06:42"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "2023/12/04 04:59"
+        },
+        {
+          "pubstatus": "pmc-release",
+          "date": "2020/03/01 00:00"
+        }
+      ],
+      "references": [
+        {
+          "refsource": "doi: 10.1016/S1441-2772(23)00548-3",
+          "reftype": "Erratum for",
+          "pmid": "",
+          "note": ""
+        }
+      ],
+      "attributes": [
+        "Has Abstract"
+      ],
+      "pmcrefcount": "",
+      "fulljournalname": "Critical care and resuscitation : journal of the Australasian Academy of Critical Care Medicine",
+      "elocationid": "doi: 10.51893/2020.2.err2",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "2023/10/18 00:00",
+      "sortfirstauthor": "",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "32489521",
+      "pubdate": "2020 Apr-Jun",
+      "epubdate": "2017 Dec 19",
+      "source": "IEEE Trans Affect Comput",
+      "authors": [
+        {
+          "name": "Taylor S",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Jaques N",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Nosakhare E",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Sano A",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Picard R",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Picard R",
+      "title": "Personalized Multitask Learning for Predicting Tomorrow's Mood, Stress, and Health.",
+      "sorttitle": "personalized multitask learning for predicting tomorrow s mood stress and health",
+      "volume": "11",
+      "issue": "2",
+      "pages": "200-213",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "101635097",
+      "issn": "1949-3045",
+      "essn": "1949-3045",
+      "pubtype": [
+        "Journal Article"
+      ],
+      "recordstatus": "PubMed",
+      "pubstatus": "256",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "32489521"
+        },
+        {
+          "idtype": "mid",
+          "idtypen": 8,
+          "value": "NIHMS947954"
+        },
+        {
+          "idtype": "pmc",
+          "idtypen": 8,
+          "value": "PMC7266106"
+        },
+        {
+          "idtype": "pmcid",
+          "idtypen": 5,
+          "value": "pmc-id: PMC7266106;manuscript-id: NIHMS947954;"
+        },
+        {
+          "idtype": "doi",
+          "idtypen": 3,
+          "value": "10.1109/TAFFC.2017.2784832"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "entrez",
+          "date": "2020/06/04 06:00"
+        },
+        {
+          "pubstatus": "pubmed",
+          "date": "2020/06/04 06:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "2020/06/04 06:01"
+        },
+        {
+          "pubstatus": "pmc-release",
+          "date": "2021/04/01 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [
+        "Has Abstract"
+      ],
+      "pmcrefcount": 44,
+      "fulljournalname": "IEEE transactions on affective computing",
+      "elocationid": "doi: 10.1109/TAFFC.2017.2784832",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "2020/04/01 00:00",
+      "sortfirstauthor": "Taylor S",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "32081210",
+      "pubdate": "2020 Jan-Mar",
+      "epubdate": "2017 Dec 10",
+      "source": "Rev Colomb Psiquiatr (Engl Ed)",
+      "authors": [
+        {
+          "name": "Zapata Barco AM",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Restrepo-Mart\u00ednez M",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Restrepo D",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Restrepo D",
+      "title": "Depression in People with Epilepsy. What is the Connection?",
+      "sorttitle": "depression in people with epilepsy what is the connection",
+      "volume": "49",
+      "issue": "1",
+      "pages": "53-61",
+      "lang": [
+        "eng",
+        "spa"
+      ],
+      "nlmuniqueid": "101778593",
+      "issn": "",
+      "essn": "2530-3120",
+      "pubtype": [
+        "Journal Article",
+        "Review"
+      ],
+      "recordstatus": "PubMed - indexed for MEDLINE",
+      "pubstatus": "256",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "32081210"
+        },
+        {
+          "idtype": "doi",
+          "idtypen": 3,
+          "value": "10.1016/j.rcp.2017.10.004"
+        },
+        {
+          "idtype": "pii",
+          "idtypen": 4,
+          "value": "S0034-7450(17)30139-7"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "received",
+          "date": "2017/05/10 00:00"
+        },
+        {
+          "pubstatus": "revised",
+          "date": "2017/08/25 00:00"
+        },
+        {
+          "pubstatus": "accepted",
+          "date": "2017/10/22 00:00"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "2020/02/22 06:00"
+        },
+        {
+          "pubstatus": "pubmed",
+          "date": "2020/02/23 06:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "2020/12/15 06:00"
+        }
+      ],
+      "references": [],
+      "attributes": [
+        "Has Abstract"
+      ],
+      "pmcrefcount": "",
+      "fulljournalname": "Revista Colombiana de psiquiatria",
+      "elocationid": "doi: 10.1016/j.rcp.2017.10.004",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "2020/01/01 00:00",
+      "sortfirstauthor": "Zapata Barco AM",
+      "vernaculartitle": "Depresi\u00f3n en personas con epilepsia. \u00bfCu\u00e1l es la conexi\u00f3n?"
+    },
+    {
+      "uid": "6781820",
+      "pubdate": "1980 Jul",
+      "epubdate": "",
+      "source": "Curr Probl Cardiol",
+      "authors": [
+        {
+          "name": "Fontaine G",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Marcus FI",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Marcus FI",
+      "title": "Current status of pacemaker therapy of arrhythmias.",
+      "sorttitle": "current status of pacemaker therapy of arrhythmias",
+      "volume": "5",
+      "issue": "4",
+      "pages": "1-45",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "7701802",
+      "issn": "0146-2806",
+      "essn": "",
+      "pubtype": [
+        "Journal Article",
+        "Review"
+      ],
+      "recordstatus": "PubMed - indexed for MEDLINE",
+      "pubstatus": "4",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "6781820"
+        },
+        {
+          "idtype": "doi",
+          "idtypen": 3,
+          "value": "10.1016/0146-2806(80)90012-2"
+        },
+        {
+          "idtype": "pii",
+          "idtypen": 4,
+          "value": "0146-2806(80)90012-2"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "pubmed",
+          "date": "1981/07/01 00:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "1981/07/01 00:01"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "1981/07/01 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [],
+      "pmcrefcount": "",
+      "fulljournalname": "Current problems in cardiology",
+      "elocationid": "",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "1980/07/01 00:00",
+      "sortfirstauthor": "Fontaine G",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "10318525",
+      "pubdate": "1980 Fall",
+      "epubdate": "",
+      "source": "J Natl Assoc Hosp Dev",
+      "authors": [],
+      "lastauthor": "",
+      "title": "A glossary of fund raising, legal, legislative and health related terms commonly used in the field of hospital development.",
+      "sorttitle": "glossary of fund raising legal legislative and health related terms commonly used in the field of hospital development",
+      "volume": "",
+      "issue": "",
+      "pages": "12p",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "7511919",
+      "issn": "0196-4933",
+      "essn": "",
+      "pubtype": [
+        "Journal Article"
+      ],
+      "recordstatus": "PubMed - indexed for MEDLINE",
+      "pubstatus": "4",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "10318525"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "pubmed",
+          "date": "1981/03/07 00:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "1981/03/07 00:01"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "1981/03/07 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [],
+      "pmcrefcount": "",
+      "fulljournalname": "Journal (National Association for Hospital Development (U.S.))",
+      "elocationid": "",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "1980/10/01 00:00",
+      "sortfirstauthor": "",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "10317146",
+      "pubdate": "1980 Autumn",
+      "epubdate": "",
+      "source": "Health Law Can",
+      "authors": [
+        {
+          "name": "Ferguson DS",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Ferguson DS",
+      "title": "Informed consent: what the law requires.",
+      "sorttitle": "informed consent what the law requires",
+      "volume": "1",
+      "issue": "3",
+      "pages": "56-7, 63",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "8101300",
+      "issn": "0226-8841",
+      "essn": "",
+      "pubtype": [
+        "Journal Article"
+      ],
+      "recordstatus": "PubMed - indexed for MEDLINE",
+      "pubstatus": "4",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "10317146"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "pubmed",
+          "date": "1981/03/07 00:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "1981/03/07 00:01"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "1981/03/07 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [],
+      "pmcrefcount": "",
+      "fulljournalname": "Health law in Canada",
+      "elocationid": "",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "1980/10/01 00:00",
+      "sortfirstauthor": "Ferguson DS",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "10324124",
+      "pubdate": "1980 Summer",
+      "epubdate": "",
+      "source": "Volunt Leader",
+      "authors": [
+        {
+          "name": "Redner P",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Redner P",
+      "title": "Volunteering gives these kids a second chance.",
+      "sorttitle": "volunteering gives these kids a second chance",
+      "volume": "21",
+      "issue": "2",
+      "pages": "4-5, 12",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "0253612",
+      "issn": "0005-1861",
+      "essn": "",
+      "pubtype": [
+        "Journal Article"
+      ],
+      "recordstatus": "PubMed - indexed for MEDLINE",
+      "pubstatus": "4",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "10324124"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "pubmed",
+          "date": "1981/02/05 00:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "1981/02/05 00:01"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "1981/02/05 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [],
+      "pmcrefcount": "",
+      "fulljournalname": "The Volunteer leader",
+      "elocationid": "",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "1980/07/01 00:00",
+      "sortfirstauthor": "Redner P",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "41884519",
+      "pubdate": "2017",
+      "epubdate": "2026 Mar 10",
+      "source": "Wellcome Open Res",
+      "authors": [
+        {
+          "name": "Gebresilase TT",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Deresse Z",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Tsegay G",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Tessema TS",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Aseffa A",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Davey G",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Newport M",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Tekola-Ayele F",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Addissie A",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Addissie A",
+      "title": "Rapid Ethical Appraisal: A tool to design a contextualized consent process for a genetic study of podoconiosis in Ethiopia.",
+      "sorttitle": "rapid ethical appraisal a tool to design a contextualized consent process for a genetic study of podoconiosis in ethiopia",
+      "volume": "2",
+      "issue": "",
+      "pages": "99",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "101696457",
+      "issn": "2398-502X",
+      "essn": "2398-502X",
+      "pubtype": [
+        "Journal Article"
+      ],
+      "recordstatus": "PubMed",
+      "pubstatus": "258",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "41884519"
+        },
+        {
+          "idtype": "pmc",
+          "idtypen": 8,
+          "value": "PMC13010092"
+        },
+        {
+          "idtype": "pmcid",
+          "idtypen": 5,
+          "value": "pmc-id: PMC13010092;"
+        },
+        {
+          "idtype": "doi",
+          "idtypen": 3,
+          "value": "10.12688/wellcomeopenres.12613.2"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "accepted",
+          "date": "2026/02/20 00:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "2026/03/26 07:09"
+        },
+        {
+          "pubstatus": "pubmed",
+          "date": "2026/03/26 07:08"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "2026/03/26 05:05"
+        },
+        {
+          "pubstatus": "pmc-release",
+          "date": "2026/03/10 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [
+        "Has Abstract"
+      ],
+      "pmcrefcount": 38,
+      "fulljournalname": "Wellcome open research",
+      "elocationid": "doi: 10.12688/wellcomeopenres.12613.2",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "2026/03/10 00:00",
+      "sortfirstauthor": "Gebresilase TT",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "34541330",
+      "pubdate": "2017",
+      "epubdate": "2021 Sep 14",
+      "source": "Wellcome Open Res",
+      "authors": [
+        {
+          "name": "Sundarraj J",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Taylor GCA",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "von Kriegsheim A",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Pradeepa MM",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Pradeepa MM",
+      "title": "H3K36me3 and PSIP1/LEDGF associate with several DNA repair proteins, suggesting their role in efficient DNA repair at actively transcribing loci.",
+      "sorttitle": "h3k36me3 and psip1 ledgf associate with several dna repair proteins suggesting their role in efficient dna repair at actively transcribing loci",
+      "volume": "2",
+      "issue": "",
+      "pages": "83",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "101696457",
+      "issn": "2398-502X",
+      "essn": "2398-502X",
+      "pubtype": [
+        "Journal Article"
+      ],
+      "recordstatus": "PubMed",
+      "pubstatus": "258",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "34541330"
+        },
+        {
+          "idtype": "pmc",
+          "idtypen": 8,
+          "value": "PMC8422350"
+        },
+        {
+          "idtype": "pmcid",
+          "idtypen": 5,
+          "value": "pmc-id: PMC8422350;"
+        },
+        {
+          "idtype": "doi",
+          "idtypen": 3,
+          "value": "10.12688/wellcomeopenres.11589.4"
+        },
+        {
+          "idtype": "version",
+          "idtypen": 8,
+          "value": "4"
+        },
+        {
+          "idtype": "version-id",
+          "idtypen": 8,
+          "value": "4"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "accepted",
+          "date": "2021/09/07 00:00"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "2021/09/21 06:34"
+        },
+        {
+          "pubstatus": "pubmed",
+          "date": "2021/09/22 06:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "2021/09/22 06:01"
+        },
+        {
+          "pubstatus": "pmc-release",
+          "date": "2021/09/14 00:00"
+        },
+        {
+          "pubstatus": "version",
+          "date": "2021/09/14 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [
+        "Has Abstract"
+      ],
+      "pmcrefcount": 57,
+      "fulljournalname": "Wellcome open research",
+      "elocationid": "doi: 10.12688/wellcomeopenres.11589.4",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "2021/09/14 00:00",
+      "sortfirstauthor": "Sundarraj J",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "33403328",
+      "pubdate": "2017",
+      "epubdate": "2020 Jun 11",
+      "source": "Eur Endod J",
+      "authors": [
+        {
+          "name": "Schropp L",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Kirkevang LL",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Kirkevang LL",
+      "title": "Accuracy and Reliability of Intraoral Radiographs in Determining the Cleanliness of Root Canals after Endodontic Retreatment.",
+      "sorttitle": "accuracy and reliability of intraoral radiographs in determining the cleanliness of root canals after endodontic retreatment",
+      "volume": "2",
+      "issue": "1",
+      "pages": "1-5",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "101717480",
+      "issn": "",
+      "essn": "2548-0839",
+      "pubtype": [
+        "Journal Article"
+      ],
+      "recordstatus": "PubMed",
+      "pubstatus": "258",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "33403328"
+        },
+        {
+          "idtype": "pmc",
+          "idtypen": 8,
+          "value": "PMC7757945"
+        },
+        {
+          "idtype": "pmcid",
+          "idtypen": 5,
+          "value": "pmc-id: PMC7757945;"
+        },
+        {
+          "idtype": "doi",
+          "idtypen": 3,
+          "value": "10.14744/eej.2017.17014"
+        },
+        {
+          "idtype": "pii",
+          "idtypen": 4,
+          "value": "EEJ-2-20"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "received",
+          "date": "2017/02/22 00:00"
+        },
+        {
+          "pubstatus": "revised",
+          "date": "2017/04/05 00:00"
+        },
+        {
+          "pubstatus": "revised",
+          "date": "2017/05/09 00:00"
+        },
+        {
+          "pubstatus": "accepted",
+          "date": "2017/05/30 00:00"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "2021/01/06 05:54"
+        },
+        {
+          "pubstatus": "pubmed",
+          "date": "2021/01/07 06:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "2021/01/07 06:01"
+        },
+        {
+          "pubstatus": "pmc-release",
+          "date": "2020/06/11 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [
+        "Has Abstract"
+      ],
+      "pmcrefcount": 18,
+      "fulljournalname": "European endodontic journal",
+      "elocationid": "doi: 10.14744/eej.2017.17014",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "2020/06/11 00:00",
+      "sortfirstauthor": "Schropp L",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "34619793",
+      "pubdate": "2017 Nov",
+      "epubdate": "2021 Oct 7",
+      "source": "Homeopathy",
+      "authors": [
+        {
+          "name": "Khuda-Bukhsh AR",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Mondal J",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Shah R",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Shah R",
+      "title": "Erratum: Therapeutic Potential of HIV Nosode 30c as Evaluated in A549 Lung Cancer Cells.",
+      "sorttitle": "erratum therapeutic potential of hiv nosode 30c as evaluated in a549 lung cancer cells",
+      "volume": "106",
+      "issue": "4",
+      "pages": "e1-e3",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "101140517",
+      "issn": "1475-4916",
+      "essn": "1476-4245",
+      "pubtype": [
+        "Journal Article",
+        "Published Erratum"
+      ],
+      "recordstatus": "PubMed - in process",
+      "pubstatus": "256",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "34619793"
+        },
+        {
+          "idtype": "doi",
+          "idtypen": 3,
+          "value": "10.1055/s-0041-1739047"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "pubmed",
+          "date": "2021/10/08 06:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "2021/10/08 06:00"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "2021/10/07 20:37"
+        }
+      ],
+      "references": [
+        {
+          "refsource": "Homeopathy. 2017 Nov;106(4):203-213. doi: 10.1016/j.homp.2017.09.001.",
+          "reftype": "Erratum for",
+          "pmid": 29157470,
+          "note": ""
+        }
+      ],
+      "attributes": [],
+      "pmcrefcount": "",
+      "fulljournalname": "Homeopathy : the journal of the Faculty of Homeopathy",
+      "elocationid": "doi: 10.1055/s-0041-1739047",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "2017/11/01 00:00",
+      "sortfirstauthor": "Khuda-Bukhsh AR",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "31842234",
+      "pubdate": "2017 Jun",
+      "epubdate": "2019 Dec 16",
+      "source": "Thromb Haemost",
+      "authors": [
+        {
+          "name": "Klotzsche-von Ameln A",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Cremer S",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Hoffmann J",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Schuster P",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Khedr S",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Korovina I",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Troullinaki M",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Neuwirth A",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Sprott D",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Chatzigeorgiou A",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Economopoulou M",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Orlandi A",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Hain A",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Zeiher AM",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Deussen A",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Hajishengallis G",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Dimmeler S",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Chavakis T",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Chavakis E",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Chavakis E",
+      "title": "Erratum to: Endogenous developmental endothelial locus-1 limits ischaemia-related angiogenesis by blocking inflammation.",
+      "sorttitle": "erratum to endogenous developmental endothelial locus 1 limits ischaemia related angiogenesis by blocking inflammation",
+      "volume": "117",
+      "issue": "6",
+      "pages": "e1",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "7608063",
+      "issn": "0340-6245",
+      "essn": "2567-689X",
+      "pubtype": [
+        "Journal Article",
+        "Published Erratum"
+      ],
+      "recordstatus": "PubMed",
+      "pubstatus": "256",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "31842234"
+        },
+        {
+          "idtype": "doi",
+          "idtypen": 3,
+          "value": "10.1055/s-0039-1696711"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "pubmed",
+          "date": "2019/12/17 06:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "2019/12/17 06:01"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "2019/12/17 06:00"
+        }
+      ],
+      "references": [
+        {
+          "refsource": "Thromb Haemost. 2017 Jun 2;117(6):1150-1163. doi: 10.1160/TH16-05-0354.",
+          "reftype": "Erratum for",
+          "pmid": 28447099,
+          "note": ""
+        }
+      ],
+      "attributes": [],
+      "pmcrefcount": "",
+      "fulljournalname": "Thrombosis and haemostasis",
+      "elocationid": "doi: 10.1055/s-0039-1696711",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "2017/06/01 00:00",
+      "sortfirstauthor": "Klotzsche-von Ameln A",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "10316960",
+      "pubdate": "1980 Spring",
+      "epubdate": "",
+      "source": "Empl Benefits J",
+      "authors": [],
+      "lastauthor": "",
+      "title": "Medical care costs going up; hospital stays average $1,686.",
+      "sorttitle": "medical care costs going up hospital stays average 1 686",
+      "volume": "5",
+      "issue": "2",
+      "pages": "27",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "7703664",
+      "issn": "0361-4050",
+      "essn": "",
+      "pubtype": [
+        "Journal Article"
+      ],
+      "recordstatus": "PubMed - indexed for MEDLINE",
+      "pubstatus": "4",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "10316960"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "pubmed",
+          "date": "1981/01/06 00:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "1981/01/06 00:01"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "1981/01/06 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [],
+      "pmcrefcount": "",
+      "fulljournalname": "Employee benefits journal",
+      "elocationid": "",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "1980/04/01 00:00",
+      "sortfirstauthor": "",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "10246895",
+      "pubdate": "1980 Spring-Summer",
+      "epubdate": "",
+      "source": "J Econ Bus",
+      "authors": [
+        {
+          "name": "Michaels RJ",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Michaels RJ",
+      "title": "Bureaucrats, legislators, and the decline of the state mental hospital.",
+      "sorttitle": "bureaucrats legislators and the decline of the state mental hospital",
+      "volume": "32",
+      "issue": "3",
+      "pages": "198-205",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "9878121",
+      "issn": "0148-6195",
+      "essn": "",
+      "pubtype": [
+        "Journal Article"
+      ],
+      "recordstatus": "PubMed - indexed for MEDLINE",
+      "pubstatus": "4",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "10246895"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "pubmed",
+          "date": "1981/01/06 00:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "1981/01/06 00:01"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "1981/01/06 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [],
+      "pmcrefcount": "",
+      "fulljournalname": "Journal of economics and business",
+      "elocationid": "",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "1980/04/01 00:00",
+      "sortfirstauthor": "Michaels RJ",
+      "vernaculartitle": ""
+    },
+    {
+      "uid": "10316937",
+      "pubdate": "1980 Winter",
+      "epubdate": "",
+      "source": "Empl Benefits J",
+      "authors": [
+        {
+          "name": "Kamons AS",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Goldman F",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "McCarthy EG",
+          "authtype": "Author",
+          "clusterid": ""
+        },
+        {
+          "name": "Rupp A",
+          "authtype": "Author",
+          "clusterid": ""
+        }
+      ],
+      "lastauthor": "Rupp A",
+      "title": "Cost containment by a third party payer: negotiations of surgical fees.",
+      "sorttitle": "cost containment by a third party payer negotiations of surgical fees",
+      "volume": "5",
+      "issue": "1",
+      "pages": "2-9, 23-4",
+      "lang": [
+        "eng"
+      ],
+      "nlmuniqueid": "7703664",
+      "issn": "0361-4050",
+      "essn": "",
+      "pubtype": [
+        "Journal Article"
+      ],
+      "recordstatus": "PubMed - indexed for MEDLINE",
+      "pubstatus": "4",
+      "articleids": [
+        {
+          "idtype": "pubmed",
+          "idtypen": 1,
+          "value": "10316937"
+        }
+      ],
+      "history": [
+        {
+          "pubstatus": "pubmed",
+          "date": "1980/12/07 00:00"
+        },
+        {
+          "pubstatus": "medline",
+          "date": "1980/12/07 00:01"
+        },
+        {
+          "pubstatus": "entrez",
+          "date": "1980/12/07 00:00"
+        }
+      ],
+      "references": [],
+      "attributes": [],
+      "pmcrefcount": "",
+      "fulljournalname": "Employee benefits journal",
+      "elocationid": "",
+      "doctype": "citation",
+      "srccontriblist": [],
+      "booktitle": "",
+      "medium": "",
+      "edition": "",
+      "publisherlocation": "",
+      "publishername": "",
+      "srcdate": "",
+      "reportnumber": "",
+      "availablefromurl": "",
+      "locationlabel": "",
+      "doccontriblist": [],
+      "docdate": "",
+      "bookname": "",
+      "chapter": "",
+      "sortpubdate": "1980/01/01 00:00",
+      "sortfirstauthor": "Kamons AS",
+      "vernaculartitle": ""
+    }
+  ],
+  "checks": [
+    {
+      "pmid": "6781820",
+      "pubdate": "1980 Jul",
+      "epubdate": "",
+      "cutoff": "1979-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1979%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10318525",
+      "pubdate": "1980 Fall",
+      "epubdate": "",
+      "cutoff": "1979-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1979%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10317146",
+      "pubdate": "1980 Autumn",
+      "epubdate": "",
+      "cutoff": "1979-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1979%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10324124",
+      "pubdate": "1980 Summer",
+      "epubdate": "",
+      "cutoff": "1979-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1979%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316960",
+      "pubdate": "1980 Spring",
+      "epubdate": "",
+      "cutoff": "1979-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1979%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10246895",
+      "pubdate": "1980 Spring-Summer",
+      "epubdate": "",
+      "cutoff": "1979-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1979%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316937",
+      "pubdate": "1980 Winter",
+      "epubdate": "",
+      "cutoff": "1979-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1979%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "6781820",
+      "pubdate": "1980 Jul",
+      "epubdate": "",
+      "cutoff": "1980-01-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10318525",
+      "pubdate": "1980 Fall",
+      "epubdate": "",
+      "cutoff": "1980-01-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10317146",
+      "pubdate": "1980 Autumn",
+      "epubdate": "",
+      "cutoff": "1980-01-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10324124",
+      "pubdate": "1980 Summer",
+      "epubdate": "",
+      "cutoff": "1980-01-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316960",
+      "pubdate": "1980 Spring",
+      "epubdate": "",
+      "cutoff": "1980-01-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10246895",
+      "pubdate": "1980 Spring-Summer",
+      "epubdate": "",
+      "cutoff": "1980-01-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316937",
+      "pubdate": "1980 Winter",
+      "epubdate": "",
+      "cutoff": "1980-01-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "6781820",
+      "pubdate": "1980 Jul",
+      "epubdate": "",
+      "cutoff": "1980-03-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F03%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10318525",
+      "pubdate": "1980 Fall",
+      "epubdate": "",
+      "cutoff": "1980-03-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F03%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10317146",
+      "pubdate": "1980 Autumn",
+      "epubdate": "",
+      "cutoff": "1980-03-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F03%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10324124",
+      "pubdate": "1980 Summer",
+      "epubdate": "",
+      "cutoff": "1980-03-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F03%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316960",
+      "pubdate": "1980 Spring",
+      "epubdate": "",
+      "cutoff": "1980-03-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F03%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10246895",
+      "pubdate": "1980 Spring-Summer",
+      "epubdate": "",
+      "cutoff": "1980-03-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F03%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316937",
+      "pubdate": "1980 Winter",
+      "epubdate": "",
+      "cutoff": "1980-03-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F03%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "6781820",
+      "pubdate": "1980 Jul",
+      "epubdate": "",
+      "cutoff": "1980-04-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F04%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10318525",
+      "pubdate": "1980 Fall",
+      "epubdate": "",
+      "cutoff": "1980-04-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F04%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10317146",
+      "pubdate": "1980 Autumn",
+      "epubdate": "",
+      "cutoff": "1980-04-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F04%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10324124",
+      "pubdate": "1980 Summer",
+      "epubdate": "",
+      "cutoff": "1980-04-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F04%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316960",
+      "pubdate": "1980 Spring",
+      "epubdate": "",
+      "cutoff": "1980-04-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F04%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10246895",
+      "pubdate": "1980 Spring-Summer",
+      "epubdate": "",
+      "cutoff": "1980-04-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F04%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316937",
+      "pubdate": "1980 Winter",
+      "epubdate": "",
+      "cutoff": "1980-04-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F04%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "6781820",
+      "pubdate": "1980 Jul",
+      "epubdate": "",
+      "cutoff": "1980-06-30",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10318525",
+      "pubdate": "1980 Fall",
+      "epubdate": "",
+      "cutoff": "1980-06-30",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10317146",
+      "pubdate": "1980 Autumn",
+      "epubdate": "",
+      "cutoff": "1980-06-30",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10324124",
+      "pubdate": "1980 Summer",
+      "epubdate": "",
+      "cutoff": "1980-06-30",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316960",
+      "pubdate": "1980 Spring",
+      "epubdate": "",
+      "cutoff": "1980-06-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10246895",
+      "pubdate": "1980 Spring-Summer",
+      "epubdate": "",
+      "cutoff": "1980-06-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316937",
+      "pubdate": "1980 Winter",
+      "epubdate": "",
+      "cutoff": "1980-06-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "6781820",
+      "pubdate": "1980 Jul",
+      "epubdate": "",
+      "cutoff": "1980-07-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F07%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10318525",
+      "pubdate": "1980 Fall",
+      "epubdate": "",
+      "cutoff": "1980-07-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F07%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10317146",
+      "pubdate": "1980 Autumn",
+      "epubdate": "",
+      "cutoff": "1980-07-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F07%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10324124",
+      "pubdate": "1980 Summer",
+      "epubdate": "",
+      "cutoff": "1980-07-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F07%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316960",
+      "pubdate": "1980 Spring",
+      "epubdate": "",
+      "cutoff": "1980-07-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F07%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10246895",
+      "pubdate": "1980 Spring-Summer",
+      "epubdate": "",
+      "cutoff": "1980-07-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F07%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316937",
+      "pubdate": "1980 Winter",
+      "epubdate": "",
+      "cutoff": "1980-07-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F07%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "6781820",
+      "pubdate": "1980 Jul",
+      "epubdate": "",
+      "cutoff": "1980-07-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F07%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10318525",
+      "pubdate": "1980 Fall",
+      "epubdate": "",
+      "cutoff": "1980-07-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F07%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10317146",
+      "pubdate": "1980 Autumn",
+      "epubdate": "",
+      "cutoff": "1980-07-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F07%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10324124",
+      "pubdate": "1980 Summer",
+      "epubdate": "",
+      "cutoff": "1980-07-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F07%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316960",
+      "pubdate": "1980 Spring",
+      "epubdate": "",
+      "cutoff": "1980-07-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F07%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10246895",
+      "pubdate": "1980 Spring-Summer",
+      "epubdate": "",
+      "cutoff": "1980-07-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F07%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316937",
+      "pubdate": "1980 Winter",
+      "epubdate": "",
+      "cutoff": "1980-07-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F07%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "6781820",
+      "pubdate": "1980 Jul",
+      "epubdate": "",
+      "cutoff": "1980-09-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F09%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10318525",
+      "pubdate": "1980 Fall",
+      "epubdate": "",
+      "cutoff": "1980-09-30",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F09%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10317146",
+      "pubdate": "1980 Autumn",
+      "epubdate": "",
+      "cutoff": "1980-09-30",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F09%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10324124",
+      "pubdate": "1980 Summer",
+      "epubdate": "",
+      "cutoff": "1980-09-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F09%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316960",
+      "pubdate": "1980 Spring",
+      "epubdate": "",
+      "cutoff": "1980-09-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F09%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10246895",
+      "pubdate": "1980 Spring-Summer",
+      "epubdate": "",
+      "cutoff": "1980-09-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F09%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316937",
+      "pubdate": "1980 Winter",
+      "epubdate": "",
+      "cutoff": "1980-09-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F09%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "6781820",
+      "pubdate": "1980 Jul",
+      "epubdate": "",
+      "cutoff": "1980-10-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F10%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10318525",
+      "pubdate": "1980 Fall",
+      "epubdate": "",
+      "cutoff": "1980-10-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F10%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10317146",
+      "pubdate": "1980 Autumn",
+      "epubdate": "",
+      "cutoff": "1980-10-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F10%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10324124",
+      "pubdate": "1980 Summer",
+      "epubdate": "",
+      "cutoff": "1980-10-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F10%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316960",
+      "pubdate": "1980 Spring",
+      "epubdate": "",
+      "cutoff": "1980-10-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F10%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10246895",
+      "pubdate": "1980 Spring-Summer",
+      "epubdate": "",
+      "cutoff": "1980-10-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F10%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316937",
+      "pubdate": "1980 Winter",
+      "epubdate": "",
+      "cutoff": "1980-10-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F10%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "6781820",
+      "pubdate": "1980 Jul",
+      "epubdate": "",
+      "cutoff": "1980-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10318525",
+      "pubdate": "1980 Fall",
+      "epubdate": "",
+      "cutoff": "1980-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10317146",
+      "pubdate": "1980 Autumn",
+      "epubdate": "",
+      "cutoff": "1980-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10324124",
+      "pubdate": "1980 Summer",
+      "epubdate": "",
+      "cutoff": "1980-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316960",
+      "pubdate": "1980 Spring",
+      "epubdate": "",
+      "cutoff": "1980-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10246895",
+      "pubdate": "1980 Spring-Summer",
+      "epubdate": "",
+      "cutoff": "1980-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316937",
+      "pubdate": "1980 Winter",
+      "epubdate": "",
+      "cutoff": "1980-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "6781820",
+      "pubdate": "1980 Jul",
+      "epubdate": "",
+      "cutoff": "1980-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10318525",
+      "pubdate": "1980 Fall",
+      "epubdate": "",
+      "cutoff": "1980-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10317146",
+      "pubdate": "1980 Autumn",
+      "epubdate": "",
+      "cutoff": "1980-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10324124",
+      "pubdate": "1980 Summer",
+      "epubdate": "",
+      "cutoff": "1980-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316960",
+      "pubdate": "1980 Spring",
+      "epubdate": "",
+      "cutoff": "1980-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10246895",
+      "pubdate": "1980 Spring-Summer",
+      "epubdate": "",
+      "cutoff": "1980-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "10316937",
+      "pubdate": "1980 Winter",
+      "epubdate": "",
+      "cutoff": "1980-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%286781820%5BPMID%5D+OR+10318525%5BPMID%5D+OR+10317146%5BPMID%5D+OR+10324124%5BPMID%5D+OR+10316960%5BPMID%5D+OR+10246895%5BPMID%5D+OR+10316937%5BPMID%5D%29+AND+1800%2F01%2F01%3A1980%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34345714",
+      "pubdate": "2020",
+      "epubdate": "2026 Oct 15",
+      "cutoff": "2019-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2019%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41970966",
+      "pubdate": "2020",
+      "epubdate": "2026 Mar 12",
+      "cutoff": "2019-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2019%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39931522",
+      "pubdate": "2020",
+      "epubdate": "2024 Dec 16",
+      "cutoff": "2019-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2019%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022320",
+      "pubdate": "2020 Dec",
+      "epubdate": "2020 Dec 1",
+      "cutoff": "2019-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2019%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022160",
+      "pubdate": "2020 Sep",
+      "epubdate": "2020 Sep 1",
+      "cutoff": "2019-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2019%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "38046458",
+      "pubdate": "2020 Mar",
+      "epubdate": "2023 Oct 18",
+      "cutoff": "2019-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2019%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32489521",
+      "pubdate": "2020 Apr-Jun",
+      "epubdate": "2017 Dec 19",
+      "cutoff": "2019-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2019%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32081210",
+      "pubdate": "2020 Jan-Mar",
+      "epubdate": "2017 Dec 10",
+      "cutoff": "2019-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2019%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34345714",
+      "pubdate": "2020",
+      "epubdate": "2026 Oct 15",
+      "cutoff": "2020-01-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41970966",
+      "pubdate": "2020",
+      "epubdate": "2026 Mar 12",
+      "cutoff": "2020-01-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39931522",
+      "pubdate": "2020",
+      "epubdate": "2024 Dec 16",
+      "cutoff": "2020-01-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022320",
+      "pubdate": "2020 Dec",
+      "epubdate": "2020 Dec 1",
+      "cutoff": "2020-01-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022160",
+      "pubdate": "2020 Sep",
+      "epubdate": "2020 Sep 1",
+      "cutoff": "2020-01-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "38046458",
+      "pubdate": "2020 Mar",
+      "epubdate": "2023 Oct 18",
+      "cutoff": "2020-01-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32489521",
+      "pubdate": "2020 Apr-Jun",
+      "epubdate": "2017 Dec 19",
+      "cutoff": "2020-01-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32081210",
+      "pubdate": "2020 Jan-Mar",
+      "epubdate": "2017 Dec 10",
+      "cutoff": "2020-01-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34345714",
+      "pubdate": "2020",
+      "epubdate": "2026 Oct 15",
+      "cutoff": "2020-03-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41970966",
+      "pubdate": "2020",
+      "epubdate": "2026 Mar 12",
+      "cutoff": "2020-03-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39931522",
+      "pubdate": "2020",
+      "epubdate": "2024 Dec 16",
+      "cutoff": "2020-03-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022320",
+      "pubdate": "2020 Dec",
+      "epubdate": "2020 Dec 1",
+      "cutoff": "2020-03-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022160",
+      "pubdate": "2020 Sep",
+      "epubdate": "2020 Sep 1",
+      "cutoff": "2020-03-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "38046458",
+      "pubdate": "2020 Mar",
+      "epubdate": "2023 Oct 18",
+      "cutoff": "2020-03-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32489521",
+      "pubdate": "2020 Apr-Jun",
+      "epubdate": "2017 Dec 19",
+      "cutoff": "2020-03-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32081210",
+      "pubdate": "2020 Jan-Mar",
+      "epubdate": "2017 Dec 10",
+      "cutoff": "2020-03-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34345714",
+      "pubdate": "2020",
+      "epubdate": "2026 Oct 15",
+      "cutoff": "2020-03-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41970966",
+      "pubdate": "2020",
+      "epubdate": "2026 Mar 12",
+      "cutoff": "2020-03-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39931522",
+      "pubdate": "2020",
+      "epubdate": "2024 Dec 16",
+      "cutoff": "2020-03-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022320",
+      "pubdate": "2020 Dec",
+      "epubdate": "2020 Dec 1",
+      "cutoff": "2020-03-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022160",
+      "pubdate": "2020 Sep",
+      "epubdate": "2020 Sep 1",
+      "cutoff": "2020-03-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "38046458",
+      "pubdate": "2020 Mar",
+      "epubdate": "2023 Oct 18",
+      "cutoff": "2020-03-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32489521",
+      "pubdate": "2020 Apr-Jun",
+      "epubdate": "2017 Dec 19",
+      "cutoff": "2020-03-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32081210",
+      "pubdate": "2020 Jan-Mar",
+      "epubdate": "2017 Dec 10",
+      "cutoff": "2020-03-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F03%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34345714",
+      "pubdate": "2020",
+      "epubdate": "2026 Oct 15",
+      "cutoff": "2020-04-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F04%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41970966",
+      "pubdate": "2020",
+      "epubdate": "2026 Mar 12",
+      "cutoff": "2020-04-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F04%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39931522",
+      "pubdate": "2020",
+      "epubdate": "2024 Dec 16",
+      "cutoff": "2020-04-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F04%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022320",
+      "pubdate": "2020 Dec",
+      "epubdate": "2020 Dec 1",
+      "cutoff": "2020-04-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F04%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022160",
+      "pubdate": "2020 Sep",
+      "epubdate": "2020 Sep 1",
+      "cutoff": "2020-04-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F04%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "38046458",
+      "pubdate": "2020 Mar",
+      "epubdate": "2023 Oct 18",
+      "cutoff": "2020-04-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F04%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32489521",
+      "pubdate": "2020 Apr-Jun",
+      "epubdate": "2017 Dec 19",
+      "cutoff": "2020-04-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F04%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32081210",
+      "pubdate": "2020 Jan-Mar",
+      "epubdate": "2017 Dec 10",
+      "cutoff": "2020-04-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F04%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34345714",
+      "pubdate": "2020",
+      "epubdate": "2026 Oct 15",
+      "cutoff": "2020-06-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41970966",
+      "pubdate": "2020",
+      "epubdate": "2026 Mar 12",
+      "cutoff": "2020-06-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39931522",
+      "pubdate": "2020",
+      "epubdate": "2024 Dec 16",
+      "cutoff": "2020-06-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022320",
+      "pubdate": "2020 Dec",
+      "epubdate": "2020 Dec 1",
+      "cutoff": "2020-06-30",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022160",
+      "pubdate": "2020 Sep",
+      "epubdate": "2020 Sep 1",
+      "cutoff": "2020-06-30",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "38046458",
+      "pubdate": "2020 Mar",
+      "epubdate": "2023 Oct 18",
+      "cutoff": "2020-06-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32489521",
+      "pubdate": "2020 Apr-Jun",
+      "epubdate": "2017 Dec 19",
+      "cutoff": "2020-06-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32081210",
+      "pubdate": "2020 Jan-Mar",
+      "epubdate": "2017 Dec 10",
+      "cutoff": "2020-06-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34345714",
+      "pubdate": "2020",
+      "epubdate": "2026 Oct 15",
+      "cutoff": "2020-09-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41970966",
+      "pubdate": "2020",
+      "epubdate": "2026 Mar 12",
+      "cutoff": "2020-09-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39931522",
+      "pubdate": "2020",
+      "epubdate": "2024 Dec 16",
+      "cutoff": "2020-09-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022320",
+      "pubdate": "2020 Dec",
+      "epubdate": "2020 Dec 1",
+      "cutoff": "2020-09-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022160",
+      "pubdate": "2020 Sep",
+      "epubdate": "2020 Sep 1",
+      "cutoff": "2020-09-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "38046458",
+      "pubdate": "2020 Mar",
+      "epubdate": "2023 Oct 18",
+      "cutoff": "2020-09-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32489521",
+      "pubdate": "2020 Apr-Jun",
+      "epubdate": "2017 Dec 19",
+      "cutoff": "2020-09-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32081210",
+      "pubdate": "2020 Jan-Mar",
+      "epubdate": "2017 Dec 10",
+      "cutoff": "2020-09-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34345714",
+      "pubdate": "2020",
+      "epubdate": "2026 Oct 15",
+      "cutoff": "2020-09-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41970966",
+      "pubdate": "2020",
+      "epubdate": "2026 Mar 12",
+      "cutoff": "2020-09-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39931522",
+      "pubdate": "2020",
+      "epubdate": "2024 Dec 16",
+      "cutoff": "2020-09-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022320",
+      "pubdate": "2020 Dec",
+      "epubdate": "2020 Dec 1",
+      "cutoff": "2020-09-30",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022160",
+      "pubdate": "2020 Sep",
+      "epubdate": "2020 Sep 1",
+      "cutoff": "2020-09-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "38046458",
+      "pubdate": "2020 Mar",
+      "epubdate": "2023 Oct 18",
+      "cutoff": "2020-09-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32489521",
+      "pubdate": "2020 Apr-Jun",
+      "epubdate": "2017 Dec 19",
+      "cutoff": "2020-09-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32081210",
+      "pubdate": "2020 Jan-Mar",
+      "epubdate": "2017 Dec 10",
+      "cutoff": "2020-09-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F09%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34345714",
+      "pubdate": "2020",
+      "epubdate": "2026 Oct 15",
+      "cutoff": "2020-12-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41970966",
+      "pubdate": "2020",
+      "epubdate": "2026 Mar 12",
+      "cutoff": "2020-12-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39931522",
+      "pubdate": "2020",
+      "epubdate": "2024 Dec 16",
+      "cutoff": "2020-12-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022320",
+      "pubdate": "2020 Dec",
+      "epubdate": "2020 Dec 1",
+      "cutoff": "2020-12-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022160",
+      "pubdate": "2020 Sep",
+      "epubdate": "2020 Sep 1",
+      "cutoff": "2020-12-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "38046458",
+      "pubdate": "2020 Mar",
+      "epubdate": "2023 Oct 18",
+      "cutoff": "2020-12-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32489521",
+      "pubdate": "2020 Apr-Jun",
+      "epubdate": "2017 Dec 19",
+      "cutoff": "2020-12-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32081210",
+      "pubdate": "2020 Jan-Mar",
+      "epubdate": "2017 Dec 10",
+      "cutoff": "2020-12-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34345714",
+      "pubdate": "2020",
+      "epubdate": "2026 Oct 15",
+      "cutoff": "2020-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41970966",
+      "pubdate": "2020",
+      "epubdate": "2026 Mar 12",
+      "cutoff": "2020-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39931522",
+      "pubdate": "2020",
+      "epubdate": "2024 Dec 16",
+      "cutoff": "2020-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022320",
+      "pubdate": "2020 Dec",
+      "epubdate": "2020 Dec 1",
+      "cutoff": "2020-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022160",
+      "pubdate": "2020 Sep",
+      "epubdate": "2020 Sep 1",
+      "cutoff": "2020-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "38046458",
+      "pubdate": "2020 Mar",
+      "epubdate": "2023 Oct 18",
+      "cutoff": "2020-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32489521",
+      "pubdate": "2020 Apr-Jun",
+      "epubdate": "2017 Dec 19",
+      "cutoff": "2020-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32081210",
+      "pubdate": "2020 Jan-Mar",
+      "epubdate": "2017 Dec 10",
+      "cutoff": "2020-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34345714",
+      "pubdate": "2020",
+      "epubdate": "2026 Oct 15",
+      "cutoff": "2020-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41970966",
+      "pubdate": "2020",
+      "epubdate": "2026 Mar 12",
+      "cutoff": "2020-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39931522",
+      "pubdate": "2020",
+      "epubdate": "2024 Dec 16",
+      "cutoff": "2020-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022320",
+      "pubdate": "2020 Dec",
+      "epubdate": "2020 Dec 1",
+      "cutoff": "2020-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "39022160",
+      "pubdate": "2020 Sep",
+      "epubdate": "2020 Sep 1",
+      "cutoff": "2020-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "38046458",
+      "pubdate": "2020 Mar",
+      "epubdate": "2023 Oct 18",
+      "cutoff": "2020-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32489521",
+      "pubdate": "2020 Apr-Jun",
+      "epubdate": "2017 Dec 19",
+      "cutoff": "2020-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "32081210",
+      "pubdate": "2020 Jan-Mar",
+      "epubdate": "2017 Dec 10",
+      "cutoff": "2020-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2834345714%5BPMID%5D+OR+41970966%5BPMID%5D+OR+39931522%5BPMID%5D+OR+39022320%5BPMID%5D+OR+39022160%5BPMID%5D+OR+38046458%5BPMID%5D+OR+32489521%5BPMID%5D+OR+32081210%5BPMID%5D%29+AND+1800%2F01%2F01%3A2020%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41884519",
+      "pubdate": "2017",
+      "epubdate": "2026 Mar 10",
+      "cutoff": "2016-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2016%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34541330",
+      "pubdate": "2017",
+      "epubdate": "2021 Sep 14",
+      "cutoff": "2016-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2016%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "33403328",
+      "pubdate": "2017",
+      "epubdate": "2020 Jun 11",
+      "cutoff": "2016-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2016%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34619793",
+      "pubdate": "2017 Nov",
+      "epubdate": "2021 Oct 7",
+      "cutoff": "2016-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2016%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "31842234",
+      "pubdate": "2017 Jun",
+      "epubdate": "2019 Dec 16",
+      "cutoff": "2016-12-31",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2016%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41884519",
+      "pubdate": "2017",
+      "epubdate": "2026 Mar 10",
+      "cutoff": "2017-01-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34541330",
+      "pubdate": "2017",
+      "epubdate": "2021 Sep 14",
+      "cutoff": "2017-01-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "33403328",
+      "pubdate": "2017",
+      "epubdate": "2020 Jun 11",
+      "cutoff": "2017-01-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34619793",
+      "pubdate": "2017 Nov",
+      "epubdate": "2021 Oct 7",
+      "cutoff": "2017-01-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "31842234",
+      "pubdate": "2017 Jun",
+      "epubdate": "2019 Dec 16",
+      "cutoff": "2017-01-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F01%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41884519",
+      "pubdate": "2017",
+      "epubdate": "2026 Mar 10",
+      "cutoff": "2017-06-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F06%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34541330",
+      "pubdate": "2017",
+      "epubdate": "2021 Sep 14",
+      "cutoff": "2017-06-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F06%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "33403328",
+      "pubdate": "2017",
+      "epubdate": "2020 Jun 11",
+      "cutoff": "2017-06-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F06%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34619793",
+      "pubdate": "2017 Nov",
+      "epubdate": "2021 Oct 7",
+      "cutoff": "2017-06-01",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F06%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "31842234",
+      "pubdate": "2017 Jun",
+      "epubdate": "2019 Dec 16",
+      "cutoff": "2017-06-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F06%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41884519",
+      "pubdate": "2017",
+      "epubdate": "2026 Mar 10",
+      "cutoff": "2017-06-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34541330",
+      "pubdate": "2017",
+      "epubdate": "2021 Sep 14",
+      "cutoff": "2017-06-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "33403328",
+      "pubdate": "2017",
+      "epubdate": "2020 Jun 11",
+      "cutoff": "2017-06-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34619793",
+      "pubdate": "2017 Nov",
+      "epubdate": "2021 Oct 7",
+      "cutoff": "2017-06-30",
+      "pubmed_included": false,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "31842234",
+      "pubdate": "2017 Jun",
+      "epubdate": "2019 Dec 16",
+      "cutoff": "2017-06-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F06%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41884519",
+      "pubdate": "2017",
+      "epubdate": "2026 Mar 10",
+      "cutoff": "2017-11-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F11%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34541330",
+      "pubdate": "2017",
+      "epubdate": "2021 Sep 14",
+      "cutoff": "2017-11-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F11%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "33403328",
+      "pubdate": "2017",
+      "epubdate": "2020 Jun 11",
+      "cutoff": "2017-11-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F11%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34619793",
+      "pubdate": "2017 Nov",
+      "epubdate": "2021 Oct 7",
+      "cutoff": "2017-11-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F11%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "31842234",
+      "pubdate": "2017 Jun",
+      "epubdate": "2019 Dec 16",
+      "cutoff": "2017-11-01",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F11%2F01%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41884519",
+      "pubdate": "2017",
+      "epubdate": "2026 Mar 10",
+      "cutoff": "2017-11-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F11%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34541330",
+      "pubdate": "2017",
+      "epubdate": "2021 Sep 14",
+      "cutoff": "2017-11-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F11%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "33403328",
+      "pubdate": "2017",
+      "epubdate": "2020 Jun 11",
+      "cutoff": "2017-11-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F11%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34619793",
+      "pubdate": "2017 Nov",
+      "epubdate": "2021 Oct 7",
+      "cutoff": "2017-11-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F11%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "31842234",
+      "pubdate": "2017 Jun",
+      "epubdate": "2019 Dec 16",
+      "cutoff": "2017-11-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F11%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41884519",
+      "pubdate": "2017",
+      "epubdate": "2026 Mar 10",
+      "cutoff": "2017-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34541330",
+      "pubdate": "2017",
+      "epubdate": "2021 Sep 14",
+      "cutoff": "2017-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "33403328",
+      "pubdate": "2017",
+      "epubdate": "2020 Jun 11",
+      "cutoff": "2017-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34619793",
+      "pubdate": "2017 Nov",
+      "epubdate": "2021 Oct 7",
+      "cutoff": "2017-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "31842234",
+      "pubdate": "2017 Jun",
+      "epubdate": "2019 Dec 16",
+      "cutoff": "2017-12-30",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F12%2F30%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "41884519",
+      "pubdate": "2017",
+      "epubdate": "2026 Mar 10",
+      "cutoff": "2017-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34541330",
+      "pubdate": "2017",
+      "epubdate": "2021 Sep 14",
+      "cutoff": "2017-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "33403328",
+      "pubdate": "2017",
+      "epubdate": "2020 Jun 11",
+      "cutoff": "2017-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "34619793",
+      "pubdate": "2017 Nov",
+      "epubdate": "2021 Oct 7",
+      "cutoff": "2017-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    },
+    {
+      "pmid": "31842234",
+      "pubdate": "2017 Jun",
+      "epubdate": "2019 Dec 16",
+      "cutoff": "2017-12-31",
+      "pubmed_included": true,
+      "query_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=%2841884519%5BPMID%5D+OR+34541330%5BPMID%5D+OR+33403328%5BPMID%5D+OR+34619793%5BPMID%5D+OR+31842234%5BPMID%5D%29+AND+1800%2F01%2F01%3A2017%2F12%2F31%5Bdp%5D&retmode=json&retmax=1000"
+    }
+  ]
+}

@@ -1,4 +1,6 @@
 import logging
+import re
+from datetime import date
 from typing import cast
 
 import pandas as pd
@@ -10,8 +12,41 @@ from ..db import append_df_to_sql, connect
 from ..types import DbConnection, PubMedAbstract, PubMedAbstractInput
 from .ncbi import DEFAULT_SESSION, EFETCH_URL, split_xml_article_sets
 from .pubmed_metadata import MAX_IDS, get_metadata
+from .pubmed_metadata import create_db_table as create_metadata_table
 
 TABLE_NAME = "pubmed_abstracts"
+_ABSTRACT_COLUMNS = [
+    "pmid",
+    "xml",
+    "text",
+    "md",
+    "id",
+    "last_updated_at",
+    "doi",
+    "journal",
+    "pmcid",
+    "pubdate",
+    "epubdate",
+    "pubdate_search",
+    "pubtype",
+    "title",
+]
+
+
+def _filter_metadata_by_cutoff(meta_df: pd.DataFrame, cutoff: date) -> pd.DataFrame:
+    """Filter stored normalized dates; unknown dates cannot pass a cutoff."""
+    if meta_df.empty:
+        return meta_df.copy()
+    if "pubdate_search" not in meta_df.columns:
+        raise ValueError("Missing pubdate_search column; run the publication-date backfill first")
+    known = meta_df["pubdate_search"].notna()
+    if not known.all():
+        raise ValueError(
+            f"{int((~known).sum())} articles have no pubdate_search; run the backfill if needed"
+        )
+    # PostgreSQL DATE values arrive as datetime.date, not ambiguous date strings.
+    keep = known & meta_df["pubdate_search"].le(cutoff)
+    return meta_df.loc[keep].copy()
 
 
 def create_db_table(conn: DbConnection):
@@ -139,9 +174,19 @@ def _populate_formats(conn: DbConnection, documents: list[PubMedAbstract]) -> li
 
 
 def get_abstracts(
-    ids: list[str], conn: DbConnection | None = None, strict: bool = False
+    ids: list[str],
+    conn: DbConnection | None = None,
+    strict: bool = False,
+    cutoff_date: str | None = None,
 ) -> pd.DataFrame:
     """
+    Return abstracts and metadata, optionally filtered by stored publication dates.
+
+    cutoff_date is an inclusive YYYY-MM-DD bound on stored pubdate_search.
+    Missing normalized dates raise ValueError when a cutoff is supplied. Run
+    the metadata backfill for existing records first. Filtering precedes abstract
+    downloads and format conversion.
+
     Returns a dataframe with the following columns
         - md: optional Markdown representation of the document
         - doi
@@ -151,23 +196,32 @@ def get_abstracts(
         - pmcid
         - pmid
         - pubdate
+        - pubdate_search (the normalized date used for date-based range inclusions)
         - text: the plaintext version of the XML
         - title
         - xml: the raw XML
     """
+    cutoff = None
+    if cutoff_date is not None:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", cutoff_date):
+            raise ValueError("cutoff_date must use YYYY-MM-DD")
+        cutoff = date.fromisoformat(cutoff_date)
     if conn is None:
         db_conn = connect()
         create_db_table(db_conn)
-        from .pubmed_metadata import create_db_table as create_metadata_table
-
         create_metadata_table(db_conn)
     else:
         db_conn = conn
 
     try:
-        meta_df = pd.DataFrame.from_records(get_metadata(ids, db_conn, strict=strict)).drop(
-            columns=["id", "last_updated_at"]
-        )
+        meta_df = pd.DataFrame.from_records(get_metadata(ids, db_conn, strict=strict))
+        if meta_df.empty:
+            return pd.DataFrame(columns=_ABSTRACT_COLUMNS)
+        meta_df = meta_df.drop(columns=["id", "last_updated_at"])
+        if cutoff is not None:
+            meta_df = _filter_metadata_by_cutoff(meta_df, cutoff)
+        if meta_df.empty:
+            return pd.DataFrame(columns=_ABSTRACT_COLUMNS)
         load_abstracts_from_api(db_conn, meta_df.pmid.tolist())
 
         abstracts = get_abstracts_from_db(db_conn, meta_df.pmid.tolist())
@@ -180,7 +234,7 @@ def get_abstracts(
 
         abstract_df = abstract_df.merge(meta_df, how="left", on=["pmid"])
 
-        # retain the order of the original ID list
+        # Retain the order of the original ID list after filtering.
         abstract_df["_sort_order"] = abstract_df.pmid.apply(lambda pmid: ids.index(pmid))
         abstract_df = (
             abstract_df.sort_values(["_sort_order"])

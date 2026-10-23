@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date
+
 from document_tools.parsers.pubmed import _normalize_pubmed_metadata
 
 
@@ -30,11 +32,23 @@ def test_normalize_pubmed_metadata_maps_article_ids_and_fields():
             "pubtype": "Journal Article;Review",
             "title": "Example title",
             "pubdate": "2026 Oct",
+            "epubdate": "",
+            "pubdate_search": date(2026, 10, 1),
         }
     ]
 
 
 def test_normalize_pubmed_metadata_empty_input_has_expected_columns():
     df = _normalize_pubmed_metadata([])
-    assert list(df.columns) == ["pmid", "doi", "journal", "pmcid", "pubdate", "pubtype", "title"]
+    assert list(df.columns) == [
+        "pmid",
+        "doi",
+        "journal",
+        "pmcid",
+        "pubdate",
+        "epubdate",
+        "pubdate_search",
+        "pubtype",
+        "title",
+    ]
     assert df.empty

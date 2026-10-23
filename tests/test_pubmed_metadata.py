@@ -71,27 +71,29 @@ def test_create_db_table_creates_table_and_pmcid_index():
 
     pubmed_metadata.create_db_table(conn)
 
-    assert len(conn.calls) == 4
+    statements = [sql for sql, _ in conn.calls]
+    create_sql = statements[0]
+    for definition in (
+        "pmid TEXT NOT NULL UNIQUE",
+        "pmcid TEXT",
+        "doi TEXT",
+        "journal TEXT",
+        "pubdate TEXT",
+        "epubdate TEXT",
+        "pubdate_search DATE",
+        "pubtype TEXT",
+        "title TEXT",
+    ):
+        assert definition in create_sql
 
-    create_sql = conn.calls[0][0]
-    index_sql = conn.calls[1][0]
-
-    assert "pmid TEXT NOT NULL UNIQUE" in create_sql
-    assert "pmcid TEXT" in create_sql
-    assert "doi TEXT" in create_sql
-    assert "journal TEXT" in create_sql
-    assert "pubdate TEXT" in create_sql
-    assert "pubtype TEXT" in create_sql
-    assert "title TEXT" in create_sql
-
+    assert "ALTER TABLE article_metadata ADD COLUMN IF NOT EXISTS epubdate TEXT" in statements
+    assert "ALTER TABLE article_metadata ADD COLUMN IF NOT EXISTS pubdate_search DATE" in statements
     assert (
-        index_sql == "CREATE INDEX IF NOT EXISTS "
-        "idx_article_metadata_pmcid ON article_metadata(pmcid)"
+        "CREATE INDEX IF NOT EXISTS idx_article_metadata_pmcid ON article_metadata(pmcid)"
+        in statements
     )
-
     assert (
-        conn.calls[2][0]
-        == "CREATE INDEX IF NOT EXISTS idx_article_metadata_doi ON article_metadata(doi)"
+        "CREATE INDEX IF NOT EXISTS idx_article_metadata_doi ON article_metadata(doi)" in statements
     )
 
 
@@ -159,7 +161,16 @@ def test_add_metadata_to_db_uses_expected_upsert(monkeypatch, as_dataframe):
 
     assert captured["conflict_columns"] == ["pmid"]
 
-    assert captured["update_columns"] == ["doi", "journal", "pmcid", "pubdate", "pubtype", "title"]
+    assert captured["update_columns"] == [
+        "doi",
+        "journal",
+        "pmcid",
+        "pubdate",
+        "epubdate",
+        "pubdate_search",
+        "pubtype",
+        "title",
+    ]
 
     assert captured["df"].iloc[0]["pmid"] == "123"
 

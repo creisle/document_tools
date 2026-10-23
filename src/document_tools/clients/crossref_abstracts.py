@@ -13,7 +13,8 @@ It emits source=crossref and nullable PMID/PMCID fields, which the unified API
 fills only when mappings are unambiguous. Source row IDs are table-scoped.
 """
 
-from datetime import UTC, datetime, timedelta
+import json
+from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, cast
 
 import pandas as pd
@@ -28,9 +29,10 @@ from ..db.crossref import (
     get_abstracts_from_db,
 )
 from ..identifiers import normalize_doi
-from ..parsers.crossref import parse_work
+from ..parsers.crossref import parse_work, publication_date_search
 from ..types import CrossrefAbstract, CrossrefAbstractInput, DbConnection
 from .crossref import fetch_works_from_api
+from .pubmed_dates import normalize_pubdate, parse_cutoff_date
 
 __all__ = [
     "add_abstracts_to_db",
@@ -113,10 +115,24 @@ def _populate_formats(
     return documents
 
 
+def normalized_publication_date(document: dict) -> date | None:
+    """Derive the earliest publication date from the cached Crossref JSON."""
+    raw = document.get("json_data")
+    try:
+        record = json.loads(raw) if raw else {}
+    except (TypeError, ValueError) as error:
+        raise ValueError(f"Invalid stored Crossref JSON for DOI {document.get('doi')}") from error
+    if not isinstance(record, dict):
+        raise ValueError(f"Invalid stored Crossref JSON for DOI {document.get('doi')}")
+    normalized = publication_date_search(record)
+    return normalized if normalized is not None else normalize_pubdate(document.get("pubdate"))
+
+
 def get_abstracts(
     dois: list[str],
     conn: DbConnection | None = None,
     strict: bool = False,
+    cutoff_date: str | None = None,
     *,
     session: "requests_cache.CachedSession | None" = None,
     mailto: str | None = None,
@@ -128,10 +144,14 @@ def get_abstracts(
 
     Omit works without abstracts; strict=True raises for missing works/abstracts.
     PMID and PMCID are nullable placeholders, resolved separately when needed.
+    cutoff_date is inclusive. Excluded future works do not count as missing in
+    strict mode; unavailable publication dates raise when filtering is requested.
     """
+    cutoff = parse_cutoff_date(cutoff_date)
+    columns = [*RESULT_COLS, "pubdate_search"] if cutoff is not None else RESULT_COLS
     dois = list(dict.fromkeys(normalize_doi(doi) for doi in dois))
     if not dois:
-        return pd.DataFrame(columns=RESULT_COLS)
+        return pd.DataFrame(columns=columns)
     db_conn = conn if conn is not None else connect()
     try:
         if conn is None:
@@ -150,8 +170,17 @@ def get_abstracts(
         missing = set(dois) - {row["doi"] for row in available}
         if strict and missing:
             raise ValueError(f"Crossref abstracts unavailable for: {sorted(missing)}")
+        if cutoff is not None:
+            dated = []
+            for document in available:
+                normalized = normalized_publication_date(document)
+                if normalized is None:
+                    raise ValueError(f"Missing publication date for Crossref DOI {document['doi']}")
+                if normalized <= cutoff:
+                    dated.append({**document, "pubdate_search": normalized})
+            available = dated
         rows = _populate_formats(db_conn, available)
-        result = pd.DataFrame.from_records(rows, columns=RESULT_COLS)
+        result = pd.DataFrame.from_records(rows, columns=columns)
         result["source"] = "crossref"
         result["pmid"] = None
         result["pmcid"] = None

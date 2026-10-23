@@ -11,6 +11,7 @@ from biomed_article_converter import convert_format
 from .clients import crossref_abstracts, pmc, pubmed_abstracts
 from .clients.crossref_abstracts import get_abstracts as _get_crossref_abstracts
 from .clients.pmc import get_documents
+from .clients.pubmed_dates import parse_cutoff_date
 from .clients.pubmed_metadata import create_db_table as create_metadata_table
 from .clients.pubmed_metadata import get_metadata
 from .db import connect
@@ -30,6 +31,7 @@ ABSTRACT_COLUMNS = [
     "title",
     "journal",
     "pubdate",
+    "pubdate_search",
     "pubtype",
     "xml",
     "md",
@@ -126,6 +128,7 @@ def get_abstracts(
     ids: list[str],
     conn: DbConnection | None = None,
     strict: bool = False,
+    cutoff_date: str | None = None,
     *,
     crossref_session: "requests_cache.CachedSession | None" = None,
     mailto: str | None = None,
@@ -144,7 +147,11 @@ def get_abstracts(
     HTTP, database, and conversion errors always propagate. Confirmed PubMed DOI
     misses expire after pubmed_miss_expiry_days (default 7); zero disables caching.
     refresh_pubmed_misses=True bypasses negative mappings and HTTP search caches.
+    cutoff_date is an inclusive publication-date bound for every source, including
+    DOI-only Crossref results. Filtered future results do not count as unresolved.
+    Missing normalized dates raise when a cutoff is requested.
     """
+    cutoff = parse_cutoff_date(cutoff_date)
     requests = [(original, *_identifier(original)) for original in ids]
     if not requests:
         return pd.DataFrame(columns=ABSTRACT_COLUMNS)
@@ -321,11 +328,15 @@ def get_abstracts(
                 missing.append(item["requested_id"])
         if strict and missing:
             raise ValueError(f"Abstracts unavailable after PubMed, PMC and Crossref: {missing}")
-        return (
-            pd.DataFrame.from_records(result, columns=ABSTRACT_COLUMNS)
-            .astype(object)
-            .where(lambda frame: frame.notna(), None)
-        )
+        if cutoff is not None:
+            for row in result:
+                if row["source"] == "crossref":
+                    row["pubdate_search"] = crossref_abstracts.normalized_publication_date(row)
+        frame = pd.DataFrame.from_records(result, columns=ABSTRACT_COLUMNS)
+        if cutoff is not None:
+            frame = pubmed_abstracts._filter_metadata_by_cutoff(frame, cutoff)
+        return frame.astype(object).where(lambda frame: frame.notna(), None).reset_index(drop=True)
+
     finally:
         if conn is None:
             db_conn.close()

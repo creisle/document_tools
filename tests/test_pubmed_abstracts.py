@@ -424,11 +424,9 @@ def test_get_abstracts_manages_connection_when_none_supplied(monkeypatch):
 
     monkeypatch.setattr(pubmed_abstracts, "create_db_table", create_abstract_table)
 
-    from document_tools.clients import pubmed_metadata
-
     create_metadata_table = Mock()
 
-    monkeypatch.setattr(pubmed_metadata, "create_db_table", create_metadata_table)
+    monkeypatch.setattr(pubmed_abstracts, "create_metadata_table", create_metadata_table)
 
     monkeypatch.setattr(
         pubmed_abstracts,

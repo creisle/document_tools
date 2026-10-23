@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import re
 
-
 # Explicit solid-neoplasm wording, regardless of biomarker requirements or disease stage.
 SOLID_TUMOR_PATTERN = re.compile(
     r"(?<!non-)(?<!non )\bsolid[\s-]+"

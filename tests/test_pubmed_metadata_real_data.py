@@ -179,6 +179,8 @@ def test_add_metadata_to_db_uses_expected_upsert(monkeypatch):
         "journal",
         "pmcid",
         "pubdate",
+        "epubdate",
+        "pubdate_search",
         "pubtype",
         "title",
     ]
