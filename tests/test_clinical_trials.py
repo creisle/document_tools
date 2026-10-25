@@ -448,7 +448,7 @@ def test_load_trials_to_db_uses_real_trial_and_updates_versioned_storage(monkeyp
     row = calls.upserts[0].iloc[0]
     assert row["nct_id"] == "NCT05919264"
     assert row["trial_version"] == "2026-08-17"
-    assert row["overall_status"] == "RECRUITING"
+    assert row.get("overall_status") == "RECRUITING"
     assert row["intervention_type"] == "DRUG"
     assert row["age"] == "ADULT"
     assert row["sex"] is None
@@ -576,7 +576,14 @@ def test_get_trials_handles_unavailable_first_posted_date(monkeypatch, caplog, s
 def test_get_trials_returns_version_on_cutoff_without_metadata_fetch(monkeypatch):
     trial_id = "NCT01234567"
     expected = pd.DataFrame(
-        [{"nct_id": trial_id, "trial_version": "2025-04-11", "text": "Historical text"}]
+        [
+            {
+                "nct_id": trial_id,
+                "trial_version": "2025-04-11",
+                "text": "Historical text",
+                "overall_status": "RECRUITING",
+            }
+        ]
     )
     monkeypatch.setattr(ct, "load_trials_to_db", lambda *args, **kwargs: None)
     monkeypatch.setattr(ct, "get_trial_documents_from_db", lambda *args, **kwargs: expected)

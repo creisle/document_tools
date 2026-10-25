@@ -827,7 +827,7 @@ def get_trial_documents_from_db(
 
 def _selected_trial_versions(db_conn: DbConnection, cutoff_date: str | None) -> list[dict]:
     """Fetch one version per trial and only the metadata needed for cheap filters."""
-    cutoff_sql = "WHERE trial_version <= %s" if cutoff_date is not None else ""
+    cutoff_sql = "WHERE trial_version <= %s" if cutoff_date else ""
     return [
         dict(row)
         for row in db_conn.execute(
@@ -843,7 +843,7 @@ def _selected_trial_versions(db_conn: DbConnection, cutoff_date: str | None) -> 
                 GROUP BY nct_id
             ) AS latest USING (nct_id, trial_version)
             """,
-            [cutoff_date] if cutoff_date is not None else [],
+            [cutoff_date] if cutoff_date else [],
         ).fetchall()
     ]
 
@@ -911,7 +911,7 @@ def search_trials(
     By default, sync ClinicalTrials.gov when the saved watermark is behind the
     relevant date. Set ``sync=False`` to use only stored records.
     """
-    if cutoff_date is not None and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", cutoff_date):
+    if cutoff_date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", cutoff_date):
         raise ValueError("cutoff_date must use YYYY-MM-DD")
     if not isinstance(require_intervention, bool):
         raise TypeError("require_intervention must be a boolean")
@@ -962,6 +962,7 @@ def search_trials(
                 update_changed_trials_in_db()
 
         selected = _selected_trial_versions(conn, cutoff_date)
+        selected = [row for row in selected if row["overall_status"] != "WITHHELD"]
         if statuses is not None:
             selected = [
                 row for row in selected if (row["overall_status"] or "").upper() in statuses
@@ -1027,23 +1028,19 @@ def replace_trial_terms(
     for table_name, index in ((TRIAL_CONDITION_TABLE_NAME, 2), (TRIAL_DRUG_TABLE_NAME, 3)):
         if table_name not in tables:
             continue
-        with db_conn.cursor() as cur:
-            with cur.copy(
+        with (
+            db_conn.cursor() as cur,
+            cur.copy(
                 f"COPY {table_name} (nct_id, trial_version, name, source, mesh_id) FROM STDIN"
-            ) as copy:
-                for record in records:
-                    nct_id, version, conditions, drugs = record
-                    for term in conditions if index == 2 else drugs:
-                        if source is None or term["source"] == source:
-                            copy.write_row(
-                                (
-                                    nct_id.upper(),
-                                    version,
-                                    term["name"],
-                                    term["source"],
-                                    term["mesh_id"],
-                                )
-                            )
+            ) as copy,
+        ):
+            for record in records:
+                nct_id, version, conditions, drugs = record
+                for term in conditions if index == 2 else drugs:
+                    if source is None or term["source"] == source:
+                        copy.write_row(
+                            (nct_id.upper(), version, term["name"], term["source"], term["mesh_id"])
+                        )
 
     # Shared normalizations are unchanged: each raw condition name refers to its
     # global mapping independently of the trial versions that contain it.
@@ -1115,6 +1112,13 @@ def _stored_versions_for_ids(db_conn: DbConnection, nct_ids: list[str]) -> set[t
     return {(str(row["nct_id"]), str(row["trial_version"])) for row in rows}
 
 
+def is_withheld_trial(trial: dict) -> bool:
+    """Identify trial records whose details are withheld from public access."""
+    return (
+        trial.get("protocolSection", {}).get("statusModule", {}).get("overallStatus") == "WITHHELD"
+    )
+
+
 def load_trials_to_db(
     db_conn: DbConnection,
     nct_ids: list[str],
@@ -1180,6 +1184,24 @@ def load_trials_to_db(
                 identification["nctId"] = nct_id
             if skip_existing_versions and (nct_id, version) in existing:
                 stats["unchanged_versions"] += 1
+                continue
+
+            if is_withheld_trial(trial):
+                logging.info("Storing withheld trial version: %s (%s)", nct_id, version)
+                rows.append(
+                    {
+                        "nct_id": nct_id,
+                        "trial_version": version,
+                        "text": "",
+                        "overall_status": "WITHHELD",
+                        "json_data": trial,
+                        "intervention_type": None,
+                        "sex": None,
+                        "age": None,
+                        "conditions": [],
+                        "drugs": [],
+                    }
+                )
                 continue
             text = build_trial_document(trial)
             if text is None:
@@ -1428,6 +1450,14 @@ def get_trials(
             if strict:
                 raise KeyError(message)
             logging.warning(message)
+
+        # Withheld records were retrieved successfully, so exclude them only after
+        # the missing-record checks have completed.
+        if not df.empty:
+            withheld = df["overall_status"].eq("WITHHELD").fillna(False)
+            if withheld.any():
+                logging.info("Excluding withheld trials: %s", df.loc[withheld, "nct_id"].tolist())
+                df = df.loc[~withheld].reset_index(drop=True)
 
         return df
     finally:
