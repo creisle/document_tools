@@ -912,7 +912,7 @@ def search_trials(
     relevant date. Set ``sync=False`` to use only stored records.
     """
     if cutoff_date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", cutoff_date):
-        raise ValueError("cutoff_date must use YYYY-MM-DD")
+        raise ValueError(f"cutoff_date must use YYYY-MM-DD found: {cutoff_date}")
     if not isinstance(require_intervention, bool):
         raise TypeError("require_intervention must be a boolean")
 
