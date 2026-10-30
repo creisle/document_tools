@@ -35,7 +35,6 @@ __all__ = [
 
 def get_work(
     doi: str,
-    *,
     session: "requests_cache.CachedSession | None" = None,
     mailto: str | None = None,
     api_token: str | None = None,
@@ -80,7 +79,6 @@ def get_work(
 
 def _get_work_batch(
     dois: list[str],
-    *,
     session: "requests_cache.CachedSession | None",
     mailto: str | None,
     api_token: str | None,
@@ -137,7 +135,6 @@ def _get_work_batch(
 
 def fetch_works_from_api(
     dois: list[str],
-    *,
     session: "requests_cache.CachedSession | None" = None,
     mailto: str | None = None,
     api_token: str | None = None,

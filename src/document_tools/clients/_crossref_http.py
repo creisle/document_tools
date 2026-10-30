@@ -14,7 +14,7 @@ API_EXPIRY = 7 * 24 * 60 * 60
 
 
 @lru_cache(maxsize=2)
-def _default_session(*, per_second: int = 5) -> "requests_cache.CachedSession":
+def _default_session(per_second: int = 5) -> "requests_cache.CachedSession":
     # A separate session avoids forwarding NCBI authentication headers to Crossref.
     return setup_cached_session(
         cache_name=str(HTTP_CACHE_FILE),
@@ -27,7 +27,7 @@ def _default_session(*, per_second: int = 5) -> "requests_cache.CachedSession":
 
 
 def _request_options(
-    *, mailto: str | None = None, api_token: str | None = None
+    mailto: str | None = None, api_token: str | None = None
 ) -> tuple[dict[str, str], dict[str, str]]:
     """Build shared Crossref identification headers and query parameters."""
     token = CROSSREF_CONFIG.api_token if api_token is None else api_token

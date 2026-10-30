@@ -10,7 +10,6 @@ from document_tools.clients import pubmed_metadata
 
 
 def _metadata_row(
-    *,
     uid: str = "123",
     pmid: str = "123",
     pmcid: str = "PMC123",
@@ -178,7 +177,7 @@ def test_add_metadata_to_db_uses_expected_upsert(monkeypatch, as_dataframe):
 def test_get_pubmed_metadata_routes_pubmed_and_pmc_ids(monkeypatch, caplog):
     calls = []
 
-    def fake_get(ids, *, database, **kwargs):
+    def fake_get(ids, database, **kwargs):
         calls.append((ids, database, kwargs))
         return [{"uid": ids[0], "database": database}] if ids else []
 
@@ -197,7 +196,7 @@ def test_get_pubmed_metadata_routes_pubmed_and_pmc_ids(monkeypatch, caplog):
 def test_get_pubmed_metadata_deduplicates_ids(monkeypatch):
     calls = []
 
-    def fake_get(ids, *, database, **kwargs):
+    def fake_get(ids, database, **kwargs):
         calls.append((set(ids), database))
         return []
 

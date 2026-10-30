@@ -30,7 +30,7 @@ def batched(items, batch_size):
         yield items[start : start + batch_size]
 
 
-def execute_batches(dest, sql, values, *, table, batch_size):
+def execute_batches(dest, sql, values, table, batch_size):
     if not values:
         return
 

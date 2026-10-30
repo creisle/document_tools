@@ -98,7 +98,7 @@ class FakeCopy:
 
 
 class FakeConn:
-    def __init__(self, *, missing=None, total=4):
+    def __init__(self, missing=None, total=4):
         self.raw = [{"name": "Lung cancer"}]
         self.queries = []
         self.copied = []
@@ -271,3 +271,25 @@ class FakeRows:
 
     def fetchall(self):
         return self.rows
+
+
+def test_existing_disease_index_can_be_loaded_and_searched():
+    from document_tools.trial_condition_normalization import (
+        disease_index_exists,
+        trial_term_mapper_available,
+    )
+
+    if not trial_term_mapper_available():
+        pytest.skip("trial-normalization optional dependencies are not installed")
+    if not disease_index_exists():
+        pytest.skip("trial_term_mapper disease index has not been built")
+
+    from trial_term_mapper import SapBERTMapper
+
+    mapper = SapBERTMapper()
+    mapper.load("disease")
+    matches = mapper.search("lung cancer", top_k=1)
+
+    assert len(matches) == 1
+    assert matches[0]["concept_id"]
+    assert matches[0]["preferred_name"]

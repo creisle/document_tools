@@ -57,7 +57,6 @@ def parse_mappings(path: Path):
 def _replace_mappings(
     conn,
     records: Iterable[tuple[str, str | None, str | None, str | None, float | None]],
-    *,
     mapper_version: str | None = None,
 ) -> dict[str, int]:
     """Atomically replace mappings for the condition names supplied in records."""
@@ -100,7 +99,7 @@ def _replace_mappings(
     return {"input_rows": count, "mappings": inserted}
 
 
-def import_mappings(conn, path: Path, *, mapper_version: str | None = None) -> dict[str, int]:
+def import_mappings(conn, path: Path, mapper_version: str | None = None) -> dict[str, int]:
     """Import mappings from CSV, replacing mappings only for supplied raw names.
 
     An unmapped row clears existing mappings for that name. Conditions not in
@@ -110,9 +109,32 @@ def import_mappings(conn, path: Path, *, mapper_version: str | None = None) -> d
     return _replace_mappings(conn, parse_mappings(path), mapper_version=mapper_version)
 
 
+def trial_term_mapper_available() -> bool:
+    """Return whether the optional trial-term normalization dependencies are installed."""
+    try:
+        import platformdirs  # noqa: F401
+        import pyarrow  # noqa: F401
+        import torch  # noqa: F401
+        import transformers  # noqa: F401
+
+        from trial_term_mapper import SapBERTMapper  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+def disease_index_exists(base_dir: str | Path | None = None) -> bool:
+    """Return whether the disease vector index and metadata have been built."""
+    try:
+        from trial_term_mapper.config import _paths_for
+    except ImportError:
+        return False
+    index_path, metadata_path = _paths_for("disease", base_dir)
+    return Path(index_path).is_file() and Path(metadata_path).is_file()
+
+
 def normalize_conditions(
     conn,
-    *,
     base_dir: str | Path | None = None,
     top_k: int = 5,
     min_similarity: float | None = None,

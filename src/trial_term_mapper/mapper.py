@@ -282,7 +282,7 @@ class SapBERTMapper:
         print(f"New terms: {len(added):,}; removed vectors: {len(removed_ids):,}")
         self._save(index_path, metadata_path)
 
-    def sync(self, entity_type, terms_path=None, base_dir=None, *, batch_size=128, rebuild=False):
+    def sync(self, entity_type, terms_path=None, base_dir=None, batch_size=128, rebuild=False):
         """Sync an entity index from a CSV or the cached GraphKB export."""
         index_path, metadata_path = _paths_for(entity_type, base_dir)
         if terms_path is None:

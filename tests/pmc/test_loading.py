@@ -9,7 +9,6 @@ from document_tools.clients import pmc
 
 
 def _document(
-    *,
     pmcid: str = "PMC1",
     xml: str = "<article>content</article>",
     md: str | None = None,

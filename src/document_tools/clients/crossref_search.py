@@ -71,7 +71,6 @@ def _restrict_cancer_journals(filters: dict[str, _FilterValue]) -> None:
 
 def search_req(
     keyword: str,
-    *,
     cursor: str = "*",
     rows: int = 1000,
     query_field: Literal["query", "query.title"] = "query",
@@ -158,7 +157,6 @@ def search_req(
 def crossref_keyword_search(
     keyword: str,
     max_citations: int | None = 1000,
-    *,
     has_abstract: bool = True,
     cancer_journals_only: bool = False,
     query_field: Literal["query", "query.title"] = "query",

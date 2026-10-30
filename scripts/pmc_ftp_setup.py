@@ -155,7 +155,7 @@ def _download_archives(session: requests.Session, listing: pd.DataFrame, output_
         _download_file(session, url, output_dir / url.rsplit("/", 1)[-1])
 
 
-def download_oa_license_data(data_dir: str | Path | None = None, *, session=None) -> Path:
+def download_oa_license_data(data_dir: str | Path | None = None, session=None) -> Path:
     """Download the PMC OA license/index CSV if it is not already present."""
     session = session or requests.Session()
 
@@ -171,7 +171,7 @@ def _historical_archive_links(session: requests.Session) -> list[str]:
 
 
 def download_historical_ocr(
-    data_dir: str | Path | None = None, *, session: requests.Session | None = None
+    data_dir: str | Path | None = None, session: requests.Session | None = None
 ) -> Path:
     """Optionally download the PMC historical-OCR archives."""
     session = session or requests.Session()
@@ -190,7 +190,6 @@ def download_historical_ocr(
 
 def download_pmc_ftp(
     data_dir: str | Path | None = None,
-    *,
     session: requests.Session | None = None,
     include_historical_ocr: bool = False,
 ) -> Path:
@@ -299,7 +298,7 @@ def extract_archive_directory(path: str | Path, workers: int = 10) -> Path:
     return complete
 
 
-def extract_pmc_ftp(data_dir: str | Path | None = None, *, workers: int = 10) -> Path:
+def extract_pmc_ftp(data_dir: str | Path | None = None, workers: int = 10) -> Path:
     """Extract downloaded OA bulk and author-manuscript archives."""
     pmc_root = _pmc_root(data_dir)
 
@@ -341,7 +340,7 @@ def _iter_xml_files(directory: Path) -> Iterable[Path]:
 
 
 def _backfill_directory(
-    conn, directory: Path, *, is_manuscript: bool, licenses: dict[str, str | None], batch_size: int
+    conn, directory: Path, is_manuscript: bool, licenses: dict[str, str | None], batch_size: int
 ) -> int:
     from biomed_article_converter import is_abstract_only
 
@@ -402,7 +401,7 @@ def _backfill_directory(
     return inserted
 
 
-def backfill_pmc_ftp(data_dir: str | Path | None = None, *, batch_size: int = 1000) -> int:
+def backfill_pmc_ftp(data_dir: str | Path | None = None, batch_size: int = 1000) -> int:
     """Explicitly backfill all extracted PMC XML files into PostgreSQL."""
     from document_tools.db import connect
 
@@ -437,7 +436,7 @@ def backfill_pmc_ftp(data_dir: str | Path | None = None, *, batch_size: int = 10
 
 
 def setup_pmc_ftp(
-    data_dir: str | Path | None = None, *, workers: int = 10, include_historical_ocr: bool = False
+    data_dir: str | Path | None = None, workers: int = 10, include_historical_ocr: bool = False
 ) -> Path:
     """Download and extract the optional PMC filesystem cache.
 

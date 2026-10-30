@@ -23,7 +23,7 @@ class FixtureResponse:
 
 
 class LitVarFixtureSession:
-    def __init__(self, *, error: bool = False):
+    def __init__(self, error: bool = False):
         self.error = error
         self.calls = []
 

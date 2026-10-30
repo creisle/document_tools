@@ -65,9 +65,7 @@ def test_refresh_exports_and_syncs_both_indexes(tmp_path, monkeypatch):
         def __init__(self, **kwargs):
             pass
 
-        def sync(
-            self, entity_type, terms_path=None, base_dir=None, *, batch_size=128, rebuild=False
-        ):
+        def sync(self, entity_type, terms_path=None, base_dir=None, batch_size=128, rebuild=False):
             assert entity_type in ("disease", "therapy")
             calls.append(("sync", terms_path.name, batch_size, rebuild))
 

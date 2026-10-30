@@ -46,7 +46,7 @@ def describe_plan(node: dict) -> list[str]:
     return result
 
 
-def timed(conn, label: str, sql: str, params: list | None = None, *, fetch: bool = False):
+def timed(conn, label: str, sql: str, params: list | None = None, fetch: bool = False):
     start = time.perf_counter()
     cur = conn.execute(sql, params)
     rows = cur.fetchall() if fetch else None

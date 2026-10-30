@@ -201,7 +201,7 @@ def test_auto_connection_is_read_only_and_closed(monkeypatch):
         def close(self):
             calls.append("closed")
 
-    def get_conn(*, read_only):
+    def get_conn(read_only):
         calls.append(("read_only", read_only))
         return Wrapper()
 
@@ -326,7 +326,7 @@ def test_auto_sync_uses_separate_writable_connection(monkeypatch):
         def close(self):
             closed.append(True)
 
-    def open_conn(*, read_only):
+    def open_conn(read_only):
         modes.append(read_only)
         return ReadOnlyWrapper()
 

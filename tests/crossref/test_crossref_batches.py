@@ -16,7 +16,7 @@ def work(doi):
     return {"DOI": doi, "abstract": "<jats:p>Deposited abstract.</jats:p>"}
 
 
-def reply(items, *, total=None):
+def reply(items, total=None):
     response = Mock(status_code=200, from_cache=False, url=crossref.WORKS_URL)
     response.json.return_value = {
         "status": "ok",

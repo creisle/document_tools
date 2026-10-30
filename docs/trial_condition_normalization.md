@@ -62,7 +62,15 @@ GraphKB credentials can be supplied with `GRAPHKB_USER` and `GRAPHKB_PASS`; `GRA
 
 ### 2. Normalize new condition names
 
-Map only condition names that do not yet have a stored normalization:
+ClinicalTrials.gov synchronization automatically normalizes newly encountered unmapped condition names when the `trial-normalization` optional dependencies are installed **and** a disease index already exists. Sync never builds or refreshes the index automatically.
+
+If the optional dependencies are not installed, synchronization simply skips normalization. If they are installed but the disease index has not been built, synchronization emits a warning with the command needed to create it:
+
+```bash
+poetry run trial-term-mapper refresh --entity-types disease
+```
+
+Once the index exists, normal trial synchronization keeps `trial_condition_normalization` up to date. The explicit normalization command remains useful for backfills, manual reruns, or intentionally remapping existing terms:
 
 ```bash
 poetry run document-tools-trial-normalization --normalize

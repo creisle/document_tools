@@ -94,7 +94,7 @@ def export_terms(entity_type, output=None, base_dir=None, url=None, username=Non
     try:
         from pori_python.graphkb.util import GraphKBConnection
     except ImportError as error:
-        raise ImportError("GraphKB export requires: poetry install -E gkb") from error
+        raise ImportError("GraphKB export requires: poetry install -E pori-python") from error
 
     base = cache_dir(base_dir)
     base.mkdir(parents=True, exist_ok=True)

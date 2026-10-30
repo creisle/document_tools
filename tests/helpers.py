@@ -8,7 +8,7 @@ import requests
 class RecordedSession(requests.Session):
     """Requests-like session that serves previously captured HTTP responses from disk."""
 
-    def __init__(self, fixture: str | Path, *, status_code: int = 200):
+    def __init__(self, fixture: str | Path, status_code: int = 200):
         # Initialize the base requests.Session attributes
         super().__init__()
         self.fixture = Path(fixture)

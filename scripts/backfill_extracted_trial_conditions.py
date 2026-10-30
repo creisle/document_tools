@@ -35,7 +35,7 @@ REPORTED_CONDITION_PREFILTER = (
 
 
 def matching_conditions(
-    rows: list[dict], *, titles_only: bool = False
+    rows: list[dict], titles_only: bool = False
 ) -> list[tuple[str, object, str]]:
     """Return unique version-specific hints from eligibility and/or document titles."""
     matches = []
@@ -67,7 +67,7 @@ def store_conditions(conn, conditions: list[tuple[str, object, str]]) -> int:
     return cursor.rowcount
 
 
-def backfill_reported_conditions(conn, *, nct_id: str | None = None, dry_run: bool = False) -> int:
+def backfill_reported_conditions(conn, nct_id: str | None = None, dry_run: bool = False) -> int:
     """Backfill broad and biomarker-stripped names from reported conditions.
 
     Read only the versioned reported-condition table; never load trial documents.
@@ -126,7 +126,6 @@ def backfill_reported_conditions(conn, *, nct_id: str | None = None, dry_run: bo
 
 def backfill(
     conn,
-    *,
     batch_size: int = 10000,
     nct_id: str | None = None,
     dry_run: bool = False,

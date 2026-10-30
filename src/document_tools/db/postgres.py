@@ -13,7 +13,7 @@ from ..config import DATABASE_CONFIG
 MAX_INSERT_ROWS = 500
 
 
-def connect(*, read_only: bool = False, **kwargs) -> Connection[dict[str, Any]]:
+def connect(read_only: bool = False, **kwargs) -> Connection[dict[str, Any]]:
     """Connect to the configured PostgreSQL database."""
     conn = psycopg.connect(DATABASE_CONFIG.url, row_factory=dict_row, autocommit=True, **kwargs)  # type: ignore
     if read_only:
@@ -30,7 +30,6 @@ def append_df_to_sql(
     tablename: str,
     conn: Connection[dict[str, Any]],
     no_progress_bar: bool | None = None,
-    *,
     conflict_columns: list[str] | None = None,
     update_columns: list[str] | None = None,
 ) -> int:

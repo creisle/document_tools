@@ -895,7 +895,6 @@ def search_trials(
     conditions: Iterable[str],
     db_conn: DbConnection | None = None,
     cutoff_date: str | None = None,
-    *,
     status: str | Iterable[str] | None = None,
     require_intervention: bool = False,
     sync: bool = True,
@@ -995,7 +994,6 @@ def search_trials(
 def replace_trial_terms(
     db_conn: DbConnection,
     records: list[tuple[str, str, list[dict], list[dict]]],
-    *,
     source: str | None = None,
 ) -> None:
     """Replace a batch of version-specific terms. Caller manages the transaction.
@@ -1265,6 +1263,27 @@ def load_trials_to_db(
     return stats if skip_existing_versions else None
 
 
+def _normalize_trial_conditions_after_sync(db_conn: DbConnection) -> None:
+    """Normalize unmapped trial conditions when the optional mapper is ready."""
+    from ..trial_condition_normalization import (
+        disease_index_exists,
+        normalize_conditions,
+        trial_term_mapper_available,
+    )
+
+    if not trial_term_mapper_available():
+        return
+    if not disease_index_exists():
+        logging.warning(
+            "trial_term_mapper is installed, but the disease normalization index has not "
+            "been built. Trial condition normalization will be skipped. Build the index "
+            "with: trial-term-mapper refresh --entity-types disease"
+        )
+        return
+    stats = normalize_conditions(db_conn)
+    logging.info("trial condition normalization results: %s", stats)
+
+
 def update_all_trials_in_db(
     db_conn: DbConnection | None = None, chunk_size: int = 100, strict: bool = True
 ) -> int:
@@ -1286,6 +1305,7 @@ def update_all_trials_in_db(
                 strict=strict,
                 skip_existing_versions=False,
             )
+        _normalize_trial_conditions_after_sync(conn)
         if strict:
             set_trial_sync_date(conn, sync_date)
         else:
@@ -1356,6 +1376,7 @@ def update_changed_trials_in_db(
                 strict=strict,
             )
             logging.info("ClinicalTrials.gov sync results: %s", stats)
+        _normalize_trial_conditions_after_sync(conn)
         if strict:
             set_trial_sync_date(conn, through)
             logging.info("advanced ClinicalTrials.gov sync watermark to %s", through)

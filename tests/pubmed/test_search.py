@@ -7,7 +7,7 @@ SEARCH_PARAMS = {"db": "pubmed", "term": "TP53", "retmode": "json", "sort": "rel
 
 
 class FakeResponse:
-    def __init__(self, data=None, *, text="", json_error=None, from_cache=False, url=ESEARCH_URL):
+    def __init__(self, data=None, text="", json_error=None, from_cache=False, url=ESEARCH_URL):
         self._data = data
         self.text = text
         self._json_error = json_error

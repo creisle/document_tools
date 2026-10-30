@@ -12,6 +12,14 @@ import pytest
 
 import document_tools.clients.clinical_trials as ct
 
+NORMALIZE_AFTER_SYNC = ct._normalize_trial_conditions_after_sync
+
+
+@pytest.fixture(autouse=True)
+def disable_automatic_trial_condition_normalization(monkeypatch):
+    """Keep sync tests independent of optional local normalization resources."""
+    monkeypatch.setattr(ct, "_normalize_trial_conditions_after_sync", lambda conn: None)
+
 
 class FakeConn:
     def __init__(self, existing=(), today=date(2026, 10, 18)):
@@ -58,6 +66,9 @@ def test_sync_fetches_all_changed_trials_and_advances_one_watermark(monkeypatch)
         return {"new_trials": 1, "new_versions": 1, "unchanged_versions": 0}
 
     monkeypatch.setattr(ct, "load_trials_to_db", load)
+    monkeypatch.setattr(
+        ct, "_normalize_trial_conditions_after_sync", lambda _: events.append(("normalize",))
+    )
     monkeypatch.setattr(ct, "set_trial_sync_date", lambda _, d: events.append(("advance", d)))
     assert ct.update_changed_trials_in_db(db_conn=conn) == 2
     assert events == [
@@ -67,8 +78,35 @@ def test_sync_fetches_all_changed_trials_and_advances_one_watermark(monkeypatch)
             ["NCT00000001", "NCT00000002"],
             {"chunk_size": 100, "only_missing": False, "force_refresh": True, "strict": True},
         ),
+        ("normalize",),
         ("advance", "2026-10-18"),
     ]
+
+
+def test_already_synchronized_does_not_normalize(monkeypatch):
+    conn = FakeConn(today=date(2026, 10, 18))
+    monkeypatch.setattr(ct, "get_trial_sync_date", lambda _: "2026-10-18")
+    monkeypatch.setattr(
+        ct,
+        "_normalize_trial_conditions_after_sync",
+        lambda _: pytest.fail("should not normalize when no sync ran"),
+    )
+
+    assert ct.update_changed_trials_in_db(db_conn=conn) == 0
+
+
+def test_full_refresh_normalizes_once_before_advancing_watermark(monkeypatch):
+    conn = FakeConn(existing={("NCT00000001", "2026-10-17")})
+    events = []
+    monkeypatch.setattr(ct, "_get_stored_trial_ids", lambda _: ["NCT00000001"])
+    monkeypatch.setattr(ct, "load_trials_to_db", lambda *args, **kwargs: events.append(("load",)))
+    monkeypatch.setattr(
+        ct, "_normalize_trial_conditions_after_sync", lambda _: events.append(("normalize",))
+    )
+    monkeypatch.setattr(ct, "set_trial_sync_date", lambda _, d: events.append(("advance", d)))
+
+    assert ct.update_all_trials_in_db(db_conn=conn) == 1
+    assert events == [("load",), ("normalize",), ("advance", "2026-10-18")]
 
 
 def test_full_refresh_explicitly_overwrites_existing_versions(monkeypatch):
@@ -367,3 +405,56 @@ def test_postgres_sync_lock_survives_commit_and_releases_on_disconnect():
             finally:
                 if acquired:
                     waiter.execute("SELECT pg_advisory_unlock(%s)", [ct.TRIAL_SYNC_LOCK_KEY])
+
+
+def test_sync_normalization_skips_when_mapper_dependencies_are_unavailable(monkeypatch):
+    import document_tools.trial_condition_normalization as normalization
+
+    monkeypatch.setattr(normalization, "trial_term_mapper_available", lambda: False)
+    monkeypatch.setattr(
+        normalization,
+        "disease_index_exists",
+        lambda: pytest.fail("index should not be checked without mapper dependencies"),
+    )
+    monkeypatch.setattr(
+        normalization,
+        "normalize_conditions",
+        lambda conn: pytest.fail("normalization should be skipped"),
+    )
+
+    NORMALIZE_AFTER_SYNC(FakeConn())
+
+
+def test_sync_normalization_warns_when_disease_index_is_missing(monkeypatch, caplog):
+    import document_tools.trial_condition_normalization as normalization
+
+    monkeypatch.setattr(normalization, "trial_term_mapper_available", lambda: True)
+    monkeypatch.setattr(normalization, "disease_index_exists", lambda: False)
+    monkeypatch.setattr(
+        normalization,
+        "normalize_conditions",
+        lambda conn: pytest.fail("normalization should be skipped"),
+    )
+
+    NORMALIZE_AFTER_SYNC(FakeConn())
+
+    assert "disease normalization index has not been built" in caplog.text
+    assert "trial-term-mapper refresh --entity-types disease" in caplog.text
+
+
+def test_sync_normalization_runs_when_mapper_and_index_are_available(monkeypatch):
+    import document_tools.trial_condition_normalization as normalization
+
+    conn = FakeConn()
+    calls = []
+    monkeypatch.setattr(normalization, "trial_term_mapper_available", lambda: True)
+    monkeypatch.setattr(normalization, "disease_index_exists", lambda: True)
+    monkeypatch.setattr(
+        normalization,
+        "normalize_conditions",
+        lambda db_conn: calls.append(db_conn) or {"conditions": 2, "mappings": 2},
+    )
+
+    NORMALIZE_AFTER_SYNC(conn)
+
+    assert calls == [conn]

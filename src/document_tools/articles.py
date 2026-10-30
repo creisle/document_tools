@@ -129,7 +129,6 @@ def get_abstracts(
     conn: DbConnection | None = None,
     strict: bool = False,
     cutoff_date: str | None = None,
-    *,
     crossref_session: "requests_cache.CachedSession | None" = None,
     mailto: str | None = None,
     api_token: str | None = None,

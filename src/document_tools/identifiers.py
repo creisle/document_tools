@@ -41,7 +41,6 @@ def _fetch_metadata(
     ids: list[str],
     conn: DbConnection,
     session: "requests_cache.CachedSession",
-    *,
     force_refresh: bool = False,
     cache_results: bool = True,
 ) -> list[dict]:
@@ -67,7 +66,7 @@ def _group_pmids_by_doi(rows: list[dict], dois: list[str]) -> dict[str, list[str
 
 
 def _search_doi_batch(
-    dois: list[str], session: "requests_cache.CachedSession", *, force_refresh: bool = False
+    dois: list[str], session: "requests_cache.CachedSession", force_refresh: bool = False
 ) -> list[str]:
     """Search an OR query, paging every candidate PMID before verification."""
     terms = [doi.replace("\\", "\\\\").replace('"', '\\"') for doi in dois]
@@ -128,7 +127,6 @@ def _search_doi_batch(
 def dois_to_pmids(
     dois: list[str],
     conn: DbConnection | None = None,
-    *,
     session: "requests_cache.CachedSession | None" = None,
     search_batch_size: int = 50,
     expiry_days: int = 7,
@@ -220,7 +218,6 @@ def dois_to_pmids(
 def doi_to_pmids(
     doi: str,
     conn: DbConnection | None = None,
-    *,
     session: "requests_cache.CachedSession | None" = None,
     expiry_days: int = 7,
     force_refresh: bool = False,
@@ -241,7 +238,6 @@ def doi_to_pmids(
 def pmids_to_dois(
     pmids: list[str],
     conn: DbConnection | None = None,
-    *,
     session: "requests_cache.CachedSession | None" = None,
 ) -> dict[str, str | None]:
     """Resolve PMID-to-DOI mappings with batched reads and metadata fetches."""
@@ -278,7 +274,6 @@ def pmids_to_dois(
 def pmid_to_doi(
     pmid: str,
     conn: DbConnection | None = None,
-    *,
     session: "requests_cache.CachedSession | None" = None,
 ) -> str | None:
     """Resolve one PMID using the shared batched resolver."""

@@ -15,7 +15,6 @@ DATA = Path(__file__).parent.parent / "data" / "api"
 
 
 def _abstract(
-    *,
     pmid: str = "42561022",
     xml: str = "<PubmedArticle />",
     md: str | None = None,
