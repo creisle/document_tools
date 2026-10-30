@@ -11,7 +11,7 @@ from document_tools.clients.clinical_trials import (
     simplify_trial_locations,
 )
 
-DATA = Path(__file__).parent / "data" / "api"
+DATA = Path(__file__).parent.parent / "data" / "api"
 
 
 def _trial() -> dict:

@@ -10,7 +10,7 @@ import pytest
 
 import document_tools.clients.clinical_trials as ct
 
-DATA = Path(__file__).parent / "data" / "api"
+DATA = Path(__file__).parent.parent / "data" / "api"
 
 
 def _trial(name: str = "clinicaltrials_NCT05919264.json") -> dict:

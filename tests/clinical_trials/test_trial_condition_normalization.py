@@ -171,7 +171,7 @@ def test_import_stores_mappings_once_per_original_name(tmp_path):
 
 
 def test_schema_and_migration():
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[2]
     sql = (root / "migrations" / "0009_add_trial_condition_normalization.sql").read_text()
     assert "CREATE TABLE IF NOT EXISTS trial_condition_normalization" in sql
     assert "PRIMARY KEY (nct_id, trial_version, condition_name, ontology, term_id)" in sql

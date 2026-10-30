@@ -15,9 +15,9 @@ from document_tools.clients.clinical_trials import (
     get_trials_updated_since,
 )
 
-from .helpers import RecordedSession
+from ..helpers import RecordedSession
 
-DATA = Path(__file__).parent / "data" / "api"
+DATA = Path(__file__).parent.parent / "data" / "api"
 
 
 def test_get_trial_from_recorded_clinicaltrials_response():

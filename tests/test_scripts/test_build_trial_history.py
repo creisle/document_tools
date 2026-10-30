@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).parents[1] / "scripts" / "build_trial_history.py"
+SCRIPT = Path(__file__).parents[2] / "scripts" / "build_trial_history.py"
 spec = importlib.util.spec_from_file_location("build_trial_history", SCRIPT)
 assert spec is not None and spec.loader is not None
 bth = importlib.util.module_from_spec(spec)
@@ -549,7 +549,7 @@ def _historical_row_from_api(trial: dict) -> dict:
 
 @pytest.mark.parametrize("nct_id", API_VERSION_FIXTURES)
 def test_historical_2026_10_02_versions_match_api_response(nct_id):
-    api_path = Path(__file__).parent / "data" / "api" / f"clinicaltrials_{nct_id}.json"
+    api_path = Path(__file__).parent.parent / "data" / "api" / f"clinicaltrials_{nct_id}.json"
     api_trial = json.loads(api_path.read_text())
     assert (
         api_trial["protocolSection"]["statusModule"]["lastUpdatePostDateStruct"]["date"]
@@ -564,7 +564,7 @@ def test_historical_2026_10_02_versions_match_api_response(nct_id):
 
 
 def _load_api_fixture(nct_id: str) -> dict:
-    api_path = Path(__file__).parent / "data" / "api" / f"clinicaltrials_{nct_id}.json"
+    api_path = Path(__file__).parent.parent / "data" / "api" / f"clinicaltrials_{nct_id}.json"
     return json.loads(api_path.read_text())
 
 

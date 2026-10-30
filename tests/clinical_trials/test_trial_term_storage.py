@@ -170,7 +170,7 @@ def test_new_trial_versions_store_extracted_solid_cancer_conditions(monkeypatch)
     from pathlib import Path
 
     template = json.loads(
-        (Path(__file__).parent / "data/api/clinicaltrials_NCT05919264.json").read_text()
+        (Path(__file__).parent.parent / "data/api/clinicaltrials_NCT05919264.json").read_text()
     )
 
     def trial(nct_id, version):

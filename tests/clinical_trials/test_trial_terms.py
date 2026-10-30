@@ -12,7 +12,7 @@ from document_tools.parsers.trial_terms import (
     extract_trial_drugs,
 )
 
-DATA = Path(__file__).parent / "data" / "api"
+DATA = Path(__file__).parent.parent / "data" / "api"
 
 
 def test_conditions_only_explicit_and_direct_mesh_matches():

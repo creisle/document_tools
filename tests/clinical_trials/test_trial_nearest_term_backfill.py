@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).parents[1] / "scripts" / "build_trial_history.py"
+SCRIPT = Path(__file__).parents[2] / "scripts" / "build_trial_history.py"
 spec = importlib.util.spec_from_file_location("build_trial_history_fallback_test", SCRIPT)
 assert spec and spec.loader
 bth = importlib.util.module_from_spec(spec)

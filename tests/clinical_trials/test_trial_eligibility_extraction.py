@@ -180,7 +180,7 @@ def test_missing_eligibility_section_not_treated_as_document_wide_inclusion():
     assert extract_eligibility_from_markdown("# Study about solid tumors") is None
 
 
-SCRIPT = Path(__file__).parents[1] / "scripts/backfill_extracted_trial_conditions.py"
+SCRIPT = Path(__file__).parents[2] / "scripts/backfill_extracted_trial_conditions.py"
 spec = importlib.util.spec_from_file_location("backfill_extracted_trial_conditions", SCRIPT)
 assert spec is not None and spec.loader is not None
 script = importlib.util.module_from_spec(spec)
@@ -254,7 +254,7 @@ def test_backfill_insert_is_idempotent_and_only_extracted():
 
 
 def test_migration_has_separate_condition_only_constraint():
-    root = Path(__file__).parents[1]
+    root = Path(__file__).parents[2]
     migration = (root / "migrations/0013_allow_extracted_trial_conditions.sql").read_text()
     assert "trial_condition_extracted_source_check" in migration
     assert "'reported', 'derived', 'extracted'" in migration
@@ -262,7 +262,7 @@ def test_migration_has_separate_condition_only_constraint():
 
 
 def test_nearest_version_fallback_ignores_extracted_conditions():
-    history = (Path(__file__).parents[1] / "scripts/build_trial_history.py").read_text()
+    history = (Path(__file__).parents[2] / "scripts/build_trial_history.py").read_text()
     assert "exact_conditions.source IN ('reported', 'derived')" in history
     assert "WHERE terms.source IN ('reported', 'derived')" in history
 

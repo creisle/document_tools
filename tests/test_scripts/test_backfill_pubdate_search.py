@@ -9,7 +9,7 @@ from unittest.mock import Mock
 import pytest
 
 # Load the one-off script by path; it is not an installed package module.
-SCRIPT_PATH = Path(__file__).resolve().parents[1] / "scripts" / "backfill_pubdate_search.py"
+SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "backfill_pubdate_search.py"
 SCRIPT_SPEC = importlib.util.spec_from_file_location("backfill_pubdate_search", SCRIPT_PATH)
 assert SCRIPT_SPEC is not None and SCRIPT_SPEC.loader is not None
 m = importlib.util.module_from_spec(SCRIPT_SPEC)
@@ -637,7 +637,7 @@ def test_recovered_pmid_is_persisted_even_if_dates_are_unchanged(monkeypatch):
 def test_refetch_matches_mixed_pmc_aliases_without_requiring_pmids(monkeypatch):
     payload = json.loads(
         (
-            Path(__file__).parent / "data" / "api" / "pmc_esummary_identifier_aliases.json"
+            Path(__file__).parent.parent / "data" / "api" / "pmc_esummary_identifier_aliases.json"
         ).read_text()
     )["result"]
     raw = [api_metadata("999", "2020", "2019", "PMC999")]

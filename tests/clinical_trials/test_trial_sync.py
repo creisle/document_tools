@@ -96,7 +96,7 @@ def test_sync_failure_does_not_advance_watermark(monkeypatch):
     monkeypatch.setattr(ct, "get_trial_sync_date", lambda _: "2026-10-15")
     monkeypatch.setattr(ct, "get_trials_updated_since", lambda *a, **kw: ["NCT00000001"])
     monkeypatch.setattr(
-        ct, "load_trials_to_db", lambda *a, **kw: (_ for _ in ()).throw(IOError("API down"))
+        ct, "load_trials_to_db", lambda *a, **kw: (_ for _ in ()).throw(OSError("API down"))
     )
     monkeypatch.setattr(ct, "set_trial_sync_date", lambda *_: calls.append("advanced"))
     with pytest.raises(IOError, match="API down"):
@@ -124,7 +124,7 @@ def test_override_may_replay_but_cannot_skip_dates(monkeypatch):
 
 
 def _trial(nct_id, version):
-    path = Path(__file__).parent / "data" / "api" / "clinicaltrials_NCT05919264.json"
+    path = Path(__file__).parent.parent / "data" / "api" / "clinicaltrials_NCT05919264.json"
     data = json.loads(path.read_text())
     protocol = data["protocolSection"]
     protocol["identificationModule"]["nctId"] = nct_id
