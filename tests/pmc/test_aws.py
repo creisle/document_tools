@@ -11,7 +11,7 @@ import pytest
 
 from document_tools.clients import pmc_aws
 
-DATA = Path(__file__).parent / "data" / "api"
+DATA = Path(__file__).parent.parent / "data" / "api"
 REAL_PMC_XML = DATA / "pmc_PMC8279135.xml"
 
 

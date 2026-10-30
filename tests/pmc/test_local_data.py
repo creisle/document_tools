@@ -5,7 +5,7 @@ from pathlib import Path
 
 from document_tools.clients.pmc import get_local_author_xml, get_local_oa_xml
 
-DATA = Path(__file__).parent / "data" / "api"
+DATA = Path(__file__).parent.parent / "data" / "api"
 
 
 def _install_fixture(root: Path, relative_dir: Path) -> str:
