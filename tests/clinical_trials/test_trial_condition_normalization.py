@@ -1,11 +1,11 @@
-"""Mapper-agnostic version-specific normalization export/import tests."""
+"""Shared trial-condition normalization import/export tests."""
 
 import csv
 from contextlib import contextmanager
-from pathlib import Path
 
 import pytest
-from scripts.load_trial_condition_normalizations import (
+
+from document_tools.trial_condition_normalization import (
     export_conditions,
     import_mappings,
     parse_mappings,

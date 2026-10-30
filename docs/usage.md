@@ -8,12 +8,12 @@
 
 ## Basic usage
 
-No cache configuration is required for local use.
+No HTTP-cache configuration is required for local use. High-level persisted APIs still require the PostgreSQL database described below (the default is `postgresql://localhost/document_tools`).
 
 ```python
 from document_tools.articles import get_abstracts
 
-article = get_abstracts(["12345678"])
+abstracts = get_abstracts(["12345678"])
 ```
 
 HTTP responses are cached automatically in the user's standard application cache directory.
@@ -80,7 +80,7 @@ If authentication or a non-default host is required, set `DOCUMENT_TOOLS_DATABAS
 
 SQLite is used for HTTP caching by default.
 
-For concurrent workers, Redis can be enabled with:
+For concurrent workers, Redis can be enabled with the optional Redis dependency installed (`document-tools[redis]` when installing with pip, or `poetry install -E redis` in this repository):
 
 ```bash
 export DOCUMENT_TOOLS_REDIS_URL="redis://127.0.0.1:6379/0"
@@ -181,10 +181,10 @@ For example:
 
 ```text
 /projects/shared/document_tools_data/
-├── pmc/
-│   ├── oa_bulk/
-│   └── author_manuscripts/
-└── nct/
+└── pmc/
+    ├── oa_bulk/
+    ├── author_manuscripts/
+    └── aws/
 ```
 
 Existing files are reused where possible, and missing resources may be populated by `document_tools`.
@@ -244,24 +244,16 @@ This configuration avoids SQLite write contention while allowing workers to shar
 | `DOCUMENT_TOOLS_CACHE_DATA_DIR` | XML and other cached resource directory | `<CACHE_DIR>/data` |
 | `DOCUMENT_TOOLS_CROSSREF_MAILTO` | Contact email for Crossref polite access | unset |
 | `DOCUMENT_TOOLS_CROSSREF_API_TOKEN` | Optional Crossref Metadata Plus token | unset |
+| `NCBI_API_KEY` | Optional NCBI API key added to the shared NCBI session | unset |
 
 ---
 
-## Migrating existing SQLite data
+## Existing databases and historical data
 
-Existing persistent SQLite databases can be imported into PostgreSQL using the included migration script.
+Most users do not need to run schema migrations or historical backfills. New databases create the current application tables automatically.
 
-Configure PostgreSQL first:
-
-```bash
-export DOCUMENT_TOOLS_DATABASE_URL="postgresql://localhost/document_tools"
-```
-
-Then run the migration script against the existing data.
-
-The migration uses PostgreSQL upserts, so records with existing natural keys are updated rather than duplicated.
-
-HTTP cache data is separate. Existing `requests-cache` SQLite caches can be imported into Redis independently if required.
+- For **schema upgrades to an existing PostgreSQL database**, see [`migrations/README.md`](../migrations/README.md).
+- For **optional historical or bulk data population**, see [`docs/backfills/`](backfills/README.md).
 
 ---
 
@@ -279,13 +271,7 @@ This can be useful when debugging deployment configuration or confirming which c
 
 ## Historical ClinicalTrials.gov records
 
-ClinicalTrials.gov records are stored as versioned rows in the same `trial_document` table. Each version is keyed by `(nct_id, trial_version)`. Historical versions can be preloaded with:
-
-```bash
-python scripts/build_trial_history.py --help
-```
-
-Normal lookups return the newest stored version. For retrospective work, request the newest version available on or before a date:
+If historical trial versions have been loaded, request the newest stored version available on or before a retrospective date:
 
 ```python
 from document_tools.clients.clinical_trials import get_trials
@@ -293,8 +279,25 @@ from document_tools.clients.clinical_trials import get_trials
 df = get_trials(["NCT02933242"], cutoff_date="2024-01-01")
 ```
 
-Historical reads are database-only and do not call ClinicalTrials.gov. Current reads use `trial_lookup.last_checked_at` to decide whether a live refresh is required.
+Historical text is never substituted with a current live record. However, `get_trials()` may still contact ClinicalTrials.gov for an entirely missing trial or to determine whether a missing historical row corresponds to a trial that had not yet been publicly posted by the cutoff. If you need a strictly database-only read, use `get_trial_documents_from_db()` with an existing trial connection. Loading historical versions is optional and documented under [backfills](backfills/trial_history.md).
 
+## Clinical-trial search
+
+`search_trials()` searches the selected stored trial version by exact case-insensitive raw condition names and shared normalized ontology labels. By default it synchronizes ClinicalTrials.gov when the stored watermark is behind the requested date; use `sync=False` for a database-only search.
+
+```python
+from document_tools.clients.clinical_trials import search_trials
+
+trials = search_trials(
+    ["Melanoma", "Solid Tumor"],
+    cutoff_date="2026-09-28",
+    status=["RECRUITING", "NOT_YET_RECRUITING"],
+    require_intervention=True,
+    sync=False,
+)
+```
+
+The result contains lightweight stored metadata (`nct_id`, `trial_version`, `overall_status`, `intervention_type`, `age`, `sex`). Use `get_trials()` only when full trial documents are needed. Condition normalization and mapping updates are documented in [`trial_condition_normalization.md`](trial_condition_normalization.md).
 
 ## Article retrieval
 
@@ -379,10 +382,7 @@ in the database, so fresh database rows are excluded before batching.
 
 ### Fast DOI-to-PMID cache lookups
 
-PubMed metadata DOIs are normalized on write and looked up with `WHERE doi = %s`
-using `idx_article_metadata_doi`. Existing databases must apply
-`migrations/0004_index_normalized_metadata_dois.sql` once to normalize old rows
-and create the index. A cache miss still searches PubMed and verifies the DOI.
+PubMed metadata DOIs are normalized on write and looked up through the DOI index. A cache miss still searches PubMed and verifies the DOI. Existing databases that predate this index should follow the migration guide.
 
 ### Batched PubMed DOI resolution
 
@@ -404,7 +404,6 @@ extra pagination. Metadata and abstract retrieval remain batched separately.
 
 ### Expiring PubMed DOI misses
 
-Existing databases must apply `migrations/0005_add_pubmed_doi_misses.sql`.
 `articles.get_abstracts(dois)` skips fresh confirmed PubMed misses even when
 DOIs are regrouped into different batches, while continuing Crossref fallback.
 
@@ -452,46 +451,6 @@ options retain Crossref's matching rules and the default abstract requirement.
 
 ---
 
-## Incremental ClinicalTrials.gov synchronization
+## Clinical-trial maintenance
 
-Import the pinned Hugging Face history **once** using
-`python scripts/build_trial_history.py`. The completed import initializes
-`trial_sync_state.last_synced_through` to the latest posting date covered by
-that historical snapshot. Subsequent imports use the ClinicalTrials.gov API:
-
-```bash
-python scripts/update_trials.py
-```
-
-The updater reads the single saved watermark, searches for all study updates
-from that date through the database's current date **inclusively**, and
-includes previously unseen NCT IDs. It downloads current records without
-using the HTTP cache and inserts only missing `(nct_id, trial_version)` pairs.
-Existing versions and their condition normalizations are left untouched.
-The watermark advances only after a successful strict run. Failed runs can be
-retried safely; the date overlap is intentional to avoid missing same-day
-postings.
-
-To inspect the changed NCT IDs without fetching studies or writing to the
-database:
-
-```bash
-python scripts/update_trials.py --dry-run
-```
-
-For recovery, replay an earlier date with `--since YYYY-MM-DD`. This may go
-backward but cannot jump ahead of the saved watermark. `--days` and
-`--expiry-days` are no longer used by the routine updater. Full refresh of all
-stored records remains available separately through `update_all_trials_in_db()`
-for explicit maintenance, not scheduled incremental synchronization.
-
-Inspect the saved watermark:
-
-```sql
-SELECT source, last_synced_through, last_updated_at
-FROM trial_sync_state;
-```
-
-Note: the ClinicalTrials.gov v2 API exposes the current trial record. It does
-not reconstruct intermediate historical versions that were superseded between
-API synchronization runs.
+Routine lookups refresh current ClinicalTrials.gov records as needed. Repository-level bulk synchronization, historical imports, and repair operations are maintenance workflows; see [optional backfills](backfills/README.md) and the scripts in `scripts/`.

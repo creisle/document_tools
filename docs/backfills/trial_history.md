@@ -19,19 +19,7 @@ The history dataset requires Hugging Face access. If needed, request access on t
 poetry run hf auth login
 ```
 
-The importer needs enough disk space for the historical Parquet files and DuckDB temporary data, plus sufficient PostgreSQL storage for the versioned documents. For an existing database, apply any outstanding migrations before importing; the condition/drug term tables are added by:
-
-```bash
-psql --dbname="$DOCUMENT_TOOLS_DATABASE_URL" --set=ON_ERROR_STOP=1 \
-  --file=migrations/0006_add_trial_terms.sql
-```
-
-Apply the additional provenance-table migration before running nearest-version fallback:
-
-```bash
-psql --dbname="$DOCUMENT_TOOLS_DATABASE_URL" --set=ON_ERROR_STOP=1 \
-  --file=migrations/0007_add_trial_term_fallback.sql
-```
+The importer needs enough disk space for the historical Parquet files and DuckDB temporary data, plus sufficient PostgreSQL storage for the versioned documents. Existing databases must be on the required schema before importing. Schema upgrades are documented separately in [`../../migrations/README.md`](../../migrations/README.md); do not use this backfill guide as a migration checklist.
 
 Back up an existing database before bulk imports, especially before using `--rebuild-existing`.
 
@@ -44,7 +32,7 @@ poetry run python scripts/build_trial_history.py \
 
 The script downloads these Parquet groups from the pinned dataset revision: `core`, `conditions`, `locations`, `interventions`, `arm_groups`, `intervention_arm_links`, and `id_aliases`. It uses DuckDB to reconstruct historical trial records, converts them to Markdown, and writes the results to PostgreSQL.
 
-By default, **already-stored `(nct_id, trial_version)` pairs are skipped**. New historical versions are inserted without replacing existing versions. The importer also loads NCT ID aliases, stores reported conditions/drugs for imported versions, retains full JSON for the latest historical version of each trial where applicable, and sets the ClinicalTrials.gov synchronization watermark to the newest date in the imported snapshot.
+By default, **already-stored `(nct_id, trial_version)` pairs are skipped**. New historical versions are inserted without replacing existing versions. The importer also loads NCT ID aliases, stores the current extracted term set for imported versions (reported conditions/drugs plus rule-extracted condition hints; the historical snapshot does not provide version-specific derived MeSH), retains full JSON for the latest historical version of each trial where applicable, and sets the ClinicalTrials.gov synchronization watermark to the newest date in the imported snapshot.
 
 A repeated default import is therefore incremental with respect to trial-version keys. It does not rerender or repair versions that already exist.
 
@@ -88,7 +76,7 @@ This reads only `core`, `conditions`, and `interventions` from commit `ea2b04c`.
 
 **Historical MeSH limitation:** `mesh_conditions` and `mesh_interventions` exist in the pinned snapshot but are **keyed by `nct_id` only**, not `(nct_id, nct_version)`. They cannot be used to recover exact derived MeSH terms for historical versions. They are intentionally *not* included in the historical version importer. `--backfill-derived` now raises an explanatory error instead of assigning the same trial-level MeSH terms to different historical versions. The dataset's MeSH ancestor tables are also excluded.
 
-To extract both reported and derived terms for versions that still retain their original API JSON, run:
+To re-extract the full current term set from versions that still retain their original API JSON (reported and derived terms plus rule-extracted condition hints), run:
 
 ```bash
 poetry run python scripts/build_trial_history.py \
@@ -102,23 +90,19 @@ poetry run python scripts/build_trial_history.py \
   --backfill-terms --backfill-json --backfill-nearest --batch-size 500
 ```
 
-The reported historical terms remain version-specific. Derived MeSH terms are version-specific **only where actual API JSON was retained** (or are identifiable as approximations via `trial_term_fallback`). The `trial_drug` derived terms from API JSON refer to intervention MeSH annotations and are not independently verified to map only to interventions classified `DRUG`.
+The reported historical terms remain version-specific. Derived MeSH terms are version-specific **only where actual API JSON was retained** (or are identifiable as approximations via `trial_term_fallback`). Rule-extracted condition hints are regenerated only when enough text/title information is available from the reconstructed or retained record. The `trial_drug` derived terms from API JSON refer to intervention MeSH annotations and are not independently verified to map only to interventions classified `DRUG`.
 
-### Reset previous fallback and rebuild all term rows
+### Rebuild term rows after an incorrect earlier fallback
 
-If an earlier nearest-version backfill was run with the broad `json_data IS NULL`
-filter, the resulting borrowed terms may include versions already covered by
-Hugging Face. For a one-time clean rebuild, back up PostgreSQL and run the
-**separate standalone script** from the repository root:
+There is no bundled term-reset helper. If an older fallback populated incorrect borrowed terms and you need a complete term rebuild, back up PostgreSQL first and explicitly clear only the term/provenance tables:
 
-```bash
-poetry run python reset_trial_terms.py --yes
+```sql
+BEGIN;
+TRUNCATE TABLE trial_term_fallback, trial_condition, trial_drug;
+COMMIT;
 ```
 
-This **removes every row** from `trial_condition`, `trial_drug`, and `trial_term_fallback`. It does
-not change the `trial_document` table or its stored JSON. Run the full term
-backfill command below afterward; there is no audit-based rollback option in
-the main history importer.
+This leaves `trial_document` and its stored JSON untouched. Then run `--backfill-terms`, `--backfill-json`, and `--backfill-nearest` as described below. This is destructive maintenance and is unnecessary for normal imports.
 
 ### Fill only uncovered post-snapshot trial versions
 
@@ -150,11 +134,11 @@ Only versions meeting **all** of these criteria are eligible:
 - Their `trial_version` is **after** the historical snapshot's maximum posted date.
 - A newer version of the same trial is stored (so the target is not latest).
 - Their own JSON is absent.
-- **Both** `trial_condition` and `trial_drug` have zero entries for that exact version.
+- **No reported/derived condition rows and no drug rows exist for that exact version. Existing `source='extracted'` condition hints do not block fallback.**
 
 Each eligible version selects **the nearest stored version in calendar days**, not the nearest version with terms. Ties prefer the earlier version. Conditions and drugs, when present, come from this single donor without mixing versions. If that donor legitimately has zero terms, no rows are inserted into the term tables, but `trial_term_fallback` still records the donor and zero copied terms. The fallback never applies to versions covered by the pinned historical dataset, which retain terms linked to their exact version. Borrowed terms are approximations, not verified terms for that historical date. Apply migration `0008_allow_empty_trial_term_fallback.sql` before rerunning the fallback.
 
-To perform all three phases on a fresh database:
+For an existing history database whose term tables were empty or deliberately cleared, run all three repair phases:
 
 ```bash
 poetry run python scripts/build_trial_history.py \
@@ -163,8 +147,7 @@ poetry run python scripts/build_trial_history.py \
 ```
 
 When combined with `--backfill-terms`, the script reuses the same pinned
-snapshot to determine the cutoff. If you have run `reset_trial_terms.py`,
-**all three phases are required** because both term tables are empty.
+snapshot to determine the cutoff. If you deliberately cleared the term tables before rebuilding, **all three phases are required** to reconstruct the available exact and fallback term data.
 The provenance table is populated transactionally alongside copied terms.
 No CSV is produced.
 
@@ -217,7 +200,7 @@ ORDER BY name, source, mesh_id;
 ### Important distinctions
 
 - **Import all history:** default command, which reconstructs Markdown and inserts missing trial versions.
-- **Populate new term tables on existing history:** `--backfill-terms`, followed by `--backfill-json` and optionally `--backfill-nearest` for remaining gaps (tracked in PostgreSQL).
+- **Populate/repair term tables on existing history:** `--backfill-terms`, followed by `--backfill-json` and optionally `--backfill-nearest` for remaining post-snapshot gaps (tracked in PostgreSQL).
 - **Recreate stored historical documents:** `--rebuild-existing`, which deletes and replaces historical rows within the snapshot's date range.
 - **Dataset reproducibility:** `--revision` defaults to the unchanged commit `ea2b04c`, never the dataset's floating `main` revision.
 
@@ -232,6 +215,4 @@ ORDER BY nct_id, trial_version;
 
 Borrowed terms cannot prove which terms actually existed at the target date.
 The provenance record identifies the target as inferred so it can be excluded
-from historical change analyses. Any fallback completed before this migration
-must be rerun from reset data; prior borrowed rows are not retroactively
-registered in `trial_term_fallback`.
+from historical change analyses. Fallbacks created before provenance tracking are not retroactively registered in `trial_term_fallback`; if they must be corrected, clear/rebuild the affected term data as described above.

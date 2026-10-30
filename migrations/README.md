@@ -1,5 +1,7 @@
 # Database migrations
 
+This directory contains **PostgreSQL schema upgrades for existing databases**. New databases created by the current Python package create the current schema directly and normally do not run the historical numbered migrations. Data backfills are documented separately under [`docs/backfills/`](../docs/backfills/README.md).
+
 Run SQL migrations against PostgreSQL from the repository root. Apply **all
 applicable, unapplied migrations in numeric order**, including index-only
 migrations. Do not run `.down.sql` files unless you intend to roll back a migration.
@@ -34,12 +36,12 @@ that remove data.
 After migration 0012 has completed, run 0013 to permit `source=extracted` for
 conditions (but not drugs). Backfill existing versions with
 `scripts/backfill_extracted_trial_conditions.py`, described in
-`docs/trial_terms.md`. Do not run 0013 concurrently with the 0012 conversion.
+`docs/backfills/trial_terms.md`. Do not run 0013 concurrently with the 0012 conversion.
 
 ## Upgrading normalization to shared mappings (`0012`)
 
-Apply the new migration after `0009`-`0011`. It retains the 28-million-row legacy
-normalization table for verification and rollback. The new table is independent
+Apply the new migration after `0009`-`0011`. It retains the legacy versioned
+normalization table for verification and rollback; that table may be very large. The new table is independent
 of trial versions and does not require re-normalization. Pause trial ingestion
 before applying it, and do not run it more than once. The full data conversion
 is performed transactionally; allow time and temporary disk space for sorting.
@@ -49,15 +51,37 @@ psql --dbname="$DOCUMENT_TOOLS_DATABASE_URL" --set=ON_ERROR_STOP=1 \
   --file=migrations/0012_unversion_trial_condition_normalization.sql
 ```
 
-See `docs/trial_condition_normalization.md` for validation, differences in
-historical matching semantics, and optional cleanup of the legacy table.
+After migration, the current shared-table behavior is described in `docs/trial_condition_normalization.md`. Keep the renamed `trial_condition_normalization_versioned` table until you have validated the converted mappings and current searches; dropping it is an explicit, irreversible cleanup step unless you have a backup.
+
+## Validate shared normalization after `0012`
+
+Before dropping the retained versioned table, compare distinct mapping identities and run representative searches:
+
+```sql
+SELECT COUNT(*) AS shared_mappings
+FROM trial_condition_normalization;
+
+SELECT COUNT(*) AS legacy_distinct_mappings
+FROM (
+    SELECT DISTINCT condition_name, ontology, term_id
+    FROM trial_condition_normalization_versioned
+) AS mappings;
+```
+
+The counts should match unless the legacy data contained duplicate identities that were intentionally collapsed by the shared primary key. Once validation is complete and rollback to the pre-0012 table is no longer required, storage can be reclaimed explicitly with:
+
+```sql
+DROP TABLE trial_condition_normalization_versioned;
+```
+
+Do not drop that table if you may need `0012_unversion_trial_condition_normalization.down.sql`; the down migration depends on it.
 
 ## Already applied `0009`? Run `0010` and `0011`
 
 Both `0010` and `0011` are **required migration steps**, even though they
-only add indexes and do not change table contents. They support automatic
-mapping reuse during ingestion and case-insensitive `get_trials_by_condition()`
-queries, respectively.
+only add indexes and do not change table contents. They are part of the historical
+versioned-normalization upgrade sequence; migration `0012` then creates the current
+shared normalization table and its global lookup indexes.
 
 If you have already applied `0009`, run these next, in order:
 
@@ -79,6 +103,10 @@ successful applications yourself.
 an index for the first time can take substantial time and can block concurrent
 writes. Run these during a suitable maintenance window if trial ingestion is
 active.
+
+## Legacy SQLite data migration
+
+The numbered SQL files upgrade PostgreSQL schemas; they do not copy old SQLite data. If you still have pre-PostgreSQL document-tools caches/databases, `scripts/migrate_sqlite_to_postgres.py` is the separate one-time data-copy utility. See [`scripts/README.md`](../scripts/README.md) for its command-line interface.
 
 ## Applying earlier migrations
 
@@ -143,9 +171,9 @@ exercise lookup by the reported condition name and by its normalized ontology
 name (excluding an identical raw-name match in the latter case).
 
 ```bash
-poetry run pytest tests/test_trial_condition_search.py -q
-poetry run pytest tests/test_trial_condition_search_live.py -q
+poetry run pytest tests/clinical_trials/test_trial_search.py -q
+poetry run pytest tests/clinical_trials/test_trial_search_live.py -q
 ```
 
 Set `DOCUMENT_TOOLS_DATABASE_URL` to your populated database to run the live
-integration checks after migrations `0009`–`0011` are applied.
+integration checks after the current shared-normalization schema (`0012`, plus `0013` if extracted conditions are used) is in place.

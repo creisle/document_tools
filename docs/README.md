@@ -1,4 +1,19 @@
-# Storage configuration
+# Documentation
+
+For most users:
+
+- [`usage.md`](usage.md) — configuration and normal API usage
+- [`trial_condition_normalization.md`](trial_condition_normalization.md) — integration with the external `trial_term_mapper` repository and how to update stored condition mappings
+- [`trial_terms.md`](trial_terms.md) — stored clinical-trial conditions and drugs
+
+Maintenance-only documentation is deliberately separate:
+
+- [`backfills/`](backfills/README.md) — optional historical/bulk data population and repair
+- [`../migrations/README.md`](../migrations/README.md) — schema upgrades for existing PostgreSQL databases
+
+Most installations do not need either migrations or backfills.
+
+## Storage configuration
 
 `document_tools` uses PostgreSQL for persistent application data and `requests-cache` for HTTP caching.
 
@@ -57,7 +72,7 @@ ClinicalTrials.gov documents do **not** use `biomed_article_converter`; their Ma
 
 ### Historical clinical trials
 
-ClinicalTrials.gov records are stored as versioned rows in PostgreSQL using `(nct_id, trial_version)`. Historical versions can be preloaded with `scripts/build_trial_history.py`. By default, trial lookups return the newest stored version; pass `cutoff_date="YYYY-MM-DD"` to return the newest version available on or before a retrospective date. Historical reads do not call ClinicalTrials.gov.
+ClinicalTrials.gov records are stored as versioned rows in PostgreSQL using `(nct_id, trial_version)`. When historical versions are available, `cutoff_date="YYYY-MM-DD"` returns the newest stored version on or before that date. Loading historical records is optional; see [`backfills/trial_history.md`](backfills/trial_history.md).
 
 ## HTTP cache
 
