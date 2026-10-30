@@ -690,3 +690,9 @@ def test_historical_backfill_downloads_only_versioned_tables(monkeypatch):
     monkeypatch.setattr(bth, "backfill_history_terms", lambda *args: 10)
     bth.main()
     assert requested == [("ea2b04c", ("core", "conditions", "interventions"))]
+
+
+def test_nearest_version_fallback_ignores_extracted_conditions():
+    history = (Path(__file__).parents[2] / "scripts/build_trial_history.py").read_text()
+    assert "exact_conditions.source IN ('reported', 'derived')" in history
+    assert "WHERE terms.source IN ('reported', 'derived')" in history
