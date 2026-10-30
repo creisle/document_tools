@@ -7,6 +7,8 @@ from unittest.mock import Mock
 
 import pytest
 
+import document_tools.clients.clinical_trials as ct
+
 from document_tools.clients.clinical_trials import (
     BASE_URL,
     get_all_cancer_trial_ids,
@@ -18,6 +20,10 @@ from document_tools.clients.clinical_trials import (
 from ..helpers import RecordedSession
 
 DATA = Path(__file__).parent.parent / "data" / "api"
+
+def _trial(name: str = "clinicaltrials_NCT05919264.json") -> dict:
+    return json.loads((DATA / name).read_text())
+
 
 
 def test_get_trial_from_recorded_clinicaltrials_response():
@@ -269,3 +275,22 @@ def test_updated_since_bypasses_default_http_cache(monkeypatch):
         "NCT00000001"
     ]
     assert calls[0][2] == {"force_refresh": True}
+
+
+def test_get_trials_from_api_keeps_successes_and_logs_failures(monkeypatch, caplog):
+    trial = _trial()
+
+    def fake_get_trial(nct_id):
+        if nct_id == "NCT05919264":
+            return trial
+        raise RuntimeError("recorded failure")
+
+    monkeypatch.setattr(ct, "get_trial", fake_get_trial)
+    result = ct.get_trials_from_api(
+        ["NCT05919264", "NCT00000000"], progress_bar=False, strict=False
+    )
+    assert [r["protocolSection"]["identificationModule"]["nctId"] for r in result] == [
+        "NCT05919264"
+    ]
+    assert "failed to retrieve trial NCT00000000 after 4 attempts" in caplog.text
+
