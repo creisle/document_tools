@@ -8,7 +8,7 @@ import requests
 
 from document_tools.clients import pubmed_metadata
 
-DATA = Path(__file__).parent / "data" / "api"
+DATA = Path(__file__).parent.parent / "data" / "api"
 
 
 class RecordedResponse:

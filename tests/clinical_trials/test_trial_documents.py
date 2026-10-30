@@ -22,6 +22,7 @@ def test_build_trial_document_rejects_missing_title(caplog):
     assert ct.build_trial_document(trial) is None
     assert "no title" in caplog.text
 
+
 def test_build_trial_document_rejects_missing_description_summary_and_eligibility(caplog):
     trial = _trial()
     protocol = trial["protocolSection"]
@@ -29,6 +30,7 @@ def test_build_trial_document_rejects_missing_description_summary_and_eligibilit
     protocol["eligibilityModule"].pop("eligibilityCriteria", None)
     assert ct.build_trial_document(trial) is None
     assert "eligibility" in caplog.text.lower()
+
 
 def test_build_trial_document_normalizes_only_top_level_section_whitespace():
     trial = {
@@ -66,6 +68,7 @@ def test_build_trial_document_normalizes_only_top_level_section_whitespace():
     assert "* Drug A (arms: Arm A)\n\n## Arms" in text
     assert text.endswith("\n")
 
+
 def test_build_trial_document_skips_unlabelled_interventions_and_arms():
     trial = _trial()
     arms = trial["protocolSection"]["armsInterventionsModule"]
@@ -88,9 +91,11 @@ def test_build_trial_document_skips_unlabelled_interventions_and_arms():
     assert "Dose escalation description" in text
     assert "* Recorded-style drug" in text
 
+
 def test_simplify_trial_locations_returns_unchanged_without_location_section():
     text = "# Trial\n\n## Eligibility Criteria\n\nAdults only"
     assert ct.simplify_trial_locations(text) == text
+
 
 def test_simplify_trial_locations_returns_unchanged_when_under_limit():
     text = "# Trial\n\n## Locations\n\n* Vancouver, Canada\n* Seattle, United States\n\n## Conditions\n\n* Cancer\n"

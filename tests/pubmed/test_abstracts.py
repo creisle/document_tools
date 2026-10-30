@@ -9,10 +9,9 @@ from lxml import etree
 
 from document_tools.clients import pubmed_abstracts
 from document_tools.clients.ncbi import EFETCH_URL
+from tests.helpers import RecordedSession
 
-from .helpers import RecordedSession
-
-DATA = Path(__file__).parent / "data" / "api"
+DATA = Path(__file__).parent.parent / "data" / "api"
 
 
 def _abstract(

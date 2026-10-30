@@ -108,7 +108,6 @@ def test_get_trial_documents_from_db_masks_alias_with_cutoff_date():
     assert result.iloc[0]["trial_version"] == "2024-08-09"
 
 
-
 def test_load_trials_to_db_stores_alias_response_under_canonical_id(monkeypatch):
     trial = _trial()
     canonical_id = trial["protocolSection"]["identificationModule"]["nctId"]

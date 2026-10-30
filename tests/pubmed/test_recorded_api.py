@@ -9,10 +9,9 @@ from document_tools.clients.pubmed_metadata import (
     _normalize_pubmed_metadata,
 )
 from document_tools.clients.pubmed_search import esearch_req
+from tests.helpers import RecordedSession
 
-from .helpers import RecordedSession
-
-DATA = Path(__file__).parent / "data" / "api"
+DATA = Path(__file__).parent.parent / "data" / "api"
 
 
 def test_esearch_req_from_recorded_pubmed_response():

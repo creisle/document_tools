@@ -20,6 +20,7 @@ def test_get_trial_pmids_from_real_recorded_trial(monkeypatch):
     result = ct.get_trial_pmids(["NCT05919264"])
     assert result.to_dict("records") == [{"pmid": "39956770", "nct_id": "NCT05919264"}]
 
+
 def test_parse_intervention_types_filters_blacklisted_types():
     trial = _trial()
     trial["protocolSection"]["armsInterventionsModule"]["interventions"] = [
@@ -29,6 +30,7 @@ def test_parse_intervention_types_filters_blacklisted_types():
         {"name": "Other", "type": "OTHER"},
     ]
     assert ct.parse_intervention_types(trial) == "DRUG RADIATION"
+
 
 @pytest.mark.parametrize(
     ("value", "expected"),
@@ -47,9 +49,11 @@ def test_parse_intervention_types_filters_blacklisted_types():
 def test_parse_years_supported_units(value, expected):
     assert ct._parse_years(value) == expected
 
+
 def test_parse_years_unknown_unit_returns_none(caplog):
     assert ct._parse_years("18 fortnights") is None
     assert "unable to parse years" in caplog.text
+
 
 def test_parse_trial_age_pediatric_branch_from_real_trial():
     trial = _trial()
@@ -58,6 +62,7 @@ def test_parse_trial_age_pediatric_branch_from_real_trial():
     eligibility["maximumAge"] = "17 Years"
     assert ct.parse_trial_age(trial) == "PEDIATRIC"
 
+
 @pytest.mark.parametrize(
     ("sex", "expected"), [("Female", "FEMALE"), ("Male", "MALE"), ("All", None)]
 )
@@ -65,6 +70,7 @@ def test_parse_trial_sex_branches(sex, expected):
     trial = _trial()
     trial["protocolSection"]["eligibilityModule"]["sex"] = sex
     assert ct.parse_trial_sex(trial) == expected
+
 
 def test_get_trial_intervention_type_falls_back_when_cache_lookup_fails(monkeypatch):
     trial = _trial()
@@ -80,8 +86,10 @@ def test_get_trial_intervention_type_falls_back_when_cache_lookup_fails(monkeypa
     assert ct.get_trial_intervention_type("NCT05919264") == "DRUG"
     assert calls == [{"only_if_cached": True, "max_stale": None}, {}]
 
+
 def test_get_trial_version_from_real_recorded_trial():
     assert ct._get_trial_version(_trial()) == "2026-08-17"
+
 
 @pytest.mark.parametrize("value", [None, "", "2026/08/17", "August 17, 2026"])
 def test_get_trial_version_rejects_invalid_dates(value):

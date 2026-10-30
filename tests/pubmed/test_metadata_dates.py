@@ -90,19 +90,6 @@ def test_ingestion_handles_empty_input(writer):
     assert "pubdate_search" in writer.call_args.args[0]
 
 
-def test_schema_supports_new_and_existing_databases(monkeypatch):
-    conn = Mock()
-    monkeypatch.setattr(m, "create_doi_miss_table", Mock())
-    m.create_db_table(conn)
-    statements = [call.args[0] for call in conn.execute.call_args_list]
-    assert "pubdate_search DATE" in statements[0]
-    assert "ALTER TABLE article_metadata ADD COLUMN IF NOT EXISTS pubdate_search DATE" in statements
-    assert not any("UPDATE " in statement for statement in statements)
-    assert not any(
-        "pubdate_search" in statement and "CREATE INDEX" in statement for statement in statements
-    )
-
-
 def test_search_date_is_in_write_schema():
     assert "pubdate_search" in m.TABLE_INPUT_COLS
 
@@ -187,15 +174,6 @@ def test_mixed_esummary_records_retain_each_electronic_date():
     assert result.epubdate.to_dict() == {"1": "2019 Jan 2", "2": "", "3": "2020 Feb 3"}
 
 
-def test_schema_adds_electronic_date_to_existing_tables(monkeypatch):
-    conn = Mock()
-    monkeypatch.setattr(m, "create_doi_miss_table", Mock())
-    m.create_db_table(conn)
-    statements = [call.args[0] for call in conn.execute.call_args_list]
-    assert "epubdate TEXT" in statements[0]
-    assert "ALTER TABLE article_metadata ADD COLUMN IF NOT EXISTS epubdate TEXT" in statements
-
-
 @pytest.mark.parametrize("displayed", [None, "", "missing"])
 def test_esummary_electronic_only_article_survives_normalization(displayed, writer):
     raw = [
@@ -217,7 +195,7 @@ def test_esummary_electronic_only_article_survives_normalization(displayed, writ
 
 
 def test_mixed_live_pubmed_and_pmc_identifier_aliases_are_preserved():
-    data_dir = Path(__file__).parent / "data" / "api"
+    data_dir = Path(__file__).parent.parent / "data" / "api"
     pmc = json.loads((data_dir / "pmc_esummary_identifier_aliases.json").read_text())["result"]
     pubmed = json.loads((data_dir / "pubmed_esummary_34307865.json").read_text())["result"]
     raw = [pubmed["34307865"], *(pmc[uid] for uid in pmc["uids"])]

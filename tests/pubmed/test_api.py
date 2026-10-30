@@ -5,10 +5,9 @@ from pathlib import Path
 import pytest
 
 from document_tools.clients.pubmed import EFETCH_URL, fetch_abstracts_from_api
+from tests.helpers import RecordedSession
 
-from .helpers import RecordedSession
-
-DATA = Path(__file__).parent / "data" / "api"
+DATA = Path(__file__).parent.parent / "data" / "api"
 
 
 def test_fetch_abstracts_from_recorded_pubmed_response():

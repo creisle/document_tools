@@ -31,11 +31,13 @@ def test_connect_initializes_tables_only_for_writable_connection(monkeypatch):
     assert ct.connect(read_only=True) is readonly
     assert calls == [writable]
 
+
 def test_get_trials_needing_refresh_empty_and_negative_expiry():
     conn = object()
     assert ct._get_trials_needing_refresh(conn, []) == set()
     with pytest.raises(AssertionError, match="cannot be negative"):
         ct._get_trials_needing_refresh(conn, ["NCT05919264"], expiry_days=-1)
+
 
 class QueryResult:
     def __init__(self, rows):
@@ -43,6 +45,7 @@ class QueryResult:
 
     def fetchall(self):
         return self.rows
+
 
 class RefreshConnection:
     def __init__(self, stored=(), lookups=(), stale=()):
@@ -65,6 +68,7 @@ class RefreshConnection:
             )
         raise AssertionError(sql)
 
+
 def test_get_trials_needing_refresh_missing_lookup_and_stale_rows():
     conn = RefreshConnection(
         stored=("NCT05919264", "NCT05267626"),
@@ -75,11 +79,13 @@ def test_get_trials_needing_refresh_missing_lookup_and_stale_rows():
         conn, ["nct05919264", "nct05267626", "nct00000000"], expiry_days=7
     ) == {"NCT05267626", "NCT00000000"}
 
+
 def test_check_trial_documents_exist_returns_only_fresh_trials():
     conn = RefreshConnection(stored=("NCT05919264", "NCT05267626"), lookups=("NCT05919264",))
     assert ct.check_trial_documents_exist(conn, ["nct05919264", "nct05267626"], expiry_days=7) == {
         "NCT05919264"
     }
+
 
 class ExecuteRecorder:
     def __init__(self):
@@ -89,10 +95,12 @@ class ExecuteRecorder:
         self.calls.append((sql, params))
         return QueryResult([])
 
+
 def test_clear_nonlatest_trial_json_noop_for_empty_ids():
     conn = ExecuteRecorder()
     ct.clear_nonlatest_trial_json(conn, [])
     assert conn.calls == []
+
 
 def test_clear_nonlatest_trial_json_uppercases_and_deduplicates_ids():
     conn = ExecuteRecorder()
@@ -101,6 +109,7 @@ def test_clear_nonlatest_trial_json_uppercases_and_deduplicates_ids():
     sql, params = conn.calls[0]
     assert "SET json_data = NULL" in sql
     assert params == ["NCT05267626", "NCT05919264"]
+
 
 class CursorRecorder:
     def __init__(self):
@@ -115,6 +124,7 @@ class CursorRecorder:
     def executemany(self, sql, rows):
         self.calls.append((sql, rows))
 
+
 class CursorConnection:
     def __init__(self):
         self.cursor_obj = CursorRecorder()
@@ -122,10 +132,12 @@ class CursorConnection:
     def cursor(self):
         return self.cursor_obj
 
+
 def test_mark_trials_checked_noop_for_empty_ids():
     conn = CursorConnection()
     ct._mark_trials_checked(conn, [])
     assert conn.cursor_obj.calls == []
+
 
 def test_mark_trials_checked_uppercases_ids():
     conn = CursorConnection()
@@ -133,6 +145,7 @@ def test_mark_trials_checked_uppercases_ids():
     assert len(conn.cursor_obj.calls) == 1
     _, rows = conn.cursor_obj.calls[0]
     assert rows == [("NCT05919264",), ("NCT05267626",)]
+
 
 def _trial_row(trial: dict) -> dict:
     protocol = trial["protocolSection"]
@@ -147,15 +160,18 @@ def _trial_row(trial: dict) -> dict:
         "sex": ct.parse_trial_sex(trial),
     }
 
+
 def test_batch_upsert_trial_documents_requires_all_columns():
     with pytest.raises(AssertionError, match="missing required column: trial_version"):
         ct.batch_upsert_trial_documents(object(), pd.DataFrame([{"nct_id": "NCT05919264"}]))
+
 
 def test_batch_upsert_trial_documents_rejects_duplicate_versions():
     row = _trial_row(_trial())
     df = pd.DataFrame([row, row])
     with pytest.raises(AssertionError, match="should be unique"):
         ct.batch_upsert_trial_documents(object(), df)
+
 
 def test_batch_upsert_trial_documents_prepares_real_trial_for_db(monkeypatch):
     captured = {}
@@ -175,6 +191,7 @@ def test_batch_upsert_trial_documents_prepares_real_trial_for_db(monkeypatch):
     assert captured["table"] == ct.TRIAL_TABLE_NAME
     assert captured["kwargs"]["conflict_columns"] == ["nct_id", "trial_version"]
     assert captured["kwargs"]["no_progress_bar"] is True
+
 
 def test_load_trials_to_db_uses_real_trial_and_updates_versioned_storage(monkeypatch):
     trial = _trial()
@@ -217,6 +234,7 @@ def test_load_trials_to_db_uses_real_trial_and_updates_versioned_storage(monkeyp
     assert calls.clears == [["NCT05919264"]]
     assert calls.checked == [["NCT05919264"]]
 
+
 def test_load_trials_to_db_returns_without_api_call_when_nothing_needs_refresh(monkeypatch):
     monkeypatch.setattr(ct, "_get_trials_needing_refresh", lambda *args, **kwargs: set())
 
@@ -225,4 +243,3 @@ def test_load_trials_to_db_returns_without_api_call_when_nothing_needs_refresh(m
 
     monkeypatch.setattr(ct, "get_trials_from_api", fail)
     ct.load_trials_to_db(object(), ["NCT05919264"])
-

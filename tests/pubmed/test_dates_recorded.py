@@ -13,7 +13,7 @@ import pytest
 from document_tools.clients import pubmed_metadata
 from document_tools.clients.pubmed_dates import normalize_publication_dates
 
-DATA = json.loads((Path(__file__).parent / "data" / "pubmed_live_dates.json").read_text())
+DATA = json.loads((Path(__file__).parent.parent / "data" / "pubmed_live_dates.json").read_text())
 CHECKS = DATA["checks"]
 
 # One representative record per format, with the closest observed boundary checks.
