@@ -18,6 +18,7 @@ description = ""
 name = "document-tools"
 packages = [
   {include = "document_tools", from = "src"},
+  {include = "trial_term_mapper", from = "src"},
 ]
 requires-python = ">=3.11,<3.15"
 version = "0.1.0"
@@ -47,6 +48,22 @@ history= [
 redis = [
   "redis (>=5,<7)",
 ]
+trial-normalization = [
+  "numpy (>=1.26,<3)",
+  "pyarrow (>=16)",
+  "torch (>=2.2,<3)",
+  "transformers (>=4.40,<5)",
+  "usearch (>=2.16,<3)",
+  "platformdirs (>=4,<5)",
+  "filelock (>=3.15,<5)",
+  "tqdm (>=4.66,<5)",
+  "pori-python (>=1.6,<2)",
+]
+
+[project.scripts]
+document-tools-trial-normalization = "document_tools.trial_condition_normalization:main"
+trial-term-mapper = "trial_term_mapper.cli:main"
+trial-term-mapper-gkb = "trial_term_mapper.gkb:main"
 
 [tool.ruff]
 line-length = 100
@@ -84,7 +101,7 @@ quote-style = "double"
 skip-magic-trailing-comma = true
 
 [tool.ruff.lint.isort]
-known-first-party = ["document_tools", "tests"]
+known-first-party = ["document_tools", "trial_term_mapper", "tests"]
 split-on-trailing-comma=false
 
 [tool.ruff.lint.flake8-comprehensions]
@@ -93,6 +110,7 @@ allow-dict-calls-with-keyword-arguments = true
 [tool.ruff.lint.per-file-ignores]
 "test_*.py" = ["ANN", "S101"]
 "tests/**/*.py" = ["ANN", "S101"]
+"src/trial_term_mapper/**/*.py" = ["ANN"]
 
 [tool.ruff.lint.flake8-annotations]
 suppress-none-returning = true
@@ -136,4 +154,4 @@ root = "."
 filterwarnings = [
     "ignore::DeprecationWarning:pysbd.*",
 ]
-addopts = "--cov=document_tools --cov-report=term-missing --cov-branch"
+addopts = "--cov=document_tools --cov=trial_term_mapper --cov-report=term-missing --cov-branch"

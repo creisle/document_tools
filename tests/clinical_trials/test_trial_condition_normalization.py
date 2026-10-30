@@ -179,3 +179,95 @@ def test_import_rejects_unknown_condition_name(tmp_path):
     )
     with pytest.raises(ValueError, match="not found"):
         import_mappings(conn, path)
+
+
+class FakeMapper:
+    def __init__(self, matches):
+        self.matches = matches
+        self.loaded = []
+        self.searched = []
+
+    def load(self, entity_type, base_dir=None):
+        self.loaded.append((entity_type, base_dir))
+
+    def search(self, name, top_k=5, min_similarity=None):
+        self.searched.append((name, top_k, min_similarity))
+        return self.matches.get(name, [])
+
+
+def test_normalize_conditions_maps_only_unmapped_names(tmp_path):
+    from document_tools.trial_condition_normalization import normalize_conditions
+
+    class NormalizeConn(FakeConn):
+        def execute(self, sql, params=None):
+            self.queries.append(sql)
+            self.params = params
+            if "SELECT DISTINCT c.name" in sql:
+                return FakeRows([{"name": "Lung cancer"}, {"name": "Unknown"}])
+            if "SELECT m.name" in sql:
+                return FakeResult(None)
+            return FakeResult({"total": 1})
+
+    mapper = FakeMapper(
+        {
+            "Lung cancer": [
+                {
+                    "ontology": "NCIT",
+                    "concept_id": "C4878",
+                    "preferred_name": "Lung Carcinoma",
+                    "similarity": 0.97,
+                }
+            ],
+            "Unknown": [],
+        }
+    )
+    conn = NormalizeConn(total=1)
+    stats = normalize_conditions(
+        conn,
+        mapper=mapper,
+        mapper_version="test-mapper",
+        base_dir=tmp_path,
+        top_k=3,
+        min_similarity=0.9,
+    )
+
+    assert stats == {"conditions": 2, "input_rows": 2, "mappings": 1}
+    assert mapper.loaded == [("disease", tmp_path)]
+    assert mapper.searched == [("Lung cancer", 3, 0.9), ("Unknown", 3, 0.9)]
+    assert conn.copied == [
+        ("Lung cancer", "NCIT", "C4878", "Lung Carcinoma", 0.97),
+        ("Unknown", None, None, None, None),
+    ]
+    assert "NOT EXISTS" in next(
+        query for query in conn.queries if "SELECT DISTINCT c.name" in query
+    )
+
+
+def test_normalize_conditions_can_remap_all_names():
+    from document_tools.trial_condition_normalization import normalize_conditions
+
+    class EmptyConn(FakeConn):
+        def execute(self, sql, params=None):
+            self.queries.append(sql)
+            if "SELECT DISTINCT c.name" in sql:
+                return FakeRows([])
+            return super().execute(sql, params)
+
+    conn = EmptyConn()
+    mapper = FakeMapper({})
+    assert normalize_conditions(conn, mapper=mapper, only_unmapped=False) == {
+        "conditions": 0,
+        "input_rows": 0,
+        "mappings": 0,
+    }
+    query = next(query for query in conn.queries if "SELECT DISTINCT c.name" in query)
+    assert "NOT EXISTS" not in query
+    assert mapper.loaded == []
+
+
+class FakeRows:
+    def __init__(self, rows):
+        self.rows = rows
+
+    def fetchall(self):
+        return self.rows

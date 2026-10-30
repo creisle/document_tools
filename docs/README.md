@@ -3,7 +3,8 @@
 For most users:
 
 - [`usage.md`](usage.md) — configuration and normal API usage
-- [`trial_condition_normalization.md`](trial_condition_normalization.md) — integration with the external `trial_term_mapper` repository and how to update stored condition mappings
+- [`trial_condition_normalization.md`](trial_condition_normalization.md) — updating and storing clinical-trial condition normalization
+- [`trial_term_mapper.md`](trial_term_mapper.md) — bundled SapBERT/USearch mapper setup, index refresh, and direct usage
 - [`trial_terms.md`](trial_terms.md) — stored clinical-trial conditions and drugs
 
 Maintenance-only documentation is deliberately separate:
@@ -148,9 +149,12 @@ document_tools/
 │   └── http.py              # requests-cache + rate limiting
 ├── articles.py              # high-level article retrieval
 ├── config.py                # cache/database configuration
+├── trial_condition_normalization.py  # condition mapping DB integration + CLI
 ├── citation.py
 └── util.py
 ```
+
+The same distribution also includes the optional `trial_term_mapper/` package used to build and query SapBERT/USearch ontology indexes. Install it with `poetry install -E trial-normalization`; see [`trial_term_mapper.md`](trial_term_mapper.md).
 
 For direct API access:
 

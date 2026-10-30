@@ -16,16 +16,9 @@ Useful options are `--dry-run`, `--since YYYY-MM-DD` (recovery only; it cannot s
 
 ### Update shared trial-condition normalization
 
-`load_trial_condition_normalizations.py` is a thin CLI wrapper around `document_tools.trial_condition_normalization`. Export raw condition names and import externally generated ontology mappings with:
+This is now package functionality rather than a repository script. Install the `trial-normalization` extra and use `document-tools-trial-normalization`; see [`docs/trial_condition_normalization.md`](../docs/trial_condition_normalization.md).
 
-```bash
-poetry run python scripts/load_trial_condition_normalizations.py --export conditions.csv
-poetry run python scripts/load_trial_condition_normalizations.py \
-  --import-csv mapped_conditions.csv \
-  --mapper-version ontology-index-v1
-```
-
-See [`docs/trial_condition_normalization.md`](../docs/trial_condition_normalization.md) for the CSV contract and update semantics. `rebuild_trial_condition_normalization.py` targets the old pre-0012 versioned normalization schema and is retained only for legacy databases; do not use it with the current shared table.
+`rebuild_trial_condition_normalization.py` targets the old pre-0012 versioned normalization schema and is retained only for legacy databases; do not use it with the current shared table.
 
 ## Optional backfills
 

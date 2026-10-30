@@ -1,14 +1,15 @@
-"""Import and export shared clinical-trial condition ontology mappings."""
+"""Import, export, and generate shared clinical-trial condition ontology mappings."""
 
 import csv
 import math
+from collections.abc import Iterable
 from pathlib import Path
 
 FIELDS = ("name", "ontology", "term_id", "term_name", "score")
 
 
 def export_conditions(conn, path: Path) -> int:
-    """Export unique raw condition names for normalization outside this package."""
+    """Export unique raw condition names for normalization."""
     count = 0
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS)
@@ -53,13 +54,13 @@ def parse_mappings(path: Path):
             yield (name, ontology or None, term_id or None, term_name, score)
 
 
-def import_mappings(conn, path: Path, *, mapper_version: str | None = None) -> dict[str, int]:
-    """Atomically replace global mappings for supplied original condition names.
-
-    An unmapped row clears existing mappings for that name. Conditions not in
-    the CSV retain their current normalized rows. The source condition table
-    remains unchanged.
-    """
+def _replace_mappings(
+    conn,
+    records: Iterable[tuple[str, str | None, str | None, str | None, float | None]],
+    *,
+    mapper_version: str | None = None,
+) -> dict[str, int]:
+    """Atomically replace mappings for the condition names supplied in records."""
     with conn.transaction():
         conn.execute("""CREATE TEMP TABLE _new_trial_condition_mappings (
             name TEXT NOT NULL,
@@ -72,7 +73,7 @@ def import_mappings(conn, path: Path, *, mapper_version: str | None = None) -> d
         with conn.cursor() as cur:
             with cur.copy("""COPY _new_trial_condition_mappings
                 (name, ontology, term_id, term_name, score) FROM STDIN""") as copy:
-                for record in parse_mappings(path):
+                for record in records:
                     copy.write_row(record)
                     count += 1
         missing = conn.execute("""SELECT m.name
@@ -97,3 +98,133 @@ def import_mappings(conn, path: Path, *, mapper_version: str | None = None) -> d
             (mapper_version,),
         ).fetchone()["total"]
     return {"input_rows": count, "mappings": inserted}
+
+
+def import_mappings(conn, path: Path, *, mapper_version: str | None = None) -> dict[str, int]:
+    """Import mappings from CSV, replacing mappings only for supplied raw names.
+
+    An unmapped row clears existing mappings for that name. Conditions not in
+    the CSV retain their current normalized rows. The source condition table
+    remains unchanged.
+    """
+    return _replace_mappings(conn, parse_mappings(path), mapper_version=mapper_version)
+
+
+def normalize_conditions(
+    conn,
+    *,
+    base_dir: str | Path | None = None,
+    top_k: int = 5,
+    min_similarity: float | None = None,
+    only_unmapped: bool = True,
+    mapper_version: str | None = None,
+    mapper=None,
+) -> dict[str, int]:
+    """Map stored trial conditions with the bundled optional SapBERT mapper.
+
+    By default, only raw condition names with no existing normalized mapping are
+    processed. Pass ``only_unmapped=False`` to intentionally remap every stored
+    condition name.
+    """
+    if mapper is None:
+        try:
+            from trial_term_mapper import SapBERTMapper, __version__
+        except ImportError as error:
+            raise ImportError(
+                "Condition normalization requires the optional 'trial-normalization' dependencies"
+            ) from error
+        mapper = SapBERTMapper()
+        if mapper_version is None:
+            mapper_version = f"trial_term_mapper/{__version__}"
+
+    query = "SELECT DISTINCT c.name FROM trial_condition c"
+    if only_unmapped:
+        query += """
+            WHERE NOT EXISTS (
+                SELECT 1 FROM trial_condition_normalization n
+                WHERE n.condition_name = c.name
+            )"""
+    query += " ORDER BY c.name"
+    names = [row["name"] for row in conn.execute(query).fetchall()]
+    if not names:
+        return {"conditions": 0, "input_rows": 0, "mappings": 0}
+
+    mapper.load("disease", base_dir=base_dir)
+    records = []
+    for name in names:
+        matches = mapper.search(name, top_k=top_k, min_similarity=min_similarity)
+        if not matches:
+            records.append((name, None, None, None, None))
+            continue
+        records.extend(
+            (
+                name,
+                match["ontology"],
+                match["concept_id"],
+                match["preferred_name"],
+                match["similarity"],
+            )
+            for match in matches
+        )
+
+    stats = _replace_mappings(conn, records, mapper_version=mapper_version)
+    return {"conditions": len(names), **stats}
+
+
+def main() -> None:
+    """Command-line interface for trial-condition normalization maintenance."""
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--export", type=Path, metavar="CSV", help="export distinct condition names")
+    group.add_argument("--import-csv", type=Path, metavar="CSV", help="load normalized mappings")
+    group.add_argument(
+        "--normalize",
+        action="store_true",
+        help="map stored condition names with the bundled trial_term_mapper",
+    )
+    parser.add_argument(
+        "--mapper-version", help="optional version/provenance label stored with imported mappings"
+    )
+    parser.add_argument("--base-dir", help="trial_term_mapper index/cache directory")
+    parser.add_argument("--top-k", type=int, default=5)
+    parser.add_argument("--min-similarity", type=float)
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="with --normalize, remap all condition names instead of only unmapped names",
+    )
+    args = parser.parse_args()
+
+    from document_tools.clients.clinical_trials import connect
+
+    with connect(read_only=bool(args.export)) as conn:
+        if args.export:
+            print(
+                f"exported {export_conditions(conn, args.export)} unique conditions to {args.export}"
+            )
+            return
+        if args.import_csv:
+            stats = import_mappings(conn, args.import_csv, mapper_version=args.mapper_version)
+            print(
+                f"processed {stats['input_rows']} mapping rows; stored "
+                f"{stats['mappings']} condition mappings"
+            )
+            return
+        stats = normalize_conditions(
+            conn,
+            base_dir=args.base_dir,
+            top_k=args.top_k,
+            min_similarity=args.min_similarity,
+            only_unmapped=not args.all,
+            mapper_version=args.mapper_version,
+        )
+        print(
+            f"normalized {stats['conditions']} condition names from {stats['input_rows']} "
+            f"mapping rows; stored {stats['mappings']} condition mappings"
+        )
+
+
+if __name__ == "__main__":
+    main()
