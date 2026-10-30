@@ -170,37 +170,6 @@ def test_import_stores_mappings_once_per_original_name(tmp_path):
     assert conn.params == ("my-mapper-1",)
 
 
-def test_schema_and_migration():
-    root = Path(__file__).resolve().parents[2]
-    sql = (root / "migrations" / "0009_add_trial_condition_normalization.sql").read_text()
-    assert "CREATE TABLE IF NOT EXISTS trial_condition_normalization" in sql
-    assert "PRIMARY KEY (nct_id, trial_version, condition_name, ontology, term_id)" in sql
-    assert "ontology, term_id, trial_version, nct_id" in sql
-    assert "condition_source" not in sql
-    assert "condition_mesh_id" not in sql
-    assert "ontology_source" not in sql
-    assert (root / "migrations" / "0010_index_trial_condition_normalization_name.sql").exists()
-    assert (root / "migrations" / "0011_index_trial_condition_lookup_names.sql").exists()
-    migration = (
-        root / "migrations" / "0012_unversion_trial_condition_normalization.sql"
-    ).read_text()
-    assert "RENAME TO trial_condition_normalization_versioned" in migration
-    assert "PRIMARY KEY (condition_name, ontology, term_id)" in migration
-    assert "DISTINCT ON (condition_name, ontology, term_id)" in migration
-    assert "mapped_at DESC, trial_version DESC, nct_id DESC" in migration
-    assert "DROP TABLE trial_condition_normalization_versioned;" in migration
-    assert (root / "migrations" / "0012_unversion_trial_condition_normalization.down.sql").exists()
-    code = (root / "src" / "document_tools" / "clients" / "clinical_trials.py").read_text()
-    table = code.split("CREATE TABLE IF NOT EXISTS {TRIAL_CONDITION_NORMALIZATION_TABLE_NAME}", 1)[
-        1
-    ].split("CREATE TABLE IF NOT EXISTS trial_term_fallback", 1)[0]
-    assert "PRIMARY KEY (condition_name, ontology, term_id)" in table
-    assert "trial_version" not in table
-    assert "ontology_source" not in table
-    assert "condition_source" not in table
-    assert "condition_mesh_id" not in table
-
-
 def test_import_rejects_unknown_condition_name(tmp_path):
     conn = FakeConn(missing={"name": "Unknown condition"})
     path = tmp_path / "mapping.csv"

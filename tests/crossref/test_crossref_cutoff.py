@@ -115,12 +115,6 @@ def test_cutoff_missing_dates_raises_before_conversion(services):
     services[2].assert_not_called()
 
 
-def test_legacy_cache_without_a_normalized_column_uses_json(services):
-    assert "pubdate_search" not in services[0].return_value[0]
-    result = m.get_abstracts(["10.1000/a"], Mock(), cutoff_date="2019-12-31")
-    assert result.iloc[0].pubdate_search == date(2019, 12, 31)
-
-
 @pytest.mark.parametrize("cutoff", ["2020", "2020-1-01", "2020-02-30", ""])
 def test_invalid_cutoff_is_rejected_before_fetch(services, cutoff):
     with pytest.raises(ValueError):

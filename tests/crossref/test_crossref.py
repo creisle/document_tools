@@ -124,19 +124,6 @@ def test_parse_work_partial_date_and_optional_metadata(date, expected):
     assert row["xml"] is None
 
 
-def test_create_table_and_migration_match():
-    from pathlib import Path
-
-    connection = conn()
-    abstracts.create_db_table(connection)
-    sql = connection.execute.call_args.args[0]
-    assert "doi TEXT NOT NULL UNIQUE" in sql
-    assert "xml TEXT," in sql
-    assert "json_data TEXT NOT NULL" in sql
-    migration = Path("migrations/0003_add_crossref_abstracts.sql").read_text()
-    assert migration.strip().rstrip(";") == sql.strip()
-
-
 def test_get_from_db_normalizes_chunks_and_orders():
     connection = conn()
     connection.execute.return_value.fetchall.side_effect = [

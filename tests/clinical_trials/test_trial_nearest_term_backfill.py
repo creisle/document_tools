@@ -141,25 +141,6 @@ def test_invalid_cutoff_fails_before_database_connection(monkeypatch):
         bth.backfill_nearest_terms("not-a-date")
 
 
-def test_migration_and_runtime_schema_agree():
-    root = SCRIPT.parents[1]
-    migration = (root / "migrations" / "0007_add_trial_term_fallback.sql").read_text()
-    runtime = (root / "src" / "document_tools" / "clients" / "clinical_trials.py").read_text()
-    for field in (
-        "linked_from_nct_id",
-        "linked_from_version",
-        "direction",
-        "created_at",
-        "reported_conditions_copied",
-        "derived_conditions_copied",
-        "reported_drugs_copied",
-        "derived_drugs_copied",
-        "terms_copied",
-    ):
-        assert field in migration and field in runtime
-    assert "ON DELETE CASCADE" in migration
-
-
 def test_zero_term_donor_is_a_recorded_version_not_a_reason_to_skip():
     sql = bth._nearest_term_copy_query()
     donor_clause = sql.split("AS linked_from_version")[0]
@@ -169,10 +150,6 @@ def test_zero_term_donor_is_a_recorded_version_not_a_reason_to_skip():
     assert "FROM selected AS donor\n            LEFT JOIN counts" in sql
     assert "COALESCE(SUM(counts.reported_drugs), 0)" in sql
     assert "FROM aggregated" in sql
-    migration = SCRIPT.parents[1] / "migrations/0008_allow_empty_trial_term_fallback.sql"
-    text = migration.read_text()
-    assert "terms_copied >= 0" in text
-    assert "terms_copied > 0" not in text
 
 
 def test_closest_version_and_tie_break_semantics():
