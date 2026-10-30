@@ -2,10 +2,12 @@
 
 import copy
 import json
+import os
 from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 
+import psycopg
 import pytest
 
 import document_tools.clients.clinical_trials as ct
@@ -17,8 +19,13 @@ class FakeConn:
         self.today = today
         self.checked = []
         self.closed = False
+        self.lock_events = []
 
     def execute(self, sql, params=None):
+        if sql in {"SELECT pg_advisory_lock(%s)", "SELECT pg_advisory_unlock(%s)"}:
+            assert params == [ct.TRIAL_SYNC_LOCK_KEY]
+            self.lock_events.append("unlock" if "unlock" in sql else "lock")
+            return None
         if "SELECT CURRENT_DATE" in sql:
             return SimpleNamespace(fetchone=lambda: {"current_date": self.today})
         if "SELECT nct_id, trial_version" in sql:
@@ -238,3 +245,125 @@ def test_uninitialized_watermark_does_not_discover_or_modify(monkeypatch):
     monkeypatch.setattr(ct, "get_trials_updated_since", lambda *a, **kw: pytest.fail("called"))
     with pytest.raises(RuntimeError, match="Hugging Face"):
         ct.update_changed_trials_in_db(db_conn=FakeConn())
+
+
+@pytest.mark.parametrize("full_refresh", [False, True])
+@pytest.mark.parametrize("fail", [False, True])
+def test_sync_holds_lock_until_load_and_watermark_finish(monkeypatch, full_refresh, fail):
+    conn = FakeConn()
+    monkeypatch.setattr(ct, "get_trial_sync_date", lambda _: "2026-10-17")
+    monkeypatch.setattr(ct, "_get_stored_trial_ids", lambda _: ["NCT00000001"])
+    monkeypatch.setattr(ct, "get_trials_updated_since", lambda *a, **kw: ["NCT00000001"])
+    advanced = []
+
+    def load(*args, **kwargs):
+        assert conn.lock_events == ["lock"]
+        if fail:
+            raise RuntimeError("refresh failed")
+
+    def advance(*args):
+        assert conn.lock_events == ["lock"]
+        advanced.append(True)
+
+    monkeypatch.setattr(ct, "load_trials_to_db", load)
+    monkeypatch.setattr(ct, "set_trial_sync_date", advance)
+    update = ct.update_all_trials_in_db if full_refresh else ct.update_changed_trials_in_db
+    if fail:
+        with pytest.raises(RuntimeError, match="refresh failed"):
+            update(db_conn=conn)
+        assert advanced == []
+    else:
+        assert update(db_conn=conn) == 1
+        assert advanced == [True]
+    assert conn.lock_events == ["lock", "unlock"]
+    assert not conn.closed  # Caller-owned connections remain usable.
+
+
+def test_waiter_rechecks_watermark_and_skips_completed_sync(monkeypatch):
+    conn = FakeConn()
+
+    def watermark(_):
+        assert conn.lock_events == ["lock"]
+        return "2026-10-18"  # The preceding updater completed while this caller waited.
+
+    monkeypatch.setattr(ct, "get_trial_sync_date", watermark)
+    monkeypatch.setattr(ct, "get_trials_updated_since", lambda *a, **kw: pytest.fail("refetched"))
+    monkeypatch.setattr(ct, "set_trial_sync_date", lambda *a: pytest.fail("rewritten"))
+    assert ct.update_changed_trials_in_db(db_conn=conn) == 0
+    assert conn.lock_events == ["lock", "unlock"]
+
+
+def test_explicit_since_date_can_replay_current_watermark(monkeypatch):
+    conn = FakeConn()
+    monkeypatch.setattr(ct, "get_trial_sync_date", lambda _: "2026-10-18")
+    calls = []
+    monkeypatch.setattr(
+        ct, "get_trials_updated_since", lambda since, **kw: calls.append(since) or []
+    )
+    monkeypatch.setattr(ct, "set_trial_sync_date", lambda *a: None)
+    ct.update_changed_trials_in_db(db_conn=conn, since_date="2026-10-18")
+    assert calls == ["2026-10-18"]
+    assert conn.lock_events == ["lock", "unlock"]
+
+
+def test_dry_run_does_not_acquire_sync_lock(monkeypatch):
+    conn = FakeConn()
+    monkeypatch.setattr(ct, "get_trial_sync_date", lambda _: "2026-10-17")
+    monkeypatch.setattr(ct, "get_trials_updated_since", lambda *a, **kw: [])
+    ct.update_changed_trials_in_db(db_conn=conn, dry_run=True)
+    assert conn.lock_events == []
+
+
+def test_owned_connection_is_released_and_closed_on_failure(monkeypatch):
+    conn = FakeConn()
+    monkeypatch.setattr(ct, "connect", lambda **kw: conn)
+    monkeypatch.setattr(ct, "get_trial_sync_date", lambda _: None)
+    with pytest.raises(RuntimeError, match="not initialized"):
+        ct.update_changed_trials_in_db()
+    assert conn.lock_events == ["lock", "unlock"]
+    assert conn.closed
+
+
+def test_failed_lock_acquisition_does_not_unlock(monkeypatch):
+    conn = FakeConn()
+
+    def execute(*args):
+        raise RuntimeError("connection lost")
+
+    monkeypatch.setattr(conn, "execute", execute)
+    monkeypatch.setattr(ct, "connect", lambda **kw: conn)
+    with pytest.raises(RuntimeError, match="connection lost"):
+        ct.update_changed_trials_in_db()
+    assert conn.lock_events == []
+    assert conn.closed
+
+
+@pytest.mark.skipif(
+    not os.environ.get("TEST_POSTGRES_DSN"), reason="TEST_POSTGRES_DSN is not configured"
+)
+def test_postgres_sync_lock_survives_commit_and_releases_on_disconnect():
+    # Use a dedicated test database: this deliberately takes the real sync lock.
+    dsn = os.environ["TEST_POSTGRES_DSN"]
+    with psycopg.connect(dsn, autocommit=True) as owner:
+        with psycopg.connect(dsn, autocommit=True) as waiter:
+            owner.execute("SELECT pg_advisory_lock(%s)", [ct.TRIAL_SYNC_LOCK_KEY])
+            try:
+                with owner.transaction():
+                    owner.execute("SELECT 1")
+                acquired = waiter.execute(
+                    "SELECT pg_try_advisory_lock(%s)", [ct.TRIAL_SYNC_LOCK_KEY]
+                ).fetchone()[0]
+                if acquired:
+                    waiter.execute("SELECT pg_advisory_unlock(%s)", [ct.TRIAL_SYNC_LOCK_KEY])
+                assert not acquired
+            finally:
+                # No explicit unlock: PostgreSQL must release the session's lock.
+                owner.close()
+            acquired = waiter.execute(
+                "SELECT pg_try_advisory_lock(%s)", [ct.TRIAL_SYNC_LOCK_KEY]
+            ).fetchone()[0]
+            try:
+                assert acquired
+            finally:
+                if acquired:
+                    waiter.execute("SELECT pg_advisory_unlock(%s)", [ct.TRIAL_SYNC_LOCK_KEY])
