@@ -11,6 +11,14 @@ from .pubmed_metadata import ESEARCH_URL
 SEARCH_EXPIRY = 60 * 60 * 24 * 7
 STOP_WORDS = set(ENGLISH_STOP_WORDS)
 
+"""
+"/projects/creisle_prj/git/document_manager/src/document_tools/clients/pubmed_search.py", line 48, in esearch_req
+    return data["esearchresult"]["idlist"], data["esearchresult"]["count"]  # pyright: ignore[reportPossiblyUnboundVariable]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'idlist'
+
+"""
+
 
 def esearch_req(
     search_params,
@@ -33,8 +41,13 @@ def esearch_req(
     error = False
     try:
         data = resp.json()
-        if set(data["esearchresult"]) == {"ERROR"}:
-            logging.warning(f"server size response error:  {data['esearchresult']['ERROR']}")
+        if (
+            not isinstance(data["esearchresult"], dict)
+            or set(data["esearchresult"]) == {"ERROR"}
+            or "idlist" not in data["esearchresult"]
+            or "count" not in data["esearchresult"]
+        ):
+            logging.warning(f"server esearch response error: {data['esearchresult']}")
             error = True
     except requests.exceptions.JSONDecodeError as err:
         logging.warning(f"{err}: {resp.text!r}")

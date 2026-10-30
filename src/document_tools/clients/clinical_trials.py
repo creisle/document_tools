@@ -81,9 +81,7 @@ def build_trial_document(trial: dict) -> str | None:
 
     conditions = conditions_module.get("conditions", []) or []
     if conditions:
-        sections.append(
-            "\n".join(["## Conditions", "", *[f"* {c}" for c in conditions]])
-        )
+        sections.append("\n".join(["## Conditions", "", *[f"* {c}" for c in conditions]]))
 
     intervention_text = []
     for intervention in arms_module.get("interventions", []) or []:
@@ -112,9 +110,7 @@ def build_trial_document(trial: dict) -> str | None:
     if arms:
         sections.append("## Arms\n\n" + "\n\n".join(arms))
 
-    return (
-        "\n\n".join(section.strip() for section in sections if section.strip()) + "\n"
-    )
+    return "\n\n".join(section.strip() for section in sections if section.strip()) + "\n"
 
 
 def get_trial(
@@ -157,9 +153,7 @@ def get_trials_from_api(
         for attempt in range(retries + 1):
             try:
                 trial = (
-                    get_trial(nct_id, force_refresh=True)
-                    if force_refresh
-                    else get_trial(nct_id)
+                    get_trial(nct_id, force_refresh=True) if force_refresh else get_trial(nct_id)
                 )
                 trials.append(trial)
                 break
@@ -209,9 +203,7 @@ def get_trial_pmids(trial_ids: list[str]) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["pmid", "nct_id"])
 
 
-def get_open_cancer_trial_ids(
-    session: requests.Session = DEFAULT_NCT_SESSION,
-) -> list[str]:
+def get_open_cancer_trial_ids(session: requests.Session = DEFAULT_NCT_SESSION) -> list[str]:
     """
     Get all interventional cancer-related trials, regardless of recruitment status.
     record format: {'protocolSection': {'identificationModule': {'nctId': 'NCT####'}}}
@@ -233,19 +225,14 @@ def get_open_cancer_trial_ids(
         data = resp.json()
         next_page_token = data.get("nextPageToken")
         result.extend(
-            [
-                r["protocolSection"]["identificationModule"]["nctId"]
-                for r in data["studies"]
-            ]
+            [r["protocolSection"]["identificationModule"]["nctId"] for r in data["studies"]]
         )
         if not next_page_token:
             break
     return result
 
 
-def get_all_cancer_trial_ids(
-    session: requests.Session = DEFAULT_NCT_SESSION,
-) -> list[str]:
+def get_all_cancer_trial_ids(session: requests.Session = DEFAULT_NCT_SESSION) -> list[str]:
     """Get all interventional cancer trials, regardless of recruitment status."""
     result = []
     next_page_token = None
@@ -263,10 +250,7 @@ def get_all_cancer_trial_ids(
         data = resp.json()
         next_page_token = data.get("nextPageToken")
         result.extend(
-            [
-                r["protocolSection"]["identificationModule"]["nctId"]
-                for r in data["studies"]
-            ]
+            [r["protocolSection"]["identificationModule"]["nctId"] for r in data["studies"]]
         )
         if not next_page_token:
             break
@@ -310,8 +294,7 @@ def get_trials_updated_since(
         data = resp.json()
         next_page_token = data.get("nextPageToken")
         results.extend(
-            r["protocolSection"]["identificationModule"]["nctId"]
-            for r in data["studies"]
+            r["protocolSection"]["identificationModule"]["nctId"] for r in data["studies"]
         )
         if not next_page_token:
             break
@@ -319,17 +302,14 @@ def get_trials_updated_since(
 
 
 def parse_intervention_types(
-    data: dict,
-    blacklisted_types=frozenset(["OTHER", "BEHAVIORAL", "DEVICE", "DIAGNOSTIC_TEST"]),
+    data: dict, blacklisted_types=frozenset(["OTHER", "BEHAVIORAL", "DEVICE", "DIAGNOSTIC_TEST"])
 ):
     """
     returns an empty string if there are no non-blacklisted intervention types
     """
     types = set()
     for intervention in (
-        data.get("protocolSection", {})
-        .get("armsInterventionsModule", {})
-        .get("interventions", [])
+        data.get("protocolSection", {}).get("armsInterventionsModule", {}).get("interventions", [])
     ):
         types.add(intervention["type"].upper())
     return " ".join(sorted(types - blacklisted_types))
@@ -348,15 +328,9 @@ def _parse_years(input_string) -> int | None:
     return None
 
 
-def parse_trial_age(
-    data: dict, adult_age_cutoff: int = 18
-) -> Literal["ADULT", "PEDIATRIC"] | None:
-    min_years = _parse_years(
-        data["protocolSection"]["eligibilityModule"].get("minimumAge")
-    )
-    max_years = _parse_years(
-        data["protocolSection"]["eligibilityModule"].get("maximumAge")
-    )
+def parse_trial_age(data: dict, adult_age_cutoff: int = 18) -> Literal["ADULT", "PEDIATRIC"] | None:
+    min_years = _parse_years(data["protocolSection"]["eligibilityModule"].get("minimumAge"))
+    max_years = _parse_years(data["protocolSection"]["eligibilityModule"].get("maximumAge"))
     if min_years is not None and min_years >= adult_age_cutoff:
         return "ADULT"
     if max_years is not None and max_years <= adult_age_cutoff:
@@ -444,9 +418,7 @@ def create_db_table(conn: DbConnection):
         UNIQUE (nct_id, trial_version)
     )""")
     # Upgrade databases created before trial versioning.
-    conn.execute(
-        f"ALTER TABLE {TRIAL_TABLE_NAME} ADD COLUMN IF NOT EXISTS trial_version DATE"
-    )
+    conn.execute(f"ALTER TABLE {TRIAL_TABLE_NAME} ADD COLUMN IF NOT EXISTS trial_version DATE")
     conn.execute(f"ALTER TABLE {TRIAL_TABLE_NAME} ALTER COLUMN json_data DROP NOT NULL")
     conn.execute(
         f"ALTER TABLE {TRIAL_TABLE_NAME} DROP CONSTRAINT IF EXISTS {TRIAL_TABLE_NAME}_nct_id_key"
@@ -490,9 +462,7 @@ def create_db_table(conn: DbConnection):
             FOREIGN KEY (nct_id, trial_version)
                 REFERENCES {TRIAL_TABLE_NAME} (nct_id, trial_version) ON DELETE CASCADE
         )""")
-        conn.execute(
-            f"CREATE INDEX IF NOT EXISTS idx_{table_name}_name ON {table_name}(name)"
-        )
+        conn.execute(f"CREATE INDEX IF NOT EXISTS idx_{table_name}_name ON {table_name}(name)")
         conn.execute(
             f"CREATE INDEX IF NOT EXISTS idx_{table_name}_mesh_id ON {table_name}(mesh_id)"
         )
@@ -752,11 +722,7 @@ def check_trial_documents_exist(
     """Return requested trial IDs that do not currently need a live API refresh."""
     resolved = _resolve_trial_ids(db_conn, trial_ids)
     refresh = _get_trials_needing_refresh(db_conn, trial_ids, expiry_days)
-    return {
-        requested
-        for requested, canonical in resolved.items()
-        if canonical not in refresh
-    }
+    return {requested for requested, canonical in resolved.items() if canonical not in refresh}
 
 
 def clear_nonlatest_trial_json(db_conn: DbConnection, trial_ids: list[str]) -> None:
@@ -836,9 +802,7 @@ def get_trial_documents_from_db(
         disable=not progress_bar,
     ):
         requested_chunk = nct_ids[chunk_start : chunk_start + chunk_size]
-        canonical_chunk = list(
-            dict.fromkeys(resolved[nct_id] for nct_id in requested_chunk)
-        )
+        canonical_chunk = list(dict.fromkeys(resolved[nct_id] for nct_id in requested_chunk))
         rows = {row["nct_id"]: row for row in fetch(canonical_chunk)}
         for requested in requested_chunk:
             canonical = resolved[requested]
@@ -863,9 +827,7 @@ def get_trial_documents_from_db(
     return pd.DataFrame.from_records(result)
 
 
-def _selected_trial_versions(
-    db_conn: DbConnection, cutoff_date: str | None
-) -> list[dict]:
+def _selected_trial_versions(db_conn: DbConnection, cutoff_date: str | None) -> list[dict]:
     """Fetch one version per trial and only the metadata needed for cheap filters."""
     cutoff_sql = "WHERE trial_version <= %s" if cutoff_date else ""
     return [
@@ -1005,14 +967,10 @@ def search_trials(
         selected = [row for row in selected if row["overall_status"] != "WITHHELD"]
         if statuses is not None:
             selected = [
-                row
-                for row in selected
-                if (row["overall_status"] or "").upper() in statuses
+                row for row in selected if (row["overall_status"] or "").upper() in statuses
             ]
         if require_intervention:
-            selected = [
-                row for row in selected if (row["intervention_type"] or "").strip()
-            ]
+            selected = [row for row in selected if (row["intervention_type"] or "").strip()]
         eligible = [(row["nct_id"], row["trial_version"]) for row in selected]
         if not eligible:
             return pd.DataFrame()
@@ -1024,17 +982,8 @@ def search_trials(
         keys = _search_condition_keys(
             conn, TRIAL_CONDITION_TABLE_NAME, "name", search_names, eligible
         )
-        columns = [
-            "nct_id",
-            "trial_version",
-            "overall_status",
-            "intervention_type",
-            "age",
-            "sex",
-        ]
-        matches = (
-            row for row in selected if (row["nct_id"], row["trial_version"]) in keys
-        )
+        columns = ["nct_id", "trial_version", "overall_status", "intervention_type", "age", "sex"]
+        matches = (row for row in selected if (row["nct_id"], row["trial_version"]) in keys)
         return pd.DataFrame.from_records(matches, columns=columns).sort_values(
             "nct_id", ignore_index=True
         )
@@ -1059,9 +1008,7 @@ def replace_trial_terms(
     if not records:
         return
     placeholders = ", ".join("(%s, %s)" for _ in records)
-    keys = [
-        item for nct_id, version, _, _ in records for item in (nct_id.upper(), version)
-    ]
+    keys = [item for nct_id, version, _, _ in records for item in (nct_id.upper(), version)]
     # A full exact-version re-extraction supersedes an inferred donor linkage.
     if source is None:
         db_conn.execute(
@@ -1080,10 +1027,7 @@ def replace_trial_terms(
             + where_source,
             [*keys, *([source] if source else [])],
         )
-    for table_name, index in (
-        (TRIAL_CONDITION_TABLE_NAME, 2),
-        (TRIAL_DRUG_TABLE_NAME, 3),
-    ):
+    for table_name, index in ((TRIAL_CONDITION_TABLE_NAME, 2), (TRIAL_DRUG_TABLE_NAME, 3)):
         if table_name not in tables:
             continue
         with (
@@ -1097,13 +1041,7 @@ def replace_trial_terms(
                 for term in conditions if index == 2 else drugs:
                     if source is None or term["source"] == source:
                         copy.write_row(
-                            (
-                                nct_id.upper(),
-                                version,
-                                term["name"],
-                                term["source"],
-                                term["mesh_id"],
-                            )
+                            (nct_id.upper(), version, term["name"], term["source"], term["mesh_id"])
                         )
 
     # Shared normalizations are unchanged: each raw condition name refers to its
@@ -1166,15 +1104,12 @@ def batch_upsert_trial_documents(
         replace_trial_terms(db_conn, records)
 
 
-def _stored_versions_for_ids(
-    db_conn: DbConnection, nct_ids: list[str]
-) -> set[tuple[str, str]]:
+def _stored_versions_for_ids(db_conn: DbConnection, nct_ids: list[str]) -> set[tuple[str, str]]:
     """Fetch only version keys, not the potentially large trial documents."""
     if not nct_ids:
         return set()
     rows = db_conn.execute(
-        f"SELECT nct_id, trial_version FROM {TRIAL_TABLE_NAME} WHERE nct_id = ANY(%s)",
-        [nct_ids],
+        f"SELECT nct_id, trial_version FROM {TRIAL_TABLE_NAME} WHERE nct_id = ANY(%s)", [nct_ids]
     ).fetchall()
     return {(str(row["nct_id"]), str(row["trial_version"])) for row in rows}
 
@@ -1182,8 +1117,7 @@ def _stored_versions_for_ids(
 def is_withheld_trial(trial: dict) -> bool:
     """Identify trial records whose details are withheld from public access."""
     return (
-        trial.get("protocolSection", {}).get("statusModule", {}).get("overallStatus")
-        == "WITHHELD"
+        trial.get("protocolSection", {}).get("statusModule", {}).get("overallStatus") == "WITHHELD"
     )
 
 
@@ -1215,8 +1149,7 @@ def load_trials_to_db(
     refresh_ids = sorted(refresh_ids)
     logging.info("fetching current data for %d trials", len(refresh_ids))
     for chunk_start in tqdm.tqdm(
-        range(0, len(refresh_ids), chunk_size),
-        desc="refreshing clinical trials in chunks",
+        range(0, len(refresh_ids), chunk_size), desc="refreshing clinical trials in chunks"
     ):
         chunk_nct_ids = refresh_ids[chunk_start : chunk_start + chunk_size]
         if force_refresh:
@@ -1226,9 +1159,7 @@ def load_trials_to_db(
         elif strict:
             trials = get_trials_from_api(chunk_nct_ids, progress_bar=False)
         else:
-            trials = get_trials_from_api(
-                chunk_nct_ids, progress_bar=False, strict=False
-            )
+            trials = get_trials_from_api(chunk_nct_ids, progress_bar=False, strict=False)
         if not trials:
             continue
         fetched = []
@@ -1286,9 +1217,7 @@ def load_trials_to_db(
                     "nct_id": nct_id,
                     "trial_version": version,
                     "text": text,
-                    "overall_status": protocol.get("statusModule", {}).get(
-                        "overallStatus"
-                    ),
+                    "overall_status": protocol.get("statusModule", {}).get("overallStatus"),
                     "json_data": trial,
                     "intervention_type": parse_intervention_types(trial),
                     "sex": parse_trial_sex(trial),
@@ -1301,12 +1230,8 @@ def load_trials_to_db(
             batch_upsert_trial_documents(db_conn, pd.DataFrame.from_records(rows))
             clear_nonlatest_trial_json(db_conn, [row["nct_id"] for row in rows])
             if skip_existing_versions:
-                stats["new_trials"] += sum(
-                    row["nct_id"] not in existing_ids for row in rows
-                )
-                stats["new_versions"] += sum(
-                    row["nct_id"] in existing_ids for row in rows
-                )
+                stats["new_trials"] += sum(row["nct_id"] not in existing_ids for row in rows)
+                stats["new_versions"] += sum(row["nct_id"] in existing_ids for row in rows)
         expected = {nct_id for _, _, nct_id, _ in fetched}
         if skip_existing_versions:
             expected_keys = {(nct_id, version) for _, _, nct_id, version in fetched}
@@ -1314,17 +1239,15 @@ def load_trials_to_db(
             missing_keys = expected_keys - stored_keys
             missing = {nct_id for nct_id, _ in missing_keys}
             if missing_keys:
-                message = (
-                    f"trial versions fetched but not stored: {sorted(missing_keys)}"
-                )
+                message = f"trial versions fetched but not stored: {sorted(missing_keys)}"
                 if strict:
                     raise RuntimeError(message)
                 logging.warning(message)
         else:
             stored = set(
-                get_trial_documents_from_db(
-                    db_conn, sorted(expected), progress_bar=False
-                ).get("nct_id", [])
+                get_trial_documents_from_db(db_conn, sorted(expected), progress_bar=False).get(
+                    "nct_id", []
+                )
             )
             missing = expected - stored
             if missing:
@@ -1366,9 +1289,7 @@ def update_all_trials_in_db(
         if strict:
             set_trial_sync_date(conn, sync_date)
         else:
-            logging.warning(
-                "not advancing the clinical-trial sync watermark because strict=False"
-            )
+            logging.warning("not advancing the clinical-trial sync watermark because strict=False")
         return len(trial_ids)
     finally:
         try:
@@ -1416,16 +1337,10 @@ def update_changed_trials_in_db(
         if through < last_sync:
             raise RuntimeError("database date is earlier than the saved sync watermark")
         if not dry_run and since_date is None and last_sync == through:
-            logging.info(
-                "ClinicalTrials.gov is already synchronized through %s", through
-            )
+            logging.info("ClinicalTrials.gov is already synchronized through %s", through)
             return 0
-        logging.info(
-            "ClinicalTrials.gov sync window: %s through %s (inclusive)", since, through
-        )
-        trial_ids = sorted(
-            set(get_trials_updated_since(since, updated_through_date=through))
-        )
+        logging.info("ClinicalTrials.gov sync window: %s through %s (inclusive)", since, through)
+        trial_ids = sorted(set(get_trials_updated_since(since, updated_through_date=through)))
         logging.info("ClinicalTrials.gov reports %d updated/new trials", len(trial_ids))
         if dry_run:
             for nct_id in trial_ids:
@@ -1501,9 +1416,7 @@ def get_trials(
         missing = set(nct_ids) - found
 
         if missing and cutoff_date:
-            latest = get_trial_documents_from_db(
-                conn, sorted(missing), progress_bar=False
-            )
+            latest = get_trial_documents_from_db(conn, sorted(missing), progress_bar=False)
             first_posted: dict[str, str] = {}
 
             for row in latest.to_dict("records"):
@@ -1517,12 +1430,8 @@ def get_trials(
             # only_missing=True does not refresh those rows.
             metadata_needed = sorted(missing - set(first_posted))
             if metadata_needed:
-                logging.info(
-                    "fetching first-posted metadata for %d trials", len(metadata_needed)
-                )
-                trials = get_trials_from_api(
-                    metadata_needed, force_refresh=True, strict=strict
-                )
+                logging.info("fetching first-posted metadata for %d trials", len(metadata_needed))
+                trials = get_trials_from_api(metadata_needed, force_refresh=True, strict=strict)
                 for trial in trials:
                     identification = trial.get("protocolSection", {}).get(
                         "identificationModule", {}
@@ -1533,9 +1442,7 @@ def get_trials(
                         first_posted[nct_id] = value
 
             not_yet_public = {
-                nct_id
-                for nct_id, posted_date in first_posted.items()
-                if posted_date > cutoff_date
+                nct_id for nct_id, posted_date in first_posted.items() if posted_date > cutoff_date
             }
             if not_yet_public:
                 logging.info(
@@ -1561,7 +1468,9 @@ def get_trials(
                 logging.warning(message)
 
         elif missing:
-            message = f"failed to load/retrieve the following {len(missing)} trials: {sorted(missing)}"
+            message = (
+                f"failed to load/retrieve the following {len(missing)} trials: {sorted(missing)}"
+            )
             if strict:
                 raise KeyError(message)
             logging.warning(message)
@@ -1571,9 +1480,7 @@ def get_trials(
         if not df.empty:
             withheld = df["overall_status"].eq("WITHHELD").fillna(False)
             if withheld.any():
-                logging.info(
-                    "Excluding withheld trials: %s", df.loc[withheld, "nct_id"].tolist()
-                )
+                logging.info("Excluding withheld trials: %s", df.loc[withheld, "nct_id"].tolist())
                 df = df.loc[~withheld].reset_index(drop=True)
 
         return df
