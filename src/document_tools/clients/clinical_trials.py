@@ -22,6 +22,7 @@ TRIAL_BIOMARKER_TABLE_NAME = "trial_biomarker"
 TRIAL_CONDITION_TABLE_NAME = "trial_condition"
 TRIAL_DRUG_TABLE_NAME = "trial_drug"
 TRIAL_CONDITION_NORMALIZATION_TABLE_NAME = "trial_condition_normalization"
+TRIAL_CONDITION_NORMALIZATION_ATTEMPT_TABLE_NAME = "trial_condition_normalization_attempt"
 TRIAL_LOOKUP_TABLE_NAME = "trial_lookup"
 TRIAL_ALIAS_TABLE_NAME = "trial_alias"
 TRIAL_SYNC_TABLE_NAME = "trial_sync_state"
@@ -480,6 +481,12 @@ def create_db_table(conn: DbConnection):
         "CREATE INDEX IF NOT EXISTS idx_trial_condition_norm_global_concept "
         f"ON {TRIAL_CONDITION_NORMALIZATION_TABLE_NAME} (ontology, term_id)"
     )
+    conn.execute(f"""CREATE TABLE IF NOT EXISTS {TRIAL_CONDITION_NORMALIZATION_ATTEMPT_TABLE_NAME} (
+        condition_name TEXT PRIMARY KEY,
+        status TEXT NOT NULL CHECK (status IN ('no_match')),
+        mapper_version TEXT,
+        attempted_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )""")
     conn.execute(
         "CREATE INDEX IF NOT EXISTS idx_trial_condition_name_lower "
         f"ON {TRIAL_CONDITION_TABLE_NAME} (LOWER(name))"

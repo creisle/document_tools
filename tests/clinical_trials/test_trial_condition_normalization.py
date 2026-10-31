@@ -98,12 +98,13 @@ class FakeCopy:
 
 
 class FakeConn:
-    def __init__(self, *, missing=None, total=4):
+    def __init__(self, *, missing=None, total=4, no_match_total=0):
         self.raw = [{"name": "Lung cancer"}]
         self.queries = []
         self.copied = []
         self.missing = missing
         self.total = total
+        self.no_match_total = no_match_total
         self.transacted = False
 
     def cursor(self):
@@ -119,6 +120,8 @@ class FakeConn:
         self.params = params
         if "SELECT m.name" in sql:
             return FakeResult(self.missing)
+        if "INSERT INTO trial_condition_normalization_attempt" in sql:
+            return FakeResult({"total": self.no_match_total})
         return FakeResult({"total": self.total})
 
 
@@ -159,7 +162,7 @@ def test_import_stores_mappings_once_per_original_name(tmp_path):
     result = import_mappings(conn, path, mapper_version="my-mapper-1")
     assert conn.transacted
     assert conn.copied == [("Lung cancer", "NCIT", "C4878", "Lung Carcinoma", 0.9)]
-    assert result == {"input_rows": 1, "mappings": 15}
+    assert result == {"input_rows": 1, "mappings": 15, "no_matches": 0}
     statements = "\n".join(conn.queries)
     assert "INSERT INTO trial_condition_normalization" in statements
     assert "SELECT name, ontology, term_id, term_name, score" in statements
@@ -168,6 +171,19 @@ def test_import_stores_mappings_once_per_original_name(tmp_path):
     assert "condition_source" not in statements
     assert "condition_mesh_id" not in statements
     assert conn.params == ("my-mapper-1",)
+
+
+def test_import_blank_mapping_records_no_match(tmp_path):
+    conn = FakeConn(total=0, no_match_total=1)
+    path = tmp_path / "mapping.csv"
+    write_csv(path, [dict(name="Lung cancer", ontology="", term_id="", term_name="", score="")])
+
+    result = import_mappings(conn, path, mapper_version="test-mapper")
+
+    assert result == {"input_rows": 1, "mappings": 0, "no_matches": 1}
+    statements = "\n".join(conn.queries)
+    assert "DELETE FROM trial_condition_normalization_attempt" in statements
+    assert "INSERT INTO trial_condition_normalization_attempt" in statements
 
 
 def test_import_rejects_unknown_condition_name(tmp_path):
@@ -221,7 +237,7 @@ def test_normalize_conditions_maps_only_unmapped_names(tmp_path):
             "Unknown": [],
         }
     )
-    conn = NormalizeConn(total=1)
+    conn = NormalizeConn(total=1, no_match_total=1)
     stats = normalize_conditions(
         conn,
         mapper=mapper,
@@ -231,16 +247,40 @@ def test_normalize_conditions_maps_only_unmapped_names(tmp_path):
         min_similarity=0.9,
     )
 
-    assert stats == {"conditions": 2, "input_rows": 2, "mappings": 1}
+    assert stats == {"conditions": 2, "input_rows": 2, "mappings": 1, "no_matches": 1}
     assert mapper.loaded == [tmp_path]
     assert mapper.searched == [("Lung cancer", 3, 0.9), ("Unknown", 3, 0.9)]
     assert conn.copied == [
         ("Lung cancer", "NCIT", "C4878", "Lung Carcinoma", 0.97),
         ("Unknown", None, None, None, None),
     ]
-    assert "NOT EXISTS" in next(
-        query for query in conn.queries if "SELECT DISTINCT c.name" in query
-    )
+    query = next(query for query in conn.queries if "SELECT DISTINCT c.name" in query)
+    assert "trial_condition_normalization n" in query
+    assert "trial_condition_normalization_attempt a" in query
+    assert "a.status = 'no_match'" in query
+    statements = "\n".join(conn.queries)
+    assert "INSERT INTO trial_condition_normalization_attempt" in statements
+    assert "SELECT DISTINCT name, 'no_match'" in statements
+
+
+def test_normalize_conditions_defaults_to_min_similarity_0_5():
+    from document_tools.trial_condition_normalization import normalize_conditions
+
+    class NormalizeConn(FakeConn):
+        def execute(self, sql, params=None):
+            self.queries.append(sql)
+            if "SELECT DISTINCT c.name" in sql:
+                return FakeRows([{"name": "Lung cancer"}])
+            if "SELECT m.name" in sql:
+                return FakeResult(None)
+            return FakeResult({"total": 1})
+
+    mapper = FakeMapper({"Lung cancer": []})
+    conn = NormalizeConn(no_match_total=1)
+
+    normalize_conditions(conn, mapper=mapper, mapper_version="test-mapper")
+
+    assert mapper.searched == [("Lung cancer", 5, 0.5)]
 
 
 def test_normalize_conditions_can_remap_all_names():
@@ -259,6 +299,7 @@ def test_normalize_conditions_can_remap_all_names():
         "conditions": 0,
         "input_rows": 0,
         "mappings": 0,
+        "no_matches": 0,
     }
     query = next(query for query in conn.queries if "SELECT DISTINCT c.name" in query)
     assert "NOT EXISTS" not in query

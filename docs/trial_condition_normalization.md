@@ -10,7 +10,7 @@ poetry install -E trial-normalization
 
 The extra installs the embedding/index stack and GraphKB client required to refresh mapper indexes and generate new mappings. A normal `document-tools` install does not install PyTorch, Transformers, USearch, or GraphKB dependencies.
 
-`trial_condition` remains version-specific: `(nct_id, trial_version, name, source)` records which condition names a trial reported, derived, or extracted at that point in time. `trial_condition_normalization` stores reusable ontology mappings once per original condition name, independently of trial IDs and versions.
+`trial_condition` remains version-specific: `(nct_id, trial_version, name, source)` records which condition names a trial reported, derived, or extracted at that point in time. `trial_condition_normalization` stores reusable ontology mappings once per original condition name, independently of trial IDs and versions. `trial_condition_normalization_attempt` records condition names that were processed but produced no match.
 
 | Column | Purpose |
 | --- | --- |
@@ -20,6 +20,8 @@ The extra installs the embedding/index stack and GraphKB client required to refr
 | `score`, `mapper_version`, `mapped_at` | Normalization score and provenance |
 
 The primary key is `(condition_name, ontology, term_id)`. A condition can therefore retain multiple ontology matches. Newly synced trial versions automatically share any existing mapping for the same original condition name.
+
+Failed normalization attempts are stored separately with `status='no_match'`, the mapper version, and the attempt timestamp. Normal normalization runs skip both successfully mapped names and names already recorded as `no_match`, avoiding repeated searches for terms the current index cannot resolve. Use `--all` to deliberately retry all condition names after changing or rebuilding the mapper/index.
 
 Existing databases created before the shared normalization schema should follow the one-time upgrade instructions in [`../migrations/README.md`](../migrations/README.md).
 
@@ -42,7 +44,7 @@ The bundled mapper can also be used independently:
 from trial_term_mapper import SapBERTMapper
 
 mapper = SapBERTMapper()
-mapper.load("disease")
+mapper.load()
 matches = mapper.search("renal cell cancer", top_k=5)
 ```
 
@@ -68,22 +70,22 @@ Map only condition names that do not yet have a stored normalization:
 poetry run document-tools-trial-normalization --normalize
 ```
 
-By default, this loads the cached disease index, searches each currently unmapped raw condition name, and stores the returned ontology concepts in `trial_condition_normalization`.
+By default, this loads the cached disease index and searches condition names that have neither a stored mapping nor a previous `no_match` attempt. Matches must have a SapBERT similarity of at least `0.5`. Successful matches are stored in `trial_condition_normalization`; failed searches are recorded in `trial_condition_normalization_attempt` and skipped on subsequent normal runs.
 
 Useful options include:
 
 ```bash
-# Require a minimum SapBERT similarity.
+# Override the default minimum SapBERT similarity of 0.5.
 poetry run document-tools-trial-normalization \
   --normalize \
-  --min-similarity 0.95
+  --min-similarity 0.75
 
 # Retain more candidate concepts per raw condition.
 poetry run document-tools-trial-normalization \
   --normalize \
   --top-k 10
 
-# Intentionally regenerate mappings for every stored condition name.
+# Intentionally retry every stored condition name, including previous no-match attempts.
 poetry run document-tools-trial-normalization --normalize --all
 ```
 
@@ -94,7 +96,7 @@ The equivalent Python call is:
 ```python
 from document_tools.trial_condition_normalization import normalize_conditions
 
-stats = normalize_conditions(conn, top_k=5, min_similarity=0.95)
+stats = normalize_conditions(conn, top_k=5, min_similarity=0.5)
 ```
 
 ## Manual CSV workflow
@@ -125,7 +127,7 @@ The import is atomic and scoped to condition names present in the CSV:
 
 - mappings for supplied names are replaced;
 - names omitted from the CSV keep their current mappings;
-- a row with a condition name but blank ontology/term fields clears mappings for that name;
+- a row with a condition name but blank ontology/term fields clears mappings for that name and records it as `no_match`;
 - unknown raw condition names are rejected.
 
 ## Lookup by mapped ontology concept

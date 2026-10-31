@@ -84,6 +84,9 @@ def _replace_mappings(
         conn.execute("""DELETE FROM trial_condition_normalization n
             USING _new_trial_condition_mappings m
             WHERE n.condition_name = m.name""")
+        conn.execute("""DELETE FROM trial_condition_normalization_attempt a
+            USING _new_trial_condition_mappings m
+            WHERE a.condition_name = m.name""")
         inserted = conn.execute(
             """WITH inserted AS (
             INSERT INTO trial_condition_normalization (
@@ -96,7 +99,25 @@ def _replace_mappings(
         ) SELECT COUNT(*) AS total FROM inserted""",
             (mapper_version,),
         ).fetchone()["total"]
-    return {"input_rows": count, "mappings": inserted}
+        no_matches = conn.execute(
+            """WITH inserted AS (
+            INSERT INTO trial_condition_normalization_attempt (
+                condition_name, status, mapper_version
+            )
+            SELECT DISTINCT name, 'no_match', %s
+            FROM _new_trial_condition_mappings m
+            WHERE ontology IS NULL AND term_id IS NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM _new_trial_condition_mappings mapped
+                  WHERE mapped.name = m.name
+                    AND mapped.ontology IS NOT NULL
+                    AND mapped.term_id IS NOT NULL
+              )
+            RETURNING 1
+        ) SELECT COUNT(*) AS total FROM inserted""",
+            (mapper_version,),
+        ).fetchone()["total"]
+    return {"input_rows": count, "mappings": inserted, "no_matches": no_matches}
 
 
 def import_mappings(conn, path: Path, mapper_version: str | None = None) -> dict[str, int]:
@@ -137,7 +158,7 @@ def normalize_conditions(
     *,
     base_dir: str | Path | None = None,
     top_k: int = 5,
-    min_similarity: float | None = None,
+    min_similarity: float | None = 0.5,
     only_unmapped: bool = True,
     mapper_version: str | None = None,
     mapper=None,
@@ -165,11 +186,16 @@ def normalize_conditions(
             WHERE NOT EXISTS (
                 SELECT 1 FROM trial_condition_normalization n
                 WHERE n.condition_name = c.name
+            )
+            AND NOT EXISTS (
+                SELECT 1 FROM trial_condition_normalization_attempt a
+                WHERE a.condition_name = c.name
+                  AND a.status = 'no_match'
             )"""
     query += " ORDER BY c.name"
     names = [row["name"] for row in conn.execute(query).fetchall()]
     if not names:
-        return {"conditions": 0, "input_rows": 0, "mappings": 0}
+        return {"conditions": 0, "input_rows": 0, "mappings": 0, "no_matches": 0}
 
     mapper.load(base_dir=base_dir)
     records = []
@@ -219,7 +245,7 @@ def main() -> None:
         help="normalization index directory (defaults to DOCUMENT_TOOLS_CACHE_DIR/trial_term_mapper)",
     )
     parser.add_argument("--top-k", type=int, default=5)
-    parser.add_argument("--min-similarity", type=float)
+    parser.add_argument("--min-similarity", type=float, default=0.5)
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--rebuild", action="store_true")
     parser.add_argument("--url", help="GraphKB API URL (default: GRAPHKB_URL or staging API)")
