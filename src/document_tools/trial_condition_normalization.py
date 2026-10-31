@@ -112,7 +112,6 @@ def import_mappings(conn, path: Path, mapper_version: str | None = None) -> dict
 def trial_term_mapper_available() -> bool:
     """Return whether the optional trial-term normalization dependencies are installed."""
     try:
-        import platformdirs  # noqa: F401
         import pyarrow  # noqa: F401
         import torch  # noqa: F401
         import transformers  # noqa: F401
@@ -126,15 +125,16 @@ def trial_term_mapper_available() -> bool:
 def disease_index_exists(base_dir: str | Path | None = None) -> bool:
     """Return whether the disease vector index and metadata have been built."""
     try:
-        from trial_term_mapper.config import _paths_for
+        from trial_term_mapper import index_paths
     except ImportError:
         return False
-    index_path, metadata_path = _paths_for("disease", base_dir)
+    index_path, metadata_path = index_paths(base_dir)
     return Path(index_path).is_file() and Path(metadata_path).is_file()
 
 
 def normalize_conditions(
     conn,
+    *,
     base_dir: str | Path | None = None,
     top_k: int = 5,
     min_similarity: float | None = None,
@@ -171,7 +171,7 @@ def normalize_conditions(
     if not names:
         return {"conditions": 0, "input_rows": 0, "mappings": 0}
 
-    mapper.load("disease", base_dir=base_dir)
+    mapper.load(base_dir=base_dir)
     records = []
     for name in names:
         matches = mapper.search(name, top_k=top_k, min_similarity=min_similarity)
@@ -204,20 +204,46 @@ def main() -> None:
     group.add_argument(
         "--normalize",
         action="store_true",
-        help="map stored condition names with the bundled trial_term_mapper",
+        help="map stored condition names with the bundled disease index",
+    )
+    group.add_argument(
+        "--refresh-index",
+        action="store_true",
+        help="export current GraphKB disease terms and refresh the local index",
     )
     parser.add_argument(
         "--mapper-version", help="optional version/provenance label stored with imported mappings"
     )
-    parser.add_argument("--base-dir", help="trial_term_mapper index/cache directory")
+    parser.add_argument(
+        "--base-dir",
+        help="normalization index directory (defaults to DOCUMENT_TOOLS_CACHE_DIR/trial_term_mapper)",
+    )
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--min-similarity", type=float)
+    parser.add_argument("--batch-size", type=int, default=128)
+    parser.add_argument("--rebuild", action="store_true")
+    parser.add_argument("--url", help="GraphKB API URL (default: GRAPHKB_URL or staging API)")
+    parser.add_argument("--username", help="GraphKB username (default: GRAPHKB_USER)")
+    parser.add_argument("--password", help="GraphKB password (default: GRAPHKB_PASS)")
     parser.add_argument(
         "--all",
         action="store_true",
         help="with --normalize, remap all condition names instead of only unmapped names",
     )
     args = parser.parse_args()
+
+    if args.refresh_index:
+        from trial_term_mapper.gkb import refresh
+
+        refresh(
+            base_dir=args.base_dir,
+            url=args.url,
+            username=args.username,
+            password=args.password,
+            batch_size=args.batch_size,
+            rebuild=args.rebuild,
+        )
+        return
 
     from document_tools.clients.clinical_trials import connect
 

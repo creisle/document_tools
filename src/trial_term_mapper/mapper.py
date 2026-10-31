@@ -10,45 +10,33 @@ from filelock import FileLock
 from tqdm.auto import tqdm
 from usearch.index import Index
 
-from .config import _paths_for, cache_dir
+from document_tools.config import CACHE_DIR
 
 MODEL_NAME = "cambridgeltl/SapBERT-from-PubMedBERT-fulltext"
 REQUIRED_COLUMNS = {"concept_id", "ontology", "preferred_name", "synonym"}
 
 
+def cache_dir(base_dir=None):
+    """Return the directory containing the disease normalization index."""
+    if base_dir is not None:
+        return Path(base_dir).expanduser()
+    return CACHE_DIR / "trial_term_mapper"
+
+
+def index_paths(base_dir=None):
+    """Return disease vector-index and metadata paths."""
+    base = cache_dir(base_dir)
+    return str(base / "disease.usearch"), str(base / "disease_metadata.parquet")
+
+
+def terms_path(base_dir=None):
+    """Return the cached GraphKB disease-term snapshot path."""
+    return cache_dir(base_dir) / "disease_terms.csv"
+
+
 def file_digest(path):
     with open(path, "rb") as handle:
         return hashlib.file_digest(handle, "sha256").hexdigest()
-
-
-class NpEncoder(json.JSONEncoder):
-    def default(self, obj):
-        if isinstance(obj, np.integer):
-            return int(obj)
-        if isinstance(obj, np.floating):
-            return float(obj)
-        if isinstance(obj, np.ndarray):
-            return obj.tolist()
-        if isinstance(obj, set):
-            return list(obj)
-        if isinstance(obj, pd.arrays.ArrowStringArray):
-            return obj.tolist()
-        try:
-            if np.isnan(obj):
-                return None
-        except TypeError:
-            pass
-        try:
-            return obj.to_json()
-        except AttributeError:
-            pass
-        try:
-            return dict(obj)
-        except TypeError:
-            pass
-        if hasattr(obj, "__dict__"):
-            return obj.__dict__
-        return super().default(obj)
 
 
 def term_hash(ontology, concept_id, synonym):
@@ -77,6 +65,8 @@ def load_terms(path):
 
 
 class SapBERTMapper:
+    """SapBERT/USearch disease-term mapper used for trial-condition normalization."""
+
     def __init__(self, model_name=MODEL_NAME, max_length=64):
         self.model_name = model_name
         self.max_length = max_length
@@ -155,8 +145,8 @@ class SapBERTMapper:
             expansion_search=128,
         )
 
-    def _build(self, terms_path, index_path, metadata_path, batch_size=128):
-        df = load_terms(terms_path)
+    def _build(self, source_terms_path, index_path, metadata_path, batch_size=128):
+        df = load_terms(source_terms_path)
         if df.empty:
             self._load_model()
             embeddings = np.empty((0, self.model.config.hidden_size), dtype=np.float32)
@@ -171,9 +161,9 @@ class SapBERTMapper:
         self.next_row_id = len(df)
         self._save(index_path, metadata_path)
 
-    def load(self, entity_type, base_dir=None):
-        """Load a disease or therapy index from the configured cache directory."""
-        index_path, metadata_path = _paths_for(entity_type, base_dir)
+    def load(self, base_dir=None):
+        """Load the disease index from the configured cache directory."""
+        index_path, metadata_path = index_paths(base_dir)
         with FileLock(str(index_path) + ".lock"):
             self._load(index_path, metadata_path)
 
@@ -220,7 +210,6 @@ class SapBERTMapper:
         metadata_path.parent.mkdir(parents=True, exist_ok=True)
         manifest_path = Path(str(index_path) + ".json")
 
-        # Stage all files before replacing; checksums detect an interrupted publication.
         staged = []
         try:
             for path in (index_path, metadata_path, manifest_path):
@@ -246,12 +235,11 @@ class SapBERTMapper:
                 path.unlink(missing_ok=True)
         print(f"Saved {len(self.index):,} vectors to {index_path}")
 
-    def _update(self, terms_path, index_path, metadata_path, batch_size=128):
+    def _update(self, source_terms_path, index_path, metadata_path, batch_size=128):
         self._load(index_path, metadata_path)
-        current = load_terms(terms_path)
+        current = load_terms(source_terms_path)
         old = self.metadata.copy()
 
-        # Legacy inactive rows must be removed even if their terms have reappeared.
         active = old["active"].astype(bool) if "active" in old else pd.Series(True, index=old.index)
         keep = active & old.term_hash.isin(current.term_hash)
         removed_ids = old.loc[~keep, "row_id"].to_numpy(np.uint64)
@@ -260,7 +248,6 @@ class SapBERTMapper:
         names = current.set_index("term_hash").preferred_name
         old["preferred_name"] = old.term_hash.map(names)
 
-        # Encode before mutating the in-memory index, so encoder errors preserve the old snapshot.
         if len(added):
             embeddings = self.encode(
                 added.synonym.tolist(), batch_size=batch_size, show_progress=True
@@ -282,24 +269,24 @@ class SapBERTMapper:
         print(f"New terms: {len(added):,}; removed vectors: {len(removed_ids):,}")
         self._save(index_path, metadata_path)
 
-    def sync(self, entity_type, terms_path=None, base_dir=None, batch_size=128, rebuild=False):
-        """Sync an entity index from a CSV or the cached GraphKB export."""
-        index_path, metadata_path = _paths_for(entity_type, base_dir)
-        if terms_path is None:
-            terms_path = cache_dir(base_dir) / f"{entity_type}_terms.csv"
+    def sync(self, source_terms_path=None, base_dir=None, batch_size=128, rebuild=False):
+        """Build or incrementally update the disease index from a GraphKB term snapshot."""
+        index_path, metadata_path = index_paths(base_dir)
+        if source_terms_path is None:
+            source_terms_path = terms_path(base_dir)
         Path(index_path).parent.mkdir(parents=True, exist_ok=True)
         with FileLock(str(index_path) + ".lock"):
             index_exists = Path(index_path).is_file()
             metadata_exists = Path(metadata_path).is_file()
             if rebuild:
-                return self._build(terms_path, index_path, metadata_path, batch_size)
+                return self._build(source_terms_path, index_path, metadata_path, batch_size)
             if index_exists != metadata_exists:
                 raise RuntimeError(
                     "Index and metadata must both exist or both be absent; use --rebuild"
                 )
             if index_exists:
-                return self._update(terms_path, index_path, metadata_path, batch_size)
-            return self._build(terms_path, index_path, metadata_path, batch_size)
+                return self._update(source_terms_path, index_path, metadata_path, batch_size)
+            return self._build(source_terms_path, index_path, metadata_path, batch_size)
 
     def search_index(self, text, index, metadata, top_k=10, min_similarity=None):
         if top_k < 1:
@@ -313,7 +300,6 @@ class SapBERTMapper:
 
         query = self.encode([text])[0]
         search_k = min(top_k * 20, len(index))
-        # Expand if many synonyms of the same concepts consume the candidate set.
         while True:
             matches = index.search(query, search_k)
             candidates = metadata.set_index("row_id", drop=False).loc[list(matches.keys)]

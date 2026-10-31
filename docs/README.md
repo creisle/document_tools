@@ -4,7 +4,7 @@ For most users:
 
 - [`usage.md`](usage.md) — configuration and normal API usage
 - [`trial_condition_normalization.md`](trial_condition_normalization.md) — updating and storing clinical-trial condition normalization
-- [`trial_term_mapper.md`](trial_term_mapper.md) — bundled SapBERT/USearch mapper setup, index refresh, and direct usage
+- [`trial_term_mapper.md`](trial_term_mapper.md) — bundled disease-index implementation and refresh details
 - [`trial_terms.md`](trial_terms.md) — stored clinical-trial conditions and drugs
 
 Maintenance-only documentation is deliberately separate:

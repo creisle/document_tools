@@ -5,10 +5,12 @@ import pandas as pd
 import pytest
 
 pytest.importorskip("filelock")
+pytest.importorskip("pyarrow")
 pytest.importorskip("tqdm")
 pytest.importorskip("usearch")
+pytest.importorskip("pori_python")
 
-from trial_term_mapper.gkb import export_terms, refresh, terms_to_frame
+from trial_term_mapper.gkb import connection_options, export_terms, refresh, terms_to_frame
 
 
 def test_export_is_deterministic_and_versions_sort_naturally():
@@ -24,7 +26,7 @@ def test_export_is_deterministic_and_versions_sort_naturally():
     assert set(frame.preferred_name) == {"newer"}
 
 
-def test_export_defaults_to_cache_and_forces_fresh_queries(tmp_path, monkeypatch):
+def test_export_defaults_to_document_tools_cache(tmp_path, monkeypatch):
     calls = {}
 
     class Connection:
@@ -38,51 +40,47 @@ def test_export_defaults_to_cache_and_forces_fresh_queries(tmp_path, monkeypatch
     module = ModuleType("pori_python.graphkb.util")
     module.GraphKBConnection = Connection
     monkeypatch.setitem(sys.modules, "pori_python.graphkb.util", module)
+    monkeypatch.setattr("trial_term_mapper.gkb.GraphKBConnection", Connection)
     monkeypatch.setenv("GRAPHKB_PASS", "test-password")
     monkeypatch.setenv("GRAPHKB_USER", "test-user")
-    monkeypatch.setenv("TRIAL_TERM_MAPPER_CACHE_DIR", str(tmp_path))
-    output = export_terms("disease")
+
+    output = export_terms(base_dir=tmp_path)
     assert output == tmp_path / "disease_terms.csv"
     assert calls["query"]["force_refresh"] is True
+    assert calls["query"]["paginate"] is True
     assert calls["connection"]["cache_name"] == str(tmp_path / "graphkb_requests.sqlite")
     assert calls["connection"]["use_global_cache"] is True
     assert calls["connection"]["username"] == "test-user"
     assert calls["connection"]["password"] == "test-password"
     assert pd.read_csv(output).synonym.tolist() == ["alpha"]
-    assert export_terms("therapy", tmp_path / "custom.csv") == tmp_path / "custom.csv"
 
 
-def test_refresh_exports_and_syncs_both_indexes(tmp_path, monkeypatch):
-    from trial_term_mapper import gkb, mapper
+def test_refresh_exports_and_syncs_disease_index(tmp_path, monkeypatch):
+    from trial_term_mapper import gkb
 
     calls = []
 
-    def fake_export(entity_type, **kwargs):
-        calls.append(("export", entity_type))
-        return tmp_path / f"{entity_type}_terms.csv"
+    def fake_export(**kwargs):
+        calls.append(("export", kwargs))
+        return tmp_path / "disease_terms.csv"
 
     class Mapper:
         def __init__(self, **kwargs):
-            pass
+            calls.append(("mapper", kwargs))
 
-        def sync(self, entity_type, terms_path=None, base_dir=None, batch_size=128, rebuild=False):
-            assert entity_type in ("disease", "therapy")
-            calls.append(("sync", terms_path.name, batch_size, rebuild))
+        def sync(self, source_terms_path=None, base_dir=None, batch_size=128, rebuild=False):
+            calls.append(("sync", source_terms_path.name, base_dir, batch_size, rebuild))
 
     monkeypatch.setattr(gkb, "export_terms", fake_export)
-    monkeypatch.setattr(mapper, "SapBERTMapper", Mapper)
+    monkeypatch.setattr(gkb, "SapBERTMapper", Mapper)
     refresh(base_dir=tmp_path, batch_size=32, rebuild=True)
-    assert calls == [
-        ("export", "disease"),
-        ("sync", "disease_terms.csv", 32, True),
-        ("export", "therapy"),
-        ("sync", "therapy_terms.csv", 32, True),
-    ]
+
+    assert calls[0][0] == "export"
+    assert calls[1][0] == "mapper"
+    assert calls[2] == ("sync", "disease_terms.csv", tmp_path, 32, True)
 
 
 def test_connection_options_use_graphkb_environment(monkeypatch):
-    from trial_term_mapper.gkb import connection_options
-
     monkeypatch.setenv("GRAPHKB_USER", "env-user")
     monkeypatch.setenv("GRAPHKB_PASS", "env-pass")
     monkeypatch.setenv("GRAPHKB_URL", "https://env.example/api")
@@ -101,10 +99,6 @@ def test_connection_options_use_graphkb_environment(monkeypatch):
 
 
 def test_missing_credentials_error_does_not_expose_password(monkeypatch):
-    import pytest
-
-    from trial_term_mapper.gkb import connection_options
-
     monkeypatch.delenv("GRAPHKB_USER", raising=False)
     monkeypatch.setenv("GRAPHKB_PASS", "private-test-password")
     with pytest.raises(ValueError, match="--username or GRAPHKB_USER") as error:
@@ -125,11 +119,9 @@ def test_explicit_export_credentials_override_environment(tmp_path, monkeypatch)
         def query(self, *args, **kwargs):
             return []
 
-    module = ModuleType("pori_python.graphkb.util")
-    module.GraphKBConnection = Connection
-    monkeypatch.setitem(sys.modules, "pori_python.graphkb.util", module)
+    monkeypatch.setattr("trial_term_mapper.gkb.GraphKBConnection", Connection)
     monkeypatch.setenv("GRAPHKB_USER", "env-user")
     monkeypatch.setenv("GRAPHKB_PASS", "env-pass")
-    export_terms("disease", base_dir=tmp_path, username="cli-user", password="cli-pass")
+    export_terms(base_dir=tmp_path, username="cli-user", password="cli-pass")
     assert calls["username"] == "cli-user"
     assert calls["password"] == "cli-pass"

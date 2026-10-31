@@ -1,6 +1,5 @@
-"""Export the current GraphKB term snapshot for incremental index sync."""
+"""Export GraphKB disease terms and refresh the trial-condition normalization index."""
 
-import argparse
 import os
 import re
 import tempfile
@@ -8,17 +7,12 @@ from pathlib import Path
 
 import pandas as pd
 from filelock import FileLock
+from pori_python.graphkb.util import GraphKBConnection
 
-from .config import ENTITY_TYPES, cache_dir
+from .mapper import MODEL_NAME, SapBERTMapper, cache_dir, terms_path
 
 DEFAULT_URL = "https://graphkbstaging-api.bcgsc.ca/api"
 COLUMNS = ["concept_id", "ontology", "preferred_name", "synonym"]
-
-
-def add_connection_arguments(parser):
-    parser.add_argument("--url", help="GraphKB API URL (default: GRAPHKB_URL or staging API)")
-    parser.add_argument("--username", help="GraphKB username (default: GRAPHKB_USER)")
-    parser.add_argument("--password", help="GraphKB password (default: GRAPHKB_PASS)")
 
 
 def connection_options(url=None, username=None, password=None):
@@ -55,7 +49,6 @@ def terms_to_frame(terms):
         & df.name.ne(df.sourceId)
     ].copy()
 
-    # Use a natural sort so version 10 follows version 9 rather than version 1.
     df["_version"] = df.sourceIdVersion.map(
         lambda value: tuple(
             (0, int(part)) if part.isdigit() else (1, part) for part in re.split(r"(\d+)", value)
@@ -87,20 +80,12 @@ def terms_to_frame(terms):
     )
 
 
-def export_terms(entity_type, output=None, base_dir=None, url=None, username=None, password=None):
-    if entity_type not in ENTITY_TYPES:
-        raise ValueError(f"Invalid entity_type: {entity_type}")
+def export_terms(output=None, base_dir=None, url=None, username=None, password=None):
+    """Export the current GraphKB disease terms to CSV."""
     options = connection_options(url, username, password)
-    try:
-        from pori_python.graphkb.util import GraphKBConnection
-    except ImportError as error:
-        raise ImportError("GraphKB export requires: poetry install -E pori-python") from error
-
     base = cache_dir(base_dir)
     base.mkdir(parents=True, exist_ok=True)
-    destination = (
-        Path(output).expanduser() if output is not None else base / f"{entity_type}_terms.csv"
-    )
+    destination = Path(output).expanduser() if output is not None else terms_path(base)
 
     connection = GraphKBConnection(
         **options,
@@ -110,7 +95,7 @@ def export_terms(entity_type, output=None, base_dir=None, url=None, username=Non
     )
     terms = connection.query(
         {
-            "target": entity_type.title(),
+            "target": "Disease",
             "returnProperties": [
                 "name",
                 "sourceId",
@@ -134,50 +119,30 @@ def export_terms(entity_type, output=None, base_dir=None, url=None, username=Non
         os.replace(temporary_path, destination)
     finally:
         temporary_path.unlink(missing_ok=True)
-    print(f"Exported {len(frame):,} terms to {destination}")
+    print(f"Exported {len(frame):,} disease terms to {destination}")
     return destination
 
 
 def refresh(
-    entity_types=ENTITY_TYPES,
     base_dir=None,
     url=None,
     username=None,
+    password=None,
     model_name=None,
     batch_size=128,
     rebuild=False,
-    password=None,
 ):
-    from .mapper import MODEL_NAME, SapBERTMapper
-
+    """Export current GraphKB disease terms and sync the local vector index."""
     base = cache_dir(base_dir)
     base.mkdir(parents=True, exist_ok=True)
     with FileLock(str(base / "refresh.lock")):
+        source_terms_path = export_terms(
+            base_dir=base, url=url, username=username, password=password
+        )
         mapper = SapBERTMapper(model_name=model_name or MODEL_NAME)
-        for entity_type in entity_types:
-            terms_path = export_terms(
-                entity_type, base_dir=base, url=url, username=username, password=password
-            )
-            mapper.sync(
-                entity_type,
-                terms_path=terms_path,
-                base_dir=base,
-                batch_size=batch_size,
-                rebuild=rebuild,
-            )
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("entity_type", choices=ENTITY_TYPES)
-    parser.add_argument("output", nargs="?")
-    parser.add_argument("--base-dir")
-    add_connection_arguments(parser)
-    args = parser.parse_args()
-    export_terms(
-        args.entity_type, args.output, args.base_dir, args.url, args.username, args.password
-    )
-
-
-if __name__ == "__main__":
-    main()
+        mapper.sync(
+            source_terms_path=source_terms_path,
+            base_dir=base,
+            batch_size=batch_size,
+            rebuild=rebuild,
+        )

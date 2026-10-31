@@ -98,7 +98,7 @@ class FakeCopy:
 
 
 class FakeConn:
-    def __init__(self, missing=None, total=4):
+    def __init__(self, *, missing=None, total=4):
         self.raw = [{"name": "Lung cancer"}]
         self.queries = []
         self.copied = []
@@ -187,8 +187,8 @@ class FakeMapper:
         self.loaded = []
         self.searched = []
 
-    def load(self, entity_type, base_dir=None):
-        self.loaded.append((entity_type, base_dir))
+    def load(self, base_dir=None):
+        self.loaded.append(base_dir)
 
     def search(self, name, top_k=5, min_similarity=None):
         self.searched.append((name, top_k, min_similarity))
@@ -232,7 +232,7 @@ def test_normalize_conditions_maps_only_unmapped_names(tmp_path):
     )
 
     assert stats == {"conditions": 2, "input_rows": 2, "mappings": 1}
-    assert mapper.loaded == [("disease", tmp_path)]
+    assert mapper.loaded == [tmp_path]
     assert mapper.searched == [("Lung cancer", 3, 0.9), ("Unknown", 3, 0.9)]
     assert conn.copied == [
         ("Lung cancer", "NCIT", "C4878", "Lung Carcinoma", 0.97),
@@ -273,6 +273,47 @@ class FakeRows:
         return self.rows
 
 
+def test_refresh_index_cli_forwards_options(tmp_path, monkeypatch):
+    import sys
+    from types import ModuleType
+
+    from document_tools import trial_condition_normalization as normalization
+
+    calls = []
+    gkb = ModuleType("trial_term_mapper.gkb")
+    gkb.refresh = lambda **kwargs: calls.append(kwargs)
+    monkeypatch.setitem(sys.modules, "trial_term_mapper.gkb", gkb)
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "document-tools-trial-normalization",
+            "--refresh-index",
+            "--base-dir",
+            str(tmp_path),
+            "--batch-size",
+            "16",
+            "--rebuild",
+            "--url",
+            "https://graphkb.example/api",
+            "--username",
+            "user",
+            "--password",
+            "pass",
+        ],
+    )
+    normalization.main()
+    assert calls == [
+        {
+            "base_dir": str(tmp_path),
+            "url": "https://graphkb.example/api",
+            "username": "user",
+            "password": "pass",
+            "batch_size": 16,
+            "rebuild": True,
+        }
+    ]
+
+
 def test_existing_disease_index_can_be_loaded_and_searched():
     from document_tools.trial_condition_normalization import (
         disease_index_exists,
@@ -287,7 +328,7 @@ def test_existing_disease_index_can_be_loaded_and_searched():
     from trial_term_mapper import SapBERTMapper
 
     mapper = SapBERTMapper()
-    mapper.load("disease")
+    mapper.load()
     matches = mapper.search("lung cancer", top_k=1)
 
     assert len(matches) == 1

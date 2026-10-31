@@ -18,7 +18,6 @@ Useful options are `--dry-run`, `--since YYYY-MM-DD` (recovery only; it cannot s
 
 This is now package functionality rather than a repository script. Install the `trial-normalization` extra and use `document-tools-trial-normalization`; see [`docs/trial_condition_normalization.md`](../docs/trial_condition_normalization.md).
 
-`rebuild_trial_condition_normalization.py` targets the old pre-0012 versioned normalization schema and is retained only for legacy databases; do not use it with the current shared table.
 
 ## Optional backfills
 

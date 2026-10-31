@@ -439,7 +439,7 @@ def test_sync_normalization_warns_when_disease_index_is_missing(monkeypatch, cap
     NORMALIZE_AFTER_SYNC(FakeConn())
 
     assert "disease normalization index has not been built" in caplog.text
-    assert "trial-term-mapper refresh --entity-types disease" in caplog.text
+    assert "document-tools-trial-normalization --refresh-index" in caplog.text
 
 
 def test_sync_normalization_runs_when_mapper_and_index_are_available(monkeypatch):

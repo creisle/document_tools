@@ -1277,7 +1277,7 @@ def _normalize_trial_conditions_after_sync(db_conn: DbConnection) -> None:
         logging.warning(
             "trial_term_mapper is installed, but the disease normalization index has not "
             "been built. Trial condition normalization will be skipped. Build the index "
-            "with: trial-term-mapper refresh --entity-types disease"
+            "with: document-tools-trial-normalization --refresh-index"
         )
         return
     stats = normalize_conditions(db_conn)

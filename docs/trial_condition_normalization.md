@@ -55,22 +55,14 @@ See [`trial_term_mapper.md`](trial_term_mapper.md) for index refresh, cache conf
 Refresh GraphKB terms and incrementally update the local disease index:
 
 ```bash
-poetry run trial-term-mapper refresh --entity-types disease
+poetry run document-tools-trial-normalization --refresh-index
 ```
 
 GraphKB credentials can be supplied with `GRAPHKB_USER` and `GRAPHKB_PASS`; `GRAPHKB_URL` optionally overrides the API URL. Existing indexes are updated incrementally. Use `--rebuild` only when intentionally rebuilding the vector index from scratch.
 
 ### 2. Normalize new condition names
 
-ClinicalTrials.gov synchronization automatically normalizes newly encountered unmapped condition names when the `trial-normalization` optional dependencies are installed **and** a disease index already exists. Sync never builds or refreshes the index automatically.
-
-If the optional dependencies are not installed, synchronization simply skips normalization. If they are installed but the disease index has not been built, synchronization emits a warning with the command needed to create it:
-
-```bash
-poetry run trial-term-mapper refresh --entity-types disease
-```
-
-Once the index exists, normal trial synchronization keeps `trial_condition_normalization` up to date. The explicit normalization command remains useful for backfills, manual reruns, or intentionally remapping existing terms:
+Map only condition names that do not yet have a stored normalization:
 
 ```bash
 poetry run document-tools-trial-normalization --normalize
@@ -95,7 +87,7 @@ poetry run document-tools-trial-normalization \
 poetry run document-tools-trial-normalization --normalize --all
 ```
 
-`--base-dir` overrides the mapper cache/index directory. `--mapper-version` can override the provenance label stored with generated mappings; otherwise the bundled `trial_term_mapper`/`document-tools` package version is used.
+`--base-dir` overrides the default `<DOCUMENT_TOOLS_CACHE_DIR>/trial_term_mapper` index directory. `--mapper-version` can override the provenance label stored with generated mappings; otherwise the bundled `trial_term_mapper`/`document-tools` package version is used.
 
 The equivalent Python call is:
 
@@ -157,4 +149,3 @@ trials = search_trials(conditions=["Melanoma", "Solid Tumor"], cutoff_date="2026
 
 Because normalization is shared across trial versions, a mapping can be reused by every stored version containing the same raw condition name. The selected version must still contain that source condition name.
 
-> **Legacy:** `scripts/rebuild_trial_condition_normalization.py` targets the older version-specific normalization schema. Do not use it with the current shared table introduced by migration `0012`.
