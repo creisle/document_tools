@@ -23,8 +23,6 @@ The primary key is `(condition_name, ontology, term_id)`. A condition can theref
 
 Failed normalization attempts are stored separately with `status='no_match'`, the mapper version, and the attempt timestamp. Normal normalization runs skip both successfully mapped names and names already recorded as `no_match`, avoiding repeated searches for terms the current index cannot resolve. Use `--all` to deliberately retry all condition names after changing or rebuilding the mapper/index.
 
-Existing databases created before the shared normalization schema should follow the one-time upgrade instructions in [`../migrations/README.md`](../migrations/README.md).
-
 ## Package APIs
 
 Database-side normalization is exposed directly from `document_tools`:

@@ -27,23 +27,8 @@ These are maintenance operations for historical or already-stored data. Most ins
 | --- | --- | --- |
 | `build_trial_history.py` | Import historical ClinicalTrials.gov versions; repair historical terms | [`docs/backfills/trial_history.md`](../docs/backfills/trial_history.md) |
 | `backfill_extracted_trial_conditions.py` | Add newer rule-extracted condition hints to stored trial versions | [`docs/backfills/trial_terms.md`](../docs/backfills/trial_terms.md) |
-| `backfill_pubdate_search.py` | Populate/recompute normalized PubMed publication search dates | [`docs/backfills/pubmed_dates.md`](../docs/backfills/pubmed_dates.md) |
 | `pmc_ftp_setup.py` | Legacy/deprecated PMC bulk archive download/extraction/backfill | [`docs/backfills/pmc.md`](../docs/backfills/pmc.md) |
 | `recompute_article_representations.py` | Recompute stored PMC Markdown/text and PubMed abstract Markdown/text from stored XML | [`docs/backfills/article_representations.md`](../docs/backfills/article_representations.md) |
-
-## Database transition utilities
-
-`migrate_sqlite_to_postgres.py` copies supported legacy SQLite tables into the current PostgreSQL database. Supply one or more source files:
-
-```bash
-poetry run python scripts/migrate_sqlite_to_postgres.py \
-  --articles-db /path/to/articles.sqlite \
-  --trials-db /path/to/trials.sqlite \
-  --aws-db /path/to/aws.sqlite \
-  --batch-size 1000
-```
-
-This is distinct from the numbered PostgreSQL schema migrations in [`migrations/`](../migrations/README.md).
 
 ## Search diagnostics and benchmarks
 
@@ -57,4 +42,4 @@ poetry run python scripts/diagnose_trial_search.py --analyze-stage normalized_co
 
 It defaults to `scripts/melanoma_search_terms.txt`, cutoff `2026-09-28`, a 180-second statement timeout, and output `trial_search_diagnosis.json`. `--analyze-stage` executes the selected query an additional time with `EXPLAIN ANALYZE`. Other options include repeated `--status`, `--require-intervention`, `--statement-timeout-ms`, `--terms-file`, and `--output`.
 
-`benchmark_trial_search_temp.py` is a standalone PostgreSQL search experiment using session-local temporary tables. It does not modify persistent trial data or synchronize ClinicalTrials.gov. See [`docs/benchmark_trial_search_temp.md`](../docs/benchmark_trial_search_temp.md).
+`benchmark_trial_search_temp.py` is a standalone PostgreSQL search experiment using session-local temporary tables. It does not modify persistent trial data or synchronize ClinicalTrials.gov. 

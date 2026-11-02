@@ -2,8 +2,6 @@
 
 These procedures are only for databases that already contain trial versions but are missing newer term data or need historical term repair. Normal ingestion stores terms automatically. For the current term model and query examples, see [`../trial_terms.md`](../trial_terms.md).
 
-Schema upgrades are documented separately in [`../../migrations/README.md`](../../migrations/README.md). Apply the required migrations before running the corresponding backfill.
-
 ## Backfill all existing historical versions
 
 The history importer drops full JSON for older versions. The historical Hugging Face `conditions` and `interventions` tables contain `(nct_id, nct_version)` and can restore exact-version **reported** terms:
@@ -93,7 +91,7 @@ WHERE NOT EXISTS (
 );
 ```
 
-The nearest-version fallback requires the current fallback-provenance schema; see [`../../migrations/README.md`](../../migrations/README.md) if upgrading an existing database.
+The nearest-version fallback uses the current fallback-provenance schema.
 Existing borrowed term rows are not automatically reconstructed as provenance;
 if an older fallback was run without provenance, clear/rebuild the affected term data and rerun the three phases to populate this table accurately.
 
@@ -122,7 +120,7 @@ is treated as inclusion to favor recall. These are candidate matches, not
 confirmed inclusion or eligibility decisions. `reported` and `derived` retain
 their original meanings, and extracted matches remain separately identifiable.
 
-Eligibility-text extraction requires the current trial-condition schema. If this database predates extracted-condition support, apply the relevant schema upgrades first using [`../../migrations/README.md`](../../migrations/README.md).
+Eligibility-text extraction uses the current trial-condition schema.
 
 Newly ingested trial versions receive extracted terms automatically. To add
 these to stored versions, run the idempotent, database-only backfill after the schema is current. It reads eligibility and the stored title from `trial_document.text`; it neither

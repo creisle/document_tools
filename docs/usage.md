@@ -250,10 +250,7 @@ This configuration avoids SQLite write contention while allowing workers to shar
 
 ## Existing databases and historical data
 
-Most users do not need to run schema migrations or historical backfills. New databases create the current application tables automatically.
-
-- For **schema upgrades to an existing PostgreSQL database**, see [`migrations/README.md`](../migrations/README.md).
-- For **optional historical or bulk data population**, see [`docs/backfills/`](backfills/README.md).
+New databases create the current application tables automatically. Optional historical or bulk data population is documented in [`backfills/`](backfills/README.md).
 
 ---
 
@@ -382,7 +379,7 @@ in the database, so fresh database rows are excluded before batching.
 
 ### Fast DOI-to-PMID cache lookups
 
-PubMed metadata DOIs are normalized on write and looked up through the DOI index. A cache miss still searches PubMed and verifies the DOI. Existing databases that predate this index should follow the migration guide.
+PubMed metadata DOIs are normalized on write and looked up through the DOI index. A cache miss still searches PubMed and verifies the DOI.
 
 ### Batched PubMed DOI resolution
 

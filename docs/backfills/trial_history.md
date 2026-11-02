@@ -19,7 +19,7 @@ The history dataset requires Hugging Face access. If needed, request access on t
 poetry run hf auth login
 ```
 
-The importer needs enough disk space for the historical Parquet files and DuckDB temporary data, plus sufficient PostgreSQL storage for the versioned documents. Existing databases must be on the required schema before importing. Schema upgrades are documented separately in [`../../migrations/README.md`](../../migrations/README.md); do not use this backfill guide as a migration checklist.
+The importer needs enough disk space for the historical Parquet files and DuckDB temporary data, plus sufficient PostgreSQL storage for the versioned documents. The importer uses the tables created by the current package.
 
 Back up an existing database before bulk imports, especially before using `--rebuild-existing`.
 
@@ -136,7 +136,7 @@ Only versions meeting **all** of these criteria are eligible:
 - Their own JSON is absent.
 - **No reported/derived condition rows and no drug rows exist for that exact version. Existing `source='extracted'` condition hints do not block fallback.**
 
-Each eligible version selects **the nearest stored version in calendar days**, not the nearest version with terms. Ties prefer the earlier version. Conditions and drugs, when present, come from this single donor without mixing versions. If that donor legitimately has zero terms, no rows are inserted into the term tables, but `trial_term_fallback` still records the donor and zero copied terms. The fallback never applies to versions covered by the pinned historical dataset, which retain terms linked to their exact version. Borrowed terms are approximations, not verified terms for that historical date. Apply migration `0008_allow_empty_trial_term_fallback.sql` before rerunning the fallback.
+Each eligible version selects **the nearest stored version in calendar days**, not the nearest version with terms. Ties prefer the earlier version. Conditions and drugs, when present, come from this single donor without mixing versions. If that donor legitimately has zero terms, no rows are inserted into the term tables, but `trial_term_fallback` still records the donor and zero copied terms. The fallback never applies to versions covered by the pinned historical dataset, which retain terms linked to their exact version. Borrowed terms are approximations, not verified terms for that historical date.
 
 For an existing history database whose term tables were empty or deliberately cleared, run all three repair phases:
 

@@ -9,7 +9,7 @@
 
 Derived terms are direct MeSH matches, **not ancestors or inferred diagnoses**. Reported intervention types other than `DRUG` are excluded. Derived intervention MeSH terms do not provide an intervention-type association; they are stored as furnished by ClinicalTrials.gov. Keep the `source` column when interpreting results.
 
-Writable connections create the current tables automatically for new databases. Existing databases that need schema upgrades should follow [`../migrations/README.md`](../migrations/README.md).
+Writable connections create the current tables automatically.
 
 ## Extract terms
 
